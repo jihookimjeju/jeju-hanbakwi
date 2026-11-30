@@ -1,7 +1,8 @@
-// 첫 화면: 인사 + 검색바 → 기업 과제 '바당 미리 보기' 입구 카드
+// 첫 화면: 인사 + 검색바 → 기업 과제 '바당 미리 보기' (움직이는 3D 그림 + 입구 카드)
 import Link from "next/link";
 import { Box, CalendarDays, Footprints, Map, ShieldCheck, type LucideIcon } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
+import { HeroSea } from "@/components/sea/HeroSea";
 import { BRAND, COAST } from "@/lib/brand";
 
 const COAST_ENTRIES: { href: string; title: string; text: string; Icon: LucideIcon }[] = [
@@ -21,13 +22,17 @@ export default function HomePage() {
         <SearchBar />
       </section>
 
-      <section aria-label={COAST.title} className="space-y-4 rounded-card bg-gradient-to-br from-leaf to-secondary p-6 text-white">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold opacity-80">기업 과제 · 학습용</p>
-          <h2 className="text-2xl font-extrabold">{COAST.title}</h2>
-          <p className="text-sm opacity-90">{COAST.description}</p>
+      <section aria-label={COAST.title} className="overflow-hidden rounded-card bg-gradient-to-br from-leaf to-secondary text-white">
+        {/* 움직이는 3D 그림: 바위에서 풍덩, 해녀 숨비, 바다 지킴이 */}
+        <div className="relative h-[300px] bg-gradient-to-b from-[#9fdcef] via-[#cdeff6] to-[#e9f8fb] md:h-[380px]">
+          <HeroSea />
+          <div className="pointer-events-none absolute inset-x-0 top-0 space-y-1 bg-gradient-to-b from-ink/45 to-transparent p-5 pb-12 md:p-6 md:pb-16">
+            <p className="text-xs font-semibold opacity-90">기업 과제 · 학습용</p>
+            <h2 className="text-2xl font-extrabold drop-shadow md:text-3xl">{COAST.title}</h2>
+            <p className="max-w-xl text-sm opacity-95 drop-shadow">{COAST.description}</p>
+          </div>
         </div>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="grid gap-3 p-4 sm:grid-cols-2 md:p-6 lg:grid-cols-5">
           {COAST_ENTRIES.map(({ href, title, text, Icon }) => (
             <li key={href}>
               <Link href={href} className="flex h-full gap-3 rounded-card bg-white/95 p-4 text-ink hover:bg-white">

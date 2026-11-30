@@ -17,17 +17,24 @@ describe("해안쓰레기 줍는 법", () => {
   });
 });
 
-describe("함께 줍는 단체", () => {
-  it("단체마다 공식 인스타그램 주소와 참여 안내가 있다", () => {
-    expect(CLEANUP_GROUPS.map((g) => g.name)).toEqual(["디프다 제주", "세이브제주바다"]);
+describe("함께 줍는 단체 · 캠페인 · 제도", () => {
+  it("이름이 겹치지 않고, 모두 https 공식 링크와 참여 안내가 있다", () => {
+    expect(new Set(CLEANUP_GROUPS.map((g) => g.name)).size).toBe(CLEANUP_GROUPS.length);
+    expect(CLEANUP_GROUPS.map((g) => g.name)).toEqual(expect.arrayContaining(["디프다 제주", "세이브제주바다", "재주도좋아", "클린올레"]));
     for (const g of CLEANUP_GROUPS) {
-      expect(g.instagram).toMatch(/^https:\/\/www\.instagram\.com\/[a-z_]+\/$/);
-      expect(g.join).toContain("공지");
+      expect(g.link.url).toMatch(/^https:\/\//);
+      expect(g.join).toMatch(/확인/);
     }
   });
 
-  it("모임 날짜를 지어내지 않는다", () => {
+  it("인스타그램 링크는 계정 주소 꼴", () => {
+    for (const g of CLEANUP_GROUPS.filter((g) => g.link.url.includes("instagram.com"))) {
+      expect(g.link.url).toMatch(/^https:\/\/www\.instagram\.com\/[a-z_]+\/$/);
+    }
+  });
+
+  it("모임 날짜 · 운영 시간을 지어내지 않는다", () => {
     const all = CLEANUP_GROUPS.map((g) => g.intro + g.join).join(" ");
-    expect(all).not.toMatch(/\d+월\s*\d+일|매주|매달/);
+    expect(all).not.toMatch(/\d+월\s*\d+일|매주|매달|\d+:\d+/);
   });
 });

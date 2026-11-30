@@ -1,7 +1,7 @@
 // 해안쓰레기 줍는 법: 모래 해변이라 다르게 해야 하는 것 → 준비물 → 위험한 쓰레기 → 나누기 → 버리기 → 함께 줍는 단체
 import Link from "next/link";
 import { ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
-import { CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
+import { CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
 
 export const metadata = { title: "줍깅 방법" };
 
@@ -94,15 +94,16 @@ export default function CleanupPage() {
 
       <section aria-label="함께 줍는 제주 단체" className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Users size={20} className="text-leaf" aria-hidden="true" /> 함께 줍는 제주 단체
+          <Users size={20} className="text-leaf" aria-hidden="true" /> 함께 줍는 제주 단체 · 캠페인
         </h2>
         <p className="text-sm text-muted">
           혼자보다 함께하면 더 많이, 더 안전하게 주울 수 있어요. 모임 날짜와 신청 방법은 단체마다 공지가 달라 적지 않았어요. 각 단체의 공식 인스타그램에서 확인하세요.
         </p>
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {CLEANUP_GROUPS.map((g) => (
             <li key={g.name} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
               <div>
+                <span className="mb-1 inline-block rounded-pill bg-secondary/10 px-2 py-0.5 text-[11px] font-semibold text-secondary">{g.kind}</span>
                 <p className="text-lg font-bold">{g.name}</p>
                 <p lang="en" className="text-xs text-secondary">{g.nameEn}</p>
               </div>
@@ -114,17 +115,23 @@ export default function CleanupPage() {
               </ul>
               <p className="text-sm text-muted">{g.join}</p>
               <a
-                href={g.instagram}
+                href={g.link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto inline-flex items-center gap-1.5 self-start rounded-pill border border-secondary px-4 py-2 text-sm font-semibold text-secondary hover:bg-secondary/5"
               >
-                공식 인스타그램 <ExternalLink size={14} aria-hidden="true" />
+                {g.link.label} <ExternalLink size={14} aria-hidden="true" />
               </a>
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-muted">학습용 소개예요. 단체와 협의해 만든 내용이 아니며, 2026-11-30 에 공식 계정이 열려 있는 것을 확인했어요.</p>
+        <p className="text-sm">
+          🔎 {FIND_MORE.text}{" "}
+          <a href={FIND_MORE.link.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-secondary underline">
+            {FIND_MORE.link.label}
+          </a>
+        </p>
+        <p className="text-[11px] text-muted">학습용 소개예요. 단체와 협의해 만든 내용이 아니며, 2026-11-30 에 각 공식 채널이 열려 있는 것을 확인했어요.</p>
       </section>
 
       <Link
