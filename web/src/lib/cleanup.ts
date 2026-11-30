@@ -48,6 +48,38 @@ export const CLEANUP_LINKS = [
   { label: "비짓제주 (제주관광공사)", what: "해수욕장 · 관광지 안내", url: "https://www.visitjeju.net" },
 ];
 
+// 제주에서 해안 · 바닷속 쓰레기를 줍는 단체. (학습용 소개 — 단체와 협의한 내용이 아닙니다)
+// 2026-11-30 에 공식 인스타그램 계정이 열려 있는 것을 확인했어요. 예전 홈페이지는 만료되어 싣지 않았습니다.
+// 모임 날짜 · 신청 방법은 자주 바뀌어 적지 않고, 각 단체의 공지로 확인하게 합니다.
+export interface CleanupGroup {
+  name: string;
+  nameEn: string;
+  intro: string;
+  activities: string[];
+  join: string;
+  instagram: string;
+}
+
+export const CLEANUP_GROUPS: CleanupGroup[] = [
+  {
+    name: "디프다 제주",
+    nameEn: "DIPHDA Jeju",
+    intro:
+      "2018년 프리다이버들이 바닷속 쓰레기를 보고 시작한 단체예요. 활동 이름 '봉그깅'은 '줍다'라는 제주어 '봉그다'와 플로깅을 합친 말이에요.",
+    activities: ["바닷속 침적 쓰레기 수거", "해안 봉그깅"],
+    join: "바닷속 팀과 해변 팀으로 나뉘어, 해변 팀은 다이빙 자격 없이도 함께할 수 있다고 소개돼 왔어요. 최신 모집은 인스타그램 공지를 확인하세요.",
+    instagram: "https://www.instagram.com/diphda_jeju/",
+  },
+  {
+    name: "세이브제주바다",
+    nameEn: "Save Jeju Bada",
+    intro: "제주 해변을 청소하고 바다 이야기를 알리는 환경단체예요.",
+    activities: ["비치클린(해변 정화)", "환경교육", "업사이클링"],
+    join: "비치클린 날짜와 참여 방법은 인스타그램 공지로 확인하세요.",
+    instagram: "https://www.instagram.com/savejejubada/",
+  },
+];
+
 export interface Speech {
   q: string;
   main: string; // 캐릭터가 하는 말
@@ -66,5 +98,7 @@ export const KEEPER_TALKS: Speech[] = [
   { q: "깨진 유리를 봤어요", main: "맨손으로 만지지 마세요. 두꺼운 장갑을 끼고 통이나 신문지에 싸서 따로 담아요." },
   { q: "그물이 모래에 묻혀 있어요", main: "세게 당기면 끊어져요. 둘레 모래를 살살 헤쳐 빼고, 너무 크면 관리사무소에 알려 주세요." },
   { q: "주운 쓰레기는 어디에 버려요?", main: "해수욕장 수거함이나 동네 클린하우스에 나눠서 버려요. 버리는 요일은 공식 안내로 확인해요." },
+  { q: "함께 줍는 단체가 있어요?", main: "디프다 제주와 세이브제주바다처럼 제주 바다를 함께 줍는 단체가 있어요. 모임 날짜는 각 단체 인스타그램 공지로 확인해요. '줍깅 방법' 화면에 소개해 뒀어요!" },
+  { q: "봉그깅이 뭐예요?", main: "'봉그다'는 '줍다'라는 제주어예요. 봉그다 + 플로깅 = 봉그깅! 걸으면서 바다 쓰레기를 줍는 거예요." },
   { q: "바다 지킴이는 누구예요?", main: "저는 화면 속 가상의 캐릭터예요. 실제 제주 해안에서도 바다를 청소하는 분들이 계세요. 만나면 반갑게 인사해 주세요!" },
 ];
