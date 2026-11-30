@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
+import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
+export const viewport: Viewport = { themeColor: "#2F9E5B" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,11 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-            <span className="text-lg font-extrabold text-primary">{BRAND.name}</span>
-          </div>
-        </header>
+        <Header />
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
       </body>
     </html>

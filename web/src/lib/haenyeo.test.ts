@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { creatureById, CREATURES, HAENYEO_TALKS, RISKY_PLACES, SAFETY_LINKS, SEAFOOD } from "./haenyeo";
+
+describe("해녀 숨비의 대답", () => {
+  it("질문마다 제주어 대답과 표준어 풀이가 함께 있다", () => {
+    expect(HAENYEO_TALKS.length).toBeGreaterThanOrEqual(5);
+    for (const t of HAENYEO_TALKS) {
+      expect(t.q).not.toBe("");
+      expect(t.jeju).not.toBe("");
+      expect(t.standard).not.toBe("");
+      expect(t.jeju).not.toBe(t.standard); // 제주어와 풀이가 똑같으면 풀이가 빠진 것
+    }
+  });
+
+  it("체험 · 일정 이야기에는 날짜나 금액을 적지 않는다 (지어내지 않기)", () => {
+    const all = HAENYEO_TALKS.map((t) => t.jeju + t.standard).join(" ");
+    expect(all).not.toMatch(/\d+\s*원|\d+시|\d+월\s*\d+일/);
+  });
+});
+
+describe("해산물과 바다속 생물", () => {
+  it("해산물마다 제주어 이름이 있다", () => {
+    expect(SEAFOOD.every((s) => s.jeju && s.jeju !== s.name)).toBe(true);
+  });
+
+  it("id 로 바다속 생물을 찾고, 없으면 null", () => {
+    expect(creatureById("urchin")?.jeju).toBe("구살");
+    expect(creatureById("없음")).toBeNull();
+    expect(new Set(CREATURES.map((c) => c.id)).size).toBe(CREATURES.length);
+  });
+});
+
+describe("물놀이 안전", () => {
+  it("위험한 곳의 유형과 공식 링크가 있다", () => {
+    expect(RISKY_PLACES.length).toBeGreaterThan(0);
+    expect(SAFETY_LINKS.every((l) => l.url.startsWith("https://"))).toBe(true);
+  });
+});
