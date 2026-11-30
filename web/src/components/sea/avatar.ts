@@ -100,7 +100,10 @@ export function makeLabel(text: string, bg = "#1f2430") {
   ctx.roundRect(8, 8, 240, 48, 24);
   ctx.fill();
   ctx.fillStyle = "#fff";
+  // 긴 이름(예: "돌하르방 여행자 23")도 이름표 안에 들어가도록 글자 크기를 줄입니다
   ctx.font = "bold 26px Pretendard, sans-serif";
+  const width = ctx.measureText(text).width;
+  if (width > 220) ctx.font = `bold ${Math.floor((26 * 220) / width)}px Pretendard, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, 128, 33);

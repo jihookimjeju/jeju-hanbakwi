@@ -5,7 +5,8 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Image as ImageIcon, Maximize, MapPin, Moon, ShieldCheck, Sun, Sunset, X } from "lucide-react";
+import { BookOpen, Image as ImageIcon, Maximize, MapPin, Moon, ShieldCheck, Sun, Sunset, Users, X } from "lucide-react";
+import { usePresence } from "@/hooks/usePresence";
 import { useSeaPlay } from "@/hooks/useSeaPlay";
 import { COAST } from "@/lib/brand";
 import { COAST_SPOTS, HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
@@ -37,6 +38,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
   const [panel, setPanel] = useState<"words" | "manners" | null>(null);
   const [bigPhoto, setBigPhoto] = useState(false);
   const photo = photoUrl(spot.id);
+  const presence = usePresence(spot.id, play.mode);
   const credit = COAST_PHOTOS[spot.id];
   const stageRef = useRef<HTMLDivElement>(null);
   const calm = play.mode === "물멍";
@@ -62,6 +64,8 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
             onSumbi={play.surfaced}
             onTalk={play.openTalk}
             onCreature={play.showCreature}
+            others={presence.others}
+            onMove={presence.report}
             onReady={() => setStatus("ready")}
             onError={() => setStatus("error")}
           />
@@ -99,7 +103,19 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
               ))}
             </select>
           </label>
-          <p className="hidden rounded-pill bg-ink/60 px-3 py-1.5 text-xs text-white md:block">
+          {/* 같은 해변에 함께 접속한 사람 수 (실시간) */}
+          <p
+            role="status"
+            className="pointer-events-auto flex items-center gap-1.5 rounded-pill bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-md"
+            title={presence.status === "live" ? `나는 '${presence.me.name}'(으)로 보여요` : undefined}
+          >
+            <Users size={14} className="text-secondary" aria-hidden="true" />
+            {presence.status === "live" && `지금 ${presence.others.length + 1}명 함께`}
+            {presence.status === "connecting" && "함께 볼 사람 찾는 중…"}
+            {presence.status === "off" && "혼자 보기"}
+            {presence.status === "error" && "실시간 연결 안 됨 · 혼자 보기"}
+          </p>
+          <p className="hidden rounded-pill bg-ink/60 px-3 py-1.5 text-xs text-white lg:block">
             눌러서 이동 · 끌어서 둘러보기 · 해녀와 바다 지킴이를 누르면 이야기해요
           </p>
           <div className="pointer-events-auto flex gap-2">
@@ -199,6 +215,11 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
         {!calm && (
           <aside className="absolute right-3 top-16 w-56 space-y-1.5 rounded-card bg-white/90 p-4 text-sm shadow-md">
             <p className="font-bold">{spot.name}</p>
+            {presence.status === "live" && (
+              <p className="text-xs text-secondary">
+                나는 <b>{presence.me.name}</b>(으)로 보여요. 같은 해변을 고른 사람끼리 만나요.
+              </p>
+            )}
             {play.mode === "줍깅" && (
               <>
                 <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>

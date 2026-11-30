@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { sampleColors, TRASH_KINDS, type TrashKind } from "@/lib/coast";
+import type { Visitor } from "@/lib/presence";
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
 import { AREA, findCreature, makeUnderwater, SWIM_Y } from "./underwater";
 
@@ -39,6 +40,8 @@ interface Props {
   onSumbi: () => void; // 물질하다 물 위로 올라와 숨비소리를 낼 때
   onTalk: (who: "haenyeo" | "keeper") => void; // 해녀 숨비나 바다 지킴이를 눌렀을 때
   onCreature: (id: string) => void; // 스노쿨 중 바다속 생물을 눌렀을 때
+  others: Visitor[]; // 같은 해변에 지금 접속한 다른 방문자
+  onMove: (x: number, z: number) => void; // 내 위치(실시간으로 다른 방문자에게 보냄)
   onReady: () => void;
   onError: () => void;
 }
@@ -52,6 +55,7 @@ export function SeaScene(props: Props) {
     setOreum: (v: boolean) => void;
     setPhoto: (url: string | null) => void;
     spreadTrash: () => void;
+    setOthers: (list: Visitor[]) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -251,12 +255,42 @@ export function SeaScene(props: Props) {
     const setOreum = (v: boolean) => {
       oreum.visible = v;
     };
-    api.current = { setMode, setSky, setOreum, setPhoto, spreadTrash };
+    // 다른 방문자: id 마다 아바타 하나. 받은 위치로 부드럽게 따라 움직입니다
+    const visitors = new Map<string, { avatar: ReturnType<typeof makeAvatar>; mode: Mode; target: THREE.Vector3 }>();
+    const setOthers = (list: Visitor[]) => {
+      const ids = new Set(list.map((v) => v.id));
+      for (const [id, v] of visitors) {
+        if (!ids.has(id)) {
+          scene.remove(v.avatar.root);
+          visitors.delete(id);
+        }
+      }
+      for (const v of list) {
+        let entry = visitors.get(v.id);
+        if (!entry) {
+          const avatar = makeAvatar(v.color);
+          avatar.root.add(makeLabel(v.name, v.color));
+          avatar.root.position.set(v.x, 0, v.z);
+          scene.add(avatar.root);
+          entry = { avatar, mode: v.mode, target: new THREE.Vector3(v.x, 0, v.z) };
+          dressFor(avatar, v.mode);
+          visitors.set(v.id, entry);
+        }
+        if (entry.mode !== v.mode) {
+          entry.mode = v.mode;
+          dressFor(entry.avatar, v.mode);
+        }
+        entry.target.set(v.x, 0, v.z);
+      }
+    };
+
+    api.current = { setMode, setSky, setOreum, setPhoto, spreadTrash, setOthers };
     spreadTrash();
     setMode(mode);
     setSky(live.current.sky);
     setOreum(live.current.showOreum);
     setPhoto(live.current.photoUrl);
+    setOthers(live.current.others);
 
     // 누르기: 쓰레기를 누르면 줍고, 바다 · 모래를 누르면 그쪽으로 이동 (끌기는 둘러보기로 처리)
     const ray = new THREE.Raycaster();
@@ -386,6 +420,22 @@ export function SeaScene(props: Props) {
       keeper.root.position.y = Math.abs(Math.sin(t * 6)) * 0.08;
 
       // 카메라가 나를 부드럽게 따라옵니다(물멍 중에는 제자리에서 돌기)
+      // 다른 방문자: 같은 세상(물 위 / 물속)에 있는 사람만 보이고, 목표 위치로 미끄러지듯 이동
+      for (const v of visitors.values()) {
+        const root = v.avatar.root;
+        root.visible = (v.mode === "스노쿨") === (mode === "스노쿨");
+        const dx = v.target.x - root.position.x;
+        const dz = v.target.z - root.position.z;
+        root.position.x += dx * 0.08;
+        root.position.z += dz * 0.08;
+        if (Math.hypot(dx, dz) > 0.05) root.rotation.y = Math.atan2(dx, dz);
+        root.position.y =
+          v.mode === "스노쿨" ? SWIM_Y + Math.sin(t * 1.5) * 0.15
+          : SEA_MODES.includes(v.mode) ? wave(root.position.x, root.position.z) - (v.mode === "물질" ? 0.9 : 0)
+          : 0;
+      }
+      live.current.onMove(p.x, p.z);
+
       if (underwater.group.visible) underwater.update(t);
       if (mode === "스노쿨") controls.target.lerp(new THREE.Vector3(p.x, SWIM_Y - 2, p.z - 5), 0.05);
       else if (mode !== "물멍") controls.target.lerp(new THREE.Vector3(p.x, 0, p.z - 2), 0.05);
@@ -414,6 +464,7 @@ export function SeaScene(props: Props) {
   useEffect(() => api.current?.setSky(props.sky), [props.sky]);
   useEffect(() => api.current?.setOreum(props.showOreum), [props.showOreum]);
   useEffect(() => api.current?.setPhoto(props.photoUrl), [props.photoUrl]);
+  useEffect(() => api.current?.setOthers(props.others), [props.others]);
   useEffect(() => {
     if (props.trashRound > 0) api.current?.spreadTrash();
   }, [props.trashRound]);
