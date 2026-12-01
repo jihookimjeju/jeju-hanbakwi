@@ -33,7 +33,8 @@ export function outlinePoints(width: number, height: number) {
 // ── 목록 거르기 ───────────────────────────────────────────
 export type SpotTab = "전체" | "플로깅" | "포구" | "보기만";
 
-export function filterSpots(spots: CoastSpot[], tab: SpotTab, area: Area | "전체") {
+// <T extends CoastSpot>: 사진 · 공공데이터 항목이 더 붙은 장소(CoastPlace)도 그대로 받아 그대로 돌려줍니다
+export function filterSpots<T extends CoastSpot>(spots: T[], tab: SpotTab, area: Area | "전체"): T[] {
   return spots.filter((s) => {
     if (area !== "전체" && s.area !== area) return false;
     if (tab === "플로깅") return s.plogging;
@@ -46,7 +47,7 @@ export function filterSpots(spots: CoastSpot[], tab: SpotTab, area: Area | "전�
 // 섬 한 바퀴 순서(북 → 동 → 남 → 서)로 묶어서 보여 줍니다. (Wanderlog 의 '일자별 묶음'처럼)
 export const AREA_ORDER: Area[] = ["북쪽", "동쪽", "남쪽", "서쪽"];
 
-export function groupByArea(spots: CoastSpot[]) {
+export function groupByArea<T extends CoastSpot>(spots: T[]) {
   return AREA_ORDER.map((area) => ({ area, spots: spots.filter((s) => s.area === area) })).filter(
     (g) => g.spots.length > 0,
   );

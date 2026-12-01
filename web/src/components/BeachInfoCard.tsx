@@ -1,16 +1,15 @@
-// 해수욕장 정보(샘플): 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 항목을 보여 줍니다.
-// 지금은 샘플 데이터라 확인할 수 없는 숫자는 "공공데이터 연결 후"로 나옵니다.
+// 해수욕장 정보: 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 항목을 보여 줍니다.
+// 값은 서버(GET /coast/spots)가 준 것이고, 아직 샘플이라 확인할 수 없는 숫자는 "공공데이터 연결 후"로 나옵니다.
 import { Database } from "lucide-react";
-import { meters, sampleBeachFor } from "@/lib/sample-beaches";
+import type { CoastPlace } from "@/lib/coast-place";
+import { meters } from "@/lib/sample-beaches";
 
-export function BeachInfoCard({ spotId }: { spotId: string }) {
-  const b = sampleBeachFor(spotId);
-  if (!b) return null;
+export function BeachInfoCard({ place }: { place: CoastPlace }) {
   const rows: [string, string][] = [
-    ["시도 · 구군", `${b.sidoNm} ${b.gugunNm}`],
-    ["특징", b.beachKnd],
-    ["해변폭", meters(b.beachWid)],
-    ["해변 길이", meters(b.beachLen)],
+    ["시도 · 구군", `제주 ${place.gugun}`],
+    ["특징", place.beachKind || "—"],
+    ["해변폭", meters(place.beachWidth)],
+    ["해변 길이", meters(place.beachLength)],
   ];
 
   return (

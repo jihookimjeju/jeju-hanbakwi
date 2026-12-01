@@ -10,8 +10,10 @@ import { BookOpen, Maximize, MapPin, Moon, ShieldCheck, Sun, Sunset, Users, X } 
 import { usePresence } from "@/hooks/usePresence";
 import { useSeaPlay } from "@/hooks/useSeaPlay";
 import { COAST } from "@/lib/brand";
-import { COAST_SPOTS, HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
-import { photoFor } from "@/lib/coast-photos";
+import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
+import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
+import { useCoastPlaces } from "@/hooks/useCoastPlaces";
+import { DataSourceNote } from "@/components/DataSourceNote";
 import { BINS, breathAt, clock } from "@/lib/coast";
 import { CREATURES } from "@/lib/haenyeo";
 import { lifeById } from "@/lib/sea-life";
@@ -34,12 +36,16 @@ const round = "grid size-9 place-items-center rounded-full bg-white/90 text-ink 
 
 export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spotId: string; initialMode: Mode; initialSky?: Sky }) {
   const play = useSeaPlay(initialMode, initialSky);
-  const [spot, setSpot] = useState(COAST_SPOTS.find((s) => s.id === spotId) ?? COAST_SPOTS[0]);
+  // 장소 목록은 서버(GET /coast/spots)에서. 불러오는 동안에도 3D 를 바로 보여 주려고 그동안은 웹 샘플을 씁니다.
+  const coast = useCoastPlaces();
+  const places = coast.places.length > 0 ? coast.places : samplePlaces();
+  const [spotKey, setSpotKey] = useState(spotId);
+  const spot = placeById(places, spotKey) ?? places[0];
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [panel, setPanel] = useState<"words" | "manners" | null>(null);
   const [bigPhoto, setBigPhoto] = useState(false);
-  const credit = photoFor(spot.id); // 저작권 없는 사진 (그 장소 사진이 없으면 예시 사진)
-  const photo = credit.file;
+  const credit = photoOrExample(spot); // 서버가 준 사진과 출처 (없으면 예시 사진)
+  const photo = credit.url;
   const presence = usePresence(spot.id, play.mode);
   const stageRef = useRef<HTMLDivElement>(null);
   const calm = play.mode === "물멍";
@@ -110,6 +116,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
       <section className="space-y-1">
         <h1 className="text-2xl font-extrabold md:text-3xl">바당마당</h1>
         <p className="text-muted">아바타로 먼저 해 보고, 마음에 들면 직접 와서 해 보세요. {COAST.storyNote}.</p>
+        <DataSourceNote status={coast.status} reason={coast.reason} onRetry={coast.retry} />
       </section>
 
       {/* 휴대폰: 화면 높이의 58% 로 낮추고 둥근 모서리 · 양옆 여백을 둡니다 */}
@@ -154,10 +161,10 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             <span className="sr-only">장소</span>
             <select
               value={spot.id}
-              onChange={(e) => setSpot(COAST_SPOTS.find((s) => s.id === e.target.value) ?? spot)}
+              onChange={(e) => setSpotKey(e.target.value)}
               className="max-w-[7.5rem] bg-transparent outline-none md:max-w-[9rem]"
             >
-              {COAST_SPOTS.map((s) => (
+              {places.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -207,12 +214,12 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <div role="dialog" aria-label={`${spot.name} 실제 사진`} className="absolute inset-0 z-10 grid place-items-center bg-ink/70 p-4">
             <figure className="w-full max-w-2xl space-y-2 rounded-card bg-white p-3">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl">
-                <Image src={photo} alt={credit.example ? `제주 해안 예시 사진 (${spot.name} 아님)` : `${credit.subject} 사진`} fill sizes="672px" className="object-cover" />
+                <Image src={photo} alt={credit.example ? `제주 해안 예시 사진 (${spot.name} 아님)` : `${spot.name} 사진`} fill sizes="672px" className="object-cover" />
               </div>
               <figcaption className="flex items-start justify-between gap-3 text-xs text-muted">
                 <span>
-                  <b className="text-ink">{credit.subject}</b> · 사진: {credit.author} · {credit.license} ·{" "}
-                  <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
+                  <b className="text-ink">{spot.name}</b> · 사진: {credit.credit} ·{" "}
+                  <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
                   {credit.example && <><br /><b className="text-primary">예시 사진이에요 — {spot.name}의 모습이 아니에요.</b></>}
                   <br />3D 장면의 바다 · 모래 색은 이 사진에서 가져왔어요.
                 </span>
@@ -361,7 +368,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           </span>
           <span>
             <span className="block font-semibold">{credit.example ? "📷 제주 해안 예시 사진 (이 장소 아님)" : `📷 ${spot.name} 실제 모습 보기`}</span>
-            <span className="block text-xs text-muted">사진: {credit.author} · {credit.license}</span>
+            <span className="block text-xs text-muted">사진: {credit.credit}</span>
           </span>
         </button>
       </div>
@@ -369,8 +376,8 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
       <p className="text-sm text-muted">
         {MODES.find((m) => m.mode === play.mode)?.hint}
         <span className="block text-[11px]">
-          {credit.example ? "예시 사진" : "사진"}: {credit.subject} · {credit.author} · {credit.license} ·{" "}
-          <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
+          {credit.example ? "예시 사진" : "사진"}: {credit.credit} ·{" "}
+          <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
         </span>
       </p>
 

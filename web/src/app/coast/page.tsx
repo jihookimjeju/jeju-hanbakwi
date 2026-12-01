@@ -2,17 +2,21 @@
 
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
 // 장소를 고르면 아래에 소개 · 보기만 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
+// 장소 데이터는 서버(GET /coast/spots)에서 받고, 서버에 닿지 못하면 웹 샘플로 대신합니다. (hooks/useCoastPlaces)
 import { useState } from "react";
 import Link from "next/link";
 import { Box, Eye, Footprints } from "lucide-react";
 import { BeachInfoCard } from "@/components/BeachInfoCard";
 import { CoastMap } from "@/components/CoastMap";
+import { DataSourceNote } from "@/components/DataSourceNote";
 import { NearbyToilets } from "@/components/NearbyToilets";
 import { SpotPhoto } from "@/components/SpotPhoto";
 import { OfficialLinks } from "@/components/OfficialLinks";
 import { chip } from "@/components/ui";
 import { COAST } from "@/lib/brand";
-import { COAST_SPOTS, type Area } from "@/lib/coast-data";
+import { useCoastPlaces } from "@/hooks/useCoastPlaces";
+import type { Area } from "@/lib/coast-data";
+import { placeById } from "@/lib/coast-place";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
 
 const TABS: SpotTab[] = ["전체", "플로깅", "포구", "보기만"];
@@ -23,15 +27,18 @@ export default function CoastMapPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showToilets, setShowToilets] = useState(false);
 
-  const list = filterSpots(COAST_SPOTS, tab, area);
+  const { places, status, reason, retry } = useCoastPlaces();
+
+  const list = filterSpots(places, tab, area);
   const groups = groupByArea(list);
-  const selected = COAST_SPOTS.find((s) => s.id === selectedId) ?? null;
+  const selected = placeById(places, selectedId);
 
   return (
     <div className="space-y-6">
       <section className="space-y-2">
         <h1 className="text-2xl font-extrabold md:text-3xl">해안 지도</h1>
         <p className="text-muted">{COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.</p>
+        <DataSourceNote status={status} reason={reason} onRetry={retry} />
       </section>
 
       <div className="space-y-2">
@@ -62,7 +69,7 @@ export default function CoastMapPage() {
             </label>
             {selected ? (
               <article className="space-y-3 rounded-card border border-line bg-surface p-5">
-                <SpotPhoto spotId={selected.id} name={selected.name} />
+                <SpotPhoto photo={selected.photo} name={selected.name} />
                 <p className="text-xs font-semibold text-secondary">
                   {selected.area} · {selected.kind}
                   {selected.plogging && " · 줍깅 가능"}
@@ -94,7 +101,7 @@ export default function CoastMapPage() {
                     </Link>
                   )}
                 </div>
-                <BeachInfoCard spotId={selected.id} />
+                <BeachInfoCard place={selected} />
                 <NearbyToilets spot={selected} />
               </article>
             ) : (
@@ -107,7 +114,14 @@ export default function CoastMapPage() {
 
         {/* 목록: 섬 한 바퀴 순서로 묶음 */}
         <div className="space-y-5 lg:order-1">
-          {groups.length === 0 && (
+          {status === "loading" && (
+            <ul aria-label="불러오는 중" className="space-y-2">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className="h-24 animate-pulse rounded-card bg-surface" />
+              ))}
+            </ul>
+          )}
+          {status !== "loading" && groups.length === 0 && (
             <p className="rounded-card border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
               이 조건에 맞는 장소가 없어요. 다른 지역이나 종류를 골라 보세요.
             </p>
@@ -130,7 +144,7 @@ export default function CoastMapPage() {
                         s.id === selectedId ? "border-primary" : "border-line hover:border-secondary"
                       }`}
                     >
-                      <SpotPhoto spotId={s.id} name={s.name} compact />
+                      <SpotPhoto photo={s.photo} name={s.name} compact />
                       <span className="min-w-0">
                         <span className="block font-semibold">{s.name}</span>
                         <span className="block text-sm text-muted">{s.oneLine}</span>

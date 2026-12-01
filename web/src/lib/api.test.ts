@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// API_URL 은 파일을 불러올 때 정해지므로, 환경변수를 바꾼 뒤 다시 불러옵니다.
+async function loadApi(url: string) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_API_URL", url);
+  return import("./api");
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("fetchCoastPlaces", () => {
+  it("GET /coast/spots 를 불러 화면 모양으로 바꾼다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ items: [{ id: "bomok", num: 9, name: "보목포구", kind: "포구", area: "남쪽", sido_nm: "제주", gugun_nm: "서귀포시", beach_knd: "포구", beach_wid: null, beach_len: null, lat: 33.246, lng: 126.6, one_liner: "섶섬이 마주 보이는 작은 포구", plogging: false, view_only: "일터예요", story: null, link_addr: "", link_nm: "", image_url: null, image_credit: null, image_source_url: null, image_is_example: false, source: "sample" }], total: 1 })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { fetchCoastPlaces } = await loadApi("http://localhost:8000/");
+    const places = await fetchCoastPlaces();
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/coast/spots"); // 끝의 / 는 하나로
+    expect(places[0]).toMatchObject({ id: "bomok", lon: 126.6, viewOnly: "일터예요", photo: null });
+  });
+
+  it("서버가 오류를 돌려주면 오류를 던진다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
+    const { fetchCoastPlaces } = await loadApi("http://localhost:8000");
+    await expect(fetchCoastPlaces()).rejects.toThrow("500");
+  });
+
+  it("서버 주소가 없으면 부르지 않고 오류", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { fetchCoastPlaces } = await loadApi("");
+    await expect(fetchCoastPlaces()).rejects.toThrow("NEXT_PUBLIC_API_URL");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("friendlyError", () => {
+  it("연결 실패 · 시간 초과 · 그 밖의 오류를 쉬운 말로", async () => {
+    const { friendlyError } = await loadApi("http://localhost:8000");
+    expect(friendlyError(new TypeError("Failed to fetch"))).toBe("서버가 꺼져 있거나 닿지 않아요");
+    expect(friendlyError(new DOMException("t", "TimeoutError"))).toBe("서버 응답이 너무 늦어요");
+    expect(friendlyError(new Error("서버 응답 500"))).toBe("서버 응답 500");
+    expect(friendlyError("?")).toBe("서버에 연결하지 못했어요");
+  });
+});

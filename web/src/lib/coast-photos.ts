@@ -38,7 +38,7 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   geumneung: { file: "/coast/geumneung.jpg", subject: "금능해수욕장에서 본 비양도", author: "Jeju Olle Foundation", license: "CC BY-SA 4.0", source: `${WIKI}Jeju_Olle_Route_14_(2).jpg` },
 };
 
-const EXAMPLE_SAND: CoastPhoto = {
+export const EXAMPLE_SAND: CoastPhoto = {
   file: "/coast/free/example-sand.jpg",
   subject: "제주의 모래 · 현무암 해변 (예시)",
   author: "lumoplank",
@@ -47,7 +47,7 @@ const EXAMPLE_SAND: CoastPhoto = {
   example: true,
 };
 
-const EXAMPLE_ROCK: CoastPhoto = {
+export const EXAMPLE_ROCK: CoastPhoto = {
   file: "/coast/free/example-rock.jpg",
   subject: "제주의 주상절리 바위 해안 (예시)",
   author: "lumoplank",
