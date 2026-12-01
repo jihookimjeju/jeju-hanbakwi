@@ -117,15 +117,16 @@
 
 배포한 뒤 문제가 생기면 가장 먼저 여는 주소입니다. 키 값은 나오지 않고 "있다/없다"만 나옵니다.
 
+my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판의 `ai` · `login` · `photos` 는 이 서버에 없습니다)
+
 ```json
-{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "photos": 55 }
+{ "database": "ok", "coast_spots": 16, "supabase_url": true, "service_role_key": true, "error": null }
 ```
 
-- `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 테이블이 없음). `error` 면 `spots` 는 `null`.
-- `spots`: 관광지 수. `0` 이면 데이터를 아직 넣지 않은 것.
-- `ai`: `ai`(AI 키가 있어 AI 로 일정을 짬) 또는 `rule`(키가 없어 규칙으로만 짬).
-- `login`: `on` 또는 `off`(Supabase 설정이 비어 있음).
-- `photos`: 서버에 들어 있는 사진 수.
+- `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 표가 없음). `error` 면 `coast_spots` 는 `null`.
+- `coast_spots`: 해안 장소 수. `0` 이면 데이터를 아직 넣지 않은 것.
+- `supabase_url` · `service_role_key`: 환경변수가 들어 있는지(`true`/`false`)만. 값은 보여 주지 않습니다.
+- `error`: `database` 가 `error` 일 때 오류의 종류 이름(예: `RuntimeError`). 오류 내용은 키가 섞일 수 있어 보내지 않고, 자세한 것은 서버 로그에서 봅니다.
 
 ### GET /meta
 

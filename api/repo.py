@@ -8,6 +8,7 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
+  count_coast_spots() → 해안 장소 수
 """
 
 from functools import lru_cache
@@ -56,6 +57,11 @@ class SupabaseRepo:
         elif dolphin is False:
             query = query.is_("dolphin", "null")
         return query.order("num").execute().data
+
+    def count_coast_spots(self) -> int:
+        """해안 장소가 몇 줄 있는지 (운영 확인 /status 용)"""
+        result = self.db.table("coast_spots").select("id", count="exact").limit(1).execute()
+        return result.count or 0
 
     def get_coast_spot(self, spot_id: str):
         result = self.db.table("coast_spots").select("*").eq("id", spot_id).limit(1).execute()

@@ -65,6 +65,9 @@ class FakeRepo:
     def get_coast_spot(self, spot_id):
         return next((dict(c) for c in COAST if c["id"] == spot_id), None)
 
+    def count_coast_spots(self):
+        return len(COAST)
+
 
 # ---------------------------------------------------------------- 해안 장소 (제주바당풍덩)
 
