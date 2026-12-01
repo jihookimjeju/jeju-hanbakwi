@@ -44,10 +44,16 @@ export interface Festival {
   place: string;
   usually: string; // 예년에 열린 무렵(정확한 날짜 아님)
   what: string;
+  inSea?: boolean; // 바다 · 해변에서 직접 즐기는 축제(물놀이 · 레저)
 }
 
 // 날짜는 매해 바뀌므로 적지 않습니다. "예년 무렵"만 적고 공식 안내로 확인하게 합니다.
+// 바다에서 하는 축제는 2026-12-01 에 언론 보도로 열린 적이 있는 것을 확인한 것만 실었어요.
 export const FESTIVALS: Festival[] = [
+  { name: "제주레저힐링축제", place: "함덕해수욕장 일대", usually: "늦여름 ~ 가을 무렵", what: "투명 카약 · 패들보드 같은 바다 레저 체험과 쉼(웰니스) 프로그램, 밤 공연", inSea: true },
+  { name: "이호 필터 페스티벌", place: "이호테우해수욕장", usually: "한여름 밤 무렵", what: "해변에서 요가 · 훌라 · 플로깅을 함께하는 친환경 야간 해변 축제", inSea: true },
+  { name: "삼양검은모래축제", place: "삼양해수욕장", usually: "여름 무렵", what: "검은 모래 해변에서 여는 마을 바다 축제", inSea: true },
+  { name: "표선해변 하얀모래축제", place: "표선해수욕장", usually: "여름 무렵", what: "넓은 백사장에서 즐기는 해변 놀이 축제", inSea: true },
   { name: "성산일출축제", place: "성산일출봉 일대", usually: "한 해의 마지막 날 ~ 새해 첫날 무렵", what: "새해 첫 해돋이를 함께 맞는 축제" },
   { name: "보목자리돔축제", place: "서귀포 보목포구", usually: "늦봄 ~ 초여름 무렵", what: "제철 자리돔과 포구 마을 이야기" },
   { name: "이호테우축제", place: "이호테우해변", usually: "여름 무렵", what: "옛 뗏목 '테우'와 바다 놀이" },

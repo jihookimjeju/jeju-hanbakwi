@@ -6,7 +6,10 @@ export function FestivalCards() {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {FESTIVALS.map((f) => (
-        <li key={f.name} className="space-y-2 rounded-card border border-line bg-surface p-4">
+        <li key={f.name} className={`space-y-2 rounded-card border bg-surface p-4 ${f.inSea ? "border-secondary/40" : "border-line"}`}>
+          {f.inSea && (
+            <p className="w-fit rounded-pill bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">🏄 바다에서 즐기는 축제</p>
+          )}
           <h3 className="font-bold">{f.name}</h3>
           <p className="text-sm">{f.what}</p>
           <p className="flex items-center gap-1.5 text-sm text-muted">

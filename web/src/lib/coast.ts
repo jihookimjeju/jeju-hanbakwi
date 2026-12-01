@@ -54,23 +54,57 @@ export function groupByArea<T extends CoastSpot>(spots: T[]) {
 }
 
 // ── 줍깅(플로깅) 분리배출 ─────────────────────────────────
-export type TrashKind = "페트병" | "음료 캔" | "유리병" | "담배꽁초" | "비닐봉지";
-export type Bin = "플라스틱" | "캔" | "유리" | "일반";
-export const BINS: Bin[] = ["플라스틱", "캔", "유리", "일반"];
+// 앞의 다섯은 여행자가 두고 간 쓰레기, 뒤의 다섯은 바다에서 떠밀려 오는 해양쓰레기예요.
+export type TrashKind =
+  | "페트병" | "음료 캔" | "유리병" | "담배꽁초" | "비닐봉지"
+  | "스티로폼 부표" | "그물 조각" | "밧줄" | "낚싯줄" | "외국 글자 페트병";
+export type Bin = "플라스틱" | "캔" | "유리" | "스티로폼" | "어구" | "일반";
+// 수거함 이름은 cleanup.ts 의 SORT_GUIDE(나눠 담기 표)와 같게 맞춥니다.
+export const BINS: Bin[] = ["플라스틱", "캔", "유리", "스티로폼", "어구", "일반"];
 
-const BIN_OF: Record<TrashKind, Bin> = {
-  페트병: "플라스틱",
-  "음료 캔": "캔",
-  유리병: "유리",
-  담배꽁초: "일반",
-  비닐봉지: "일반", // 젖고 모래 묻은 비닐은 재활용이 어려워 일반 쓰레기로
-};
-
-export function binFor(kind: TrashKind): Bin {
-  return BIN_OF[kind];
+export interface TrashInfo {
+  kind: TrashKind;
+  bin: Bin;
+  drift: boolean; // 바다에서 떠밀려 온 해양쓰레기인가
+  from: string; // 어디서 오나
+  tip: string; // 주울 때 요령
 }
 
-export const TRASH_KINDS = Object.keys(BIN_OF) as TrashKind[];
+// 숫자(몇 % 등)는 해마다 · 조사마다 달라 적지 않았습니다.
+export const TRASH_INFO: TrashInfo[] = [
+  { kind: "페트병", bin: "플라스틱", drift: false, from: "해변에서 마시고 두고 간 것", tip: "물을 비우고 모래를 털어요." },
+  { kind: "음료 캔", bin: "캔", drift: false, from: "해변에서 마시고 두고 간 것", tip: "찌그러진 캔 테두리에 손을 베지 않게 장갑을 껴요." },
+  { kind: "유리병", bin: "유리", drift: false, from: "해변에서 마시고 두고 간 것", tip: "깨진 병은 맨손으로 잡지 말고 싸서 담아요." },
+  { kind: "담배꽁초", bin: "일반", drift: false, from: "모래에 비벼 끄고 묻은 것", tip: "작아서 놓치기 쉬워요. 집게로 하나씩." },
+  { kind: "비닐봉지", bin: "일반", drift: false, from: "바람에 날려 오거나 두고 간 것", tip: "젖고 모래 묻은 비닐은 재활용이 어려워 일반 쓰레기로." },
+  { kind: "스티로폼 부표", bin: "스티로폼", drift: true, from: "바다 양식장 · 고깃배에서 쓰던 하얀 부표", tip: "부서지면 알갱이가 돼 줍기 어려워요. 통째로 담고, 조각은 체로 걸러요." },
+  { kind: "그물 조각", bin: "어구", drift: true, from: "고깃배가 잃어버렸거나 버린 그물(폐어구)", tip: "모래에 묻혔으면 둘레를 헤쳐 빼요. 너무 크면 관리사무소에 알려요." },
+  { kind: "밧줄", bin: "어구", drift: true, from: "배를 묶거나 양식장에서 쓰던 줄(폐어구)", tip: "끊어 당기면 더 작은 쓰레기가 돼요. 감아서 묶어 담아요." },
+  { kind: "낚싯줄", bin: "어구", drift: true, from: "갯바위 · 방파제 낚시에서 끊어진 줄", tip: "바늘이 달려 있을 수 있어요. 바늘 끝을 감싸서 담아요." },
+  { kind: "외국 글자 페트병", bin: "플라스틱", drift: true, from: "해류를 타고 이웃 나라에서 밀려온 병", tip: "제주 바다가 세계 바다와 이어져 있다는 증거예요. 플라스틱으로 나눠요." },
+];
+
+export function trashInfo(kind: TrashKind): TrashInfo {
+  return TRASH_INFO.find((t) => t.kind === kind)!;
+}
+
+export function binFor(kind: TrashKind): Bin {
+  return trashInfo(kind).bin;
+}
+
+export const TRASH_KINDS = TRASH_INFO.map((t) => t.kind);
+export const DRIFT_KINDS = TRASH_INFO.filter((t) => t.drift).map((t) => t.kind);
+
+/** 한 판에 뿌릴 쓰레기 n 개를 고릅니다. 떠밀려 온 해양쓰레기가 절반은 섞이도록 번갈아 뽑아요. */
+export function pickTrashRound(n: number, rand: () => number = Math.random): TrashKind[] {
+  const left = TRASH_KINDS.filter((k) => !DRIFT_KINDS.includes(k));
+  const out: TrashKind[] = [];
+  for (let i = 0; i < n; i++) {
+    const pool = i % 2 === 0 ? DRIFT_KINDS : left;
+    out.push(pool[Math.floor(rand() * pool.length) % pool.length]);
+  }
+  return out;
+}
 
 /** 걸은 칸 수와 주운 개수로 '착한 걸음' 점수를 냅니다. 맞게 나누면 두 배. */
 export function ploggingScore(picked: number, sortedRight: number) {

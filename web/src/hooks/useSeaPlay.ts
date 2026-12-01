@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import type { Mode } from "@/components/sea/avatar";
 import type { Npc } from "@/components/sea/NpcTalk";
 import type { Sky } from "@/components/sea/SeaScene";
-import { binFor, ploggingScore, type Bin, type TrashKind } from "@/lib/coast";
+import { ploggingScore, trashInfo, type Bin, type TrashKind } from "@/lib/coast";
+import { waveMessage, type WaveEvent } from "@/lib/waves";
 
 const SKIES: Sky[] = ["낮", "노을", "밤"];
 const TRASH_PER_ROUND = 8;
@@ -28,6 +29,16 @@ export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
   const [talkIndex, setTalkIndex] = useState<number | null>(null); // 고른 질문 (null 이면 인사만)
   const [creature, setCreature] = useState<string | null>(null); // 지금 보고 있는 바다속 생물
   const [found, setFound] = useState<string[]>([]); // 스노쿨에서 찾은 생물 id 들
+  // 서핑: '일어서기' 누른 횟수(3D 에 알리는 신호) · 점수 · 가장 길게 탄 거리 · 탄 횟수 · 지금 띄울 말
+  const [surfTry, setSurfTry] = useState(0);
+  const [surfScore, setSurfScore] = useState(0);
+  const [bestRide, setBestRide] = useState(0);
+  const [rides, setRides] = useState(0);
+  const [waveReady, setWaveReady] = useState(false); // 지금 일어서면 탈 수 있는 때
+  const [waveMsg, setWaveMsg] = useState<string | null>(null);
+  // 요트: 다음 부표 번호(0부터) · 돈 바퀴 수
+  const [nextBuoy, setNextBuoy] = useState(0);
+  const [laps, setLaps] = useState(0);
 
   // 물멍 중에만 1초씩 시간을 셉니다
   useEffect(() => {
@@ -43,9 +54,44 @@ export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
     return () => clearTimeout(id);
   }, [sumbiFlash]);
 
+  // 파도 소식 말풍선도 잠깐만
+  useEffect(() => {
+    if (!waveMsg) return;
+    const id = setTimeout(() => {
+      setWaveMsg(null);
+      setWaveReady(false);
+    }, 2200);
+    return () => clearTimeout(id);
+  }, [waveMsg]);
+
   return {
     mode,
     sky,
+    surfTry,
+    surfScore,
+    bestRide,
+    rides,
+    waveReady,
+    waveMsg,
+    nextBuoy,
+    laps,
+    standUp() {
+      setSurfTry((n) => n + 1);
+    },
+    wave(e: WaveEvent) {
+      setWaveMsg(waveMessage(e));
+      setWaveReady(e.kind === "ready");
+      if (e.kind === "ride-end") {
+        setSurfScore((s) => s + e.score);
+        setBestRide((b) => Math.max(b, Math.round(e.meters)));
+        setRides((n) => n + 1);
+      }
+    },
+    buoy(next: number, lapDone: boolean) {
+      setNextBuoy(next);
+      if (lapDone) setLaps((n) => n + 1);
+      setWaveMsg(lapDone ? "⛵ 부표 세 개를 다 돌았어요! 한 바퀴 완주" : `⛵ 부표 통과! 다음은 부표 ${next + 1}`);
+    },
     pending,
     feedback,
     picked,
@@ -95,12 +141,15 @@ export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
     },
     sortInto(bin: Bin) {
       if (!pending) return;
-      const answer = binFor(pending);
+      const info = trashInfo(pending);
+      const answer = info.bin;
+      // 떠밀려 온 해양쓰레기면 어디서 왔는지도 함께 알려 줍니다
+      const origin = info.drift ? ` 🌊 바다에서 떠밀려 온 쓰레기 — ${info.from}.` : "";
       if (answer === bin) {
         setSortedRight((n) => n + 1);
-        setFeedback(`딩동! ${pending}은(는) ${answer} 수거함이 맞아요.`);
+        setFeedback(`딩동! ${pending}은(는) ${answer} 수거함이 맞아요.${origin}`);
       } else {
-        setFeedback(`아쉬워요. ${pending}은(는) ${answer} 수거함에 버려요.`);
+        setFeedback(`아쉬워요. ${pending}은(는) ${answer} 수거함에 버려요.${origin}`);
       }
       setPending(null);
     },

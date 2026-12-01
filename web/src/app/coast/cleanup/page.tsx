@@ -3,6 +3,7 @@ import Link from "next/link";
 import { KeepTabs } from "@/components/KeepTabs";
 import { ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
 import { CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
+import { TRASH_INFO } from "@/lib/coast";
 
 export const metadata = { title: "줍깅 방법" };
 
@@ -39,6 +40,25 @@ export default function CleanupPage() {
               <p className="text-2xl" aria-hidden="true">{g.icon}</p>
               <p className="font-bold">{g.name}</p>
               <p className="text-xs text-muted">{g.why}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="떠밀려 오는 해양쓰레기" className="space-y-3">
+        <h2 className="text-lg font-bold">🌊 바다에서 떠밀려 오는 쓰레기</h2>
+        <p className="text-sm text-muted">
+          해변 쓰레기는 여행자가 두고 간 것만이 아니에요. 바다를 떠돌다 파도와 바람에 밀려 올라오는 것도 많아요. 바당마당 줍깅에서도 섞여 나와요.
+        </p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TRASH_INFO.filter((t) => t.drift).map((t) => (
+            <li key={t.kind} className="space-y-1 rounded-card border border-line bg-surface p-4">
+              <p className="flex items-center justify-between gap-2">
+                <b>{t.kind}</b>
+                <span className="rounded-pill bg-mist px-2 py-0.5 text-xs font-semibold text-secondary">{t.bin}</span>
+              </p>
+              <p className="text-sm text-muted">어디서: {t.from}</p>
+              <p className="text-sm">💡 {t.tip}</p>
             </li>
           ))}
         </ul>

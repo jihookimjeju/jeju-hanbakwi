@@ -89,10 +89,45 @@ export const CREATURES: Creature[] = [
   { id: "urchin", name: "성게", jeju: "구살", what: "가시가 날카로워 맨손이나 맨발로 밟으면 다쳐요." },
   { id: "abalone", name: "전복", jeju: "점복", what: "마을어장의 전복은 해녀의 소득이에요. 보기만 합니다." },
   { id: "conch", name: "소라", jeju: "구쟁기", what: "바위 위를 천천히 기어 다녀요. 마을어장에서 따면 안 돼요." },
+  { id: "octopus", name: "문어", jeju: "뭉게", what: "바위 틈에 숨어 살며 몸 색을 바꿔요." },
+  { id: "turtle", name: "바다거북", what: "가끔 제주 바다를 지나가는 해양보호생물이에요." },
+  { id: "jellyfish", name: "해파리", what: "물에 둥둥 떠다녀요. 쏘이면 아프니 가까이 가지 않아요." },
+  { id: "okdom", name: "옥돔", what: "모래 바닥 가까이 사는 분홍빛 물고기예요." },
 ];
 
 export function creatureById(id: string) {
   return CREATURES.find((c) => c.id === id) ?? null;
+}
+
+// 바당마당 3D 에서 눌러 볼 수 있는 해녀의 물건 · 자리 (이름표 모양은 바다 생물 도감과 같게)
+export interface HaenyeoThing {
+  id: string;
+  name: string;
+  jeju?: string;
+  emoji: string;
+  what: string;
+  tip: string;
+}
+
+export const HAENYEO_THINGS: HaenyeoThing[] = [
+  {
+    id: "tewak",
+    name: "테왁 · 망사리",
+    emoji: "🟠",
+    what: "테왁은 물 위에 띄워 두는 둥근 뜸이에요. 해녀는 물질하다 올라와 테왁에 몸을 기대 숨을 고르고, 아래 매단 그물 자루 '망사리'에 잡은 것을 담아요. 옛날에는 박을 말려 만들었고 요즘은 스티로폼으로 만들어요.",
+    tip: "바다에 떠 있는 주황 테왁 둘레에는 해녀가 물속에 있어요. 배나 수상 레저로 가까이 가지 않아요.",
+  },
+  {
+    id: "bulteok",
+    name: "불턱",
+    emoji: "🔥",
+    what: "물질하기 전에 옷을 갈아입고, 물질 뒤에 불을 피워 언 몸을 녹이던 돌담 자리예요. 해녀들이 모여 물질 요령과 마을 일을 나누던 곳이기도 해요. 요즘은 따뜻한 물이 나오는 탈의장을 쓰는 마을이 많아요.",
+    tip: "남아 있는 옛 불턱은 마을의 유산이에요. 안에 들어가거나 불을 피우지 말고 밖에서 둘러봐요.",
+  },
+];
+
+export function haenyeoThingById(id: string) {
+  return HAENYEO_THINGS.find((t) => t.id === id) ?? null;
 }
 
 // 물놀이 · 다이빙 사고가 잦은 '곳의 유형'. 장소별 사고 통계는 확인된 자료가 없어 특정 장소를 적지 않았습니다.

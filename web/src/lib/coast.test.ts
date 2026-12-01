@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { SORT_GUIDE } from "./cleanup";
 import { COAST_SPOTS } from "./coast-data";
 import {
+  BINS,
   binFor,
+  DRIFT_KINDS,
+  pickTrashRound,
+  TRASH_INFO,
   breathAt,
   clock,
   filterSpots,
@@ -69,6 +74,27 @@ describe("분리배출", () => {
 
   it("모든 쓰레기 종류에 수거함이 있다", () => {
     expect(TRASH_KINDS.every((k) => binFor(k))).toBe(true);
+  });
+
+  it("떠밀려 온 해양쓰레기: 부표는 스티로폼, 그물 · 밧줄 · 낚싯줄은 어구", () => {
+    expect(binFor("스티로폼 부표")).toBe("스티로폼");
+    expect(binFor("그물 조각")).toBe("어구");
+    expect(binFor("밧줄")).toBe("어구");
+    expect(binFor("낚싯줄")).toBe("어구");
+    expect(binFor("외국 글자 페트병")).toBe("플라스틱");
+    expect(DRIFT_KINDS).toHaveLength(5);
+    expect(TRASH_INFO.every((t) => t.from && t.tip && BINS.includes(t.bin))).toBe(true);
+  });
+
+  it("한 판 쓰레기는 해양쓰레기와 여행자 쓰레기가 번갈아 섞인다", () => {
+    const round = pickTrashRound(8, () => 0.5);
+    expect(round).toHaveLength(8);
+    expect(round.filter((k) => DRIFT_KINDS.includes(k))).toHaveLength(4);
+  });
+
+  it("수거함 이름은 '나눠 담기' 표와 같다", () => {
+    const guide = SORT_GUIDE.map((s) => s.bin as string);
+    for (const b of BINS) expect(guide.some((g) => g.startsWith(b))).toBe(true);
   });
 
   it("맞게 나누면 점수가 두 배", () => {

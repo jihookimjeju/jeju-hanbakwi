@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creatureById, CREATURES, HAENYEO_TALKS, RISKY_PLACES, SAFETY_LINKS, SEAFOOD } from "./haenyeo";
+import { creatureById, CREATURES, HAENYEO_TALKS, HAENYEO_THINGS, haenyeoThingById, RISKY_PLACES, SAFETY_LINKS, SEAFOOD } from "./haenyeo";
 
 describe("해녀 숨비의 대답", () => {
   it("질문마다 제주어 대답과 표준어 풀이가 함께 있다", () => {
@@ -21,6 +21,13 @@ describe("해녀 숨비의 대답", () => {
 describe("해산물과 바다속 생물", () => {
   it("해산물마다 제주어 이름이 있다", () => {
     expect(SEAFOOD.every((s) => s.jeju && s.jeju !== s.name)).toBe(true);
+  });
+
+  it("테왁 · 불턱 이름표가 있고, 바다 생물 id 와 겹치지 않는다", () => {
+    expect(haenyeoThingById("tewak")?.name).toContain("테왁");
+    expect(haenyeoThingById("bulteok")?.name).toBe("불턱");
+    expect(haenyeoThingById("없음")).toBeNull();
+    for (const t of HAENYEO_THINGS) expect(creatureById(t.id)).toBeNull();
   });
 
   it("id 로 바다속 생물을 찾고, 없으면 null", () => {

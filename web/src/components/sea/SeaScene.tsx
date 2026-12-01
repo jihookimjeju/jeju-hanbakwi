@@ -6,10 +6,13 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { sampleColors, TRASH_KINDS, type TrashKind } from "@/lib/coast";
+import { pickTrashRound, sampleColors, type TrashKind } from "@/lib/coast";
 import type { Visitor } from "@/lib/presence";
+import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex, swellSlope, tryCatch, type WaveEvent } from "@/lib/waves";
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
+import { makeBulteok, makeTewak } from "./haenyeo3d";
 import { makeDolphins, makeSquidBoats } from "./nightsea";
+import { makeSpray } from "./spray";
 import { AREA, findCreature, makeUnderwater, SWIM_Y } from "./underwater";
 
 export type Sky = "낮" | "노을" | "밤";
@@ -25,11 +28,14 @@ const START: Record<Mode, THREE.Vector3> = {
   물멍: new THREE.Vector3(0, 0, 2),
   줍깅: new THREE.Vector3(0, 0, 5),
   물질: new THREE.Vector3(-3, 0, -8),
-  서핑: new THREE.Vector3(4, 0, -12),
-  요트: new THREE.Vector3(-6, 0, -20),
+  서핑: new THREE.Vector3(4, 0, -16),
+  요트: new THREE.Vector3(-6, 0, -16),
   스노쿨: new THREE.Vector3(0, SWIM_Y, -18),
 };
-const UNDERWATER = { bg: "#0b5674", fog: "#0e6f8e" };
+// 물속 색: 너무 어두우면 생물이 안 보여서, 맑은 제주 바다처럼 밝은 청록으로
+const UNDERWATER = { bg: "#13809f", fog: "#1c94b5" };
+// 동작마다 너울 크기: 서핑은 크게, 요트는 중간, 나머지는 잔잔하게
+const SWELL_AMP: Partial<Record<Mode, number>> = { 서핑: 2.2, 요트: 1.0 };
 
 interface Props {
   mode: Mode;
@@ -40,7 +46,10 @@ interface Props {
   onPickTrash: (kind: TrashKind) => void;
   onSumbi: () => void; // 물질하다 물 위로 올라와 숨비소리를 낼 때
   onTalk: (who: "haenyeo" | "keeper") => void; // 해녀 숨비나 바다 지킴이를 눌렀을 때
-  onCreature: (id: string) => void; // 스노쿨 중 바다속 생물을 눌렀을 때
+  onCreature: (id: string) => void; // 바다속 생물 · 돌고래 · 테왁 · 불턱을 눌렀을 때
+  surfTry: number; // 이 값이 바뀌면 서핑 '일어서기'를 시도합니다
+  onWave: (e: WaveEvent) => void; // 서핑: 파도가 옴 · 탐 · 놓침 · 다 탐
+  onBuoy: (next: number, lapDone: boolean) => void; // 요트: 부표를 돌았을 때
   others: Visitor[]; // 같은 해변에 지금 접속한 다른 방문자
   onMove: (x: number, z: number) => void; // 내 위치(실시간으로 다른 방문자에게 보냄)
   onReady: () => void;
@@ -57,6 +66,7 @@ export function SeaScene(props: Props) {
     setPhoto: (url: string | null) => void;
     spreadTrash: () => void;
     setOthers: (list: Visitor[]) => void;
+    standUp: () => void;
   } | null>(null);
 
   useEffect(() => {
@@ -92,7 +102,8 @@ export function SeaScene(props: Props) {
     scene.add(hemi, sun);
 
     // 바다: 꼭짓점을 매 프레임 위아래로 움직여 물결을 만듭니다
-    const seaGeo = new THREE.PlaneGeometry(160, 90, 80, 45);
+    // 앞뒤(z)로는 1m 간격으로 잘게 나눠, 서핑 너울의 가파른 앞면이 각지지 않게 합니다
+    const seaGeo = new THREE.PlaneGeometry(160, 90, 80, 90);
     seaGeo.rotateX(-Math.PI / 2);
     seaGeo.translate(0, 0, -45);
     // 양면(DoubleSide): 스노쿨로 물속에 들어가면 수면을 아래에서 올려다보게 되므로
@@ -155,7 +166,47 @@ export function SeaScene(props: Props) {
     haenyeo.cap.visible = true;
     haenyeo.root.add(makeLabel("해녀 숨비", "#0f766e"));
     dressFor(haenyeo, "물질");
+    haenyeo.props.clear(); // 해녀 숨비의 테왁은 몸에 붙이지 않고 물 위에 따로 띄웁니다(잠수해도 테왁은 떠 있게)
     haenyeo.root.position.set(8, 0, -14);
+    const haenyeoTewak = makeTewak(1.3);
+    haenyeoTewak.position.set(9.6, 0, -13.6);
+    scene.add(haenyeoTewak);
+
+    // 불턱: 해변 오른쪽, 돌담을 두른 해녀의 쉼터 (좁은 휴대폰 화면에서도 보이게 가운데 가까이)
+    const bulteok = makeBulteok();
+    bulteok.group.position.set(7, 0, 7.5);
+    const bulteokLabel = makeLabel("불턱", "#9a3412");
+    bulteokLabel.position.y = 2.6;
+    bulteok.group.add(bulteokLabel);
+    land.add(bulteok.group);
+
+    // 요트 코스의 부표 셋 (요트일 때만 보임). 다음에 돌 부표는 노란 고리가 둘러요
+    const buoyGroup = new THREE.Group();
+    const buoys = BUOYS.map((b, i) => {
+      const buoy = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.4, 12), new THREE.MeshStandardMaterial({ color: i === 2 ? "#ef4444" : "#f97316" }));
+      body.position.y = 0.5;
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.25, 12), new THREE.MeshStandardMaterial({ color: "#ffffff" }));
+      stripe.position.y = 0.6;
+      buoy.add(body, stripe, makeLabel(`부표 ${i + 1}`, "#0a7fa6"));
+      buoy.position.set(b.x, 0, b.z);
+      buoyGroup.add(buoy);
+      return buoy;
+    });
+    const nextRing = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.12, 8, 32), new THREE.MeshBasicMaterial({ color: "#facc15" }));
+    nextRing.rotation.x = Math.PI / 2;
+    buoyGroup.add(nextRing);
+    scene.add(buoyGroup);
+    let nextBuoy = 0;
+
+    // 부서지는 파도의 하얀 거품 줄 (서핑 · 요트)
+    const foam = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 1.6).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }),
+    );
+    scene.add(foam);
+    const spray = makeSpray();
+    scene.add(spray.group);
     // 바다 지킴이: 모래사장을 따라 오가며 쓰레기를 살피는 가상의 캐릭터
     const keeper = makeAvatar("#2f9e5b");
     keeper.root.add(makeLabel("바다 지킴이", "#2f9e5b"));
@@ -169,9 +220,10 @@ export function SeaScene(props: Props) {
     land.add(trashGroup);
     const spreadTrash = () => {
       trashGroup.clear();
-      for (let i = 0; i < 8; i++) {
-        const t = makeTrash(TRASH_KINDS[i % TRASH_KINDS.length]);
-        t.position.x = -16 + Math.random() * 32;
+      // 여행자 쓰레기와 떠밀려 온 해양쓰레기를 반반 섞어 뿌립니다 (불턱 자리 x > 4 는 피해서)
+      for (const kind of pickTrashRound(8)) {
+        const t = makeTrash(kind);
+        t.position.x = -16 + Math.random() * 20;
         t.position.z = 1.5 + Math.random() * 10;
         t.rotation.y = Math.random() * Math.PI;
         trashGroup.add(t);
@@ -183,13 +235,24 @@ export function SeaScene(props: Props) {
     const target = START[mode].clone();
     let diveClock = 0;
     let diving = false; // 물질 중 지금 잠수해 있는지
+    // 서핑 상태: 지금 타는 중인지, 어디서 타기 시작했는지, 같은 너울에 두 번 알리지 않게 너울 번호를 기억
+    let nowT = 0;
+    let swellAmp = 0; // 동작을 바꿀 때 너울이 갑자기 생기거나 사라지지 않게 서서히 맞춥니다
+    let riding = false;
+    let rideStartZ = 0;
+    let rideWave = -1;
+    let announcedWave = -1;
+    let missedWave = -1;
 
     const setMode = (m: Mode) => {
       mode = m;
       dressFor(me, m);
       me.root.position.copy(START[m]);
+      me.root.rotation.set(0, 0, 0);
       target.copy(START[m]);
+      riding = false;
       trashGroup.visible = m === "줍깅";
+      buoyGroup.visible = m === "요트";
       controls.autoRotate = m === "물멍"; // 물멍: 카메라가 천천히 돌며 바다를 보여 줌
       controls.autoRotateSpeed = 0.4;
       diveClock = 0;
@@ -230,9 +293,10 @@ export function SeaScene(props: Props) {
       if (mode === "스노쿨") {
         // 물속: 짙은 바다색 배경과 가까운 안개로 '물속 시야'를 흉내 냅니다
         scene.background = new THREE.Color(UNDERWATER.bg);
-        scene.fog = new THREE.Fog(UNDERWATER.fog, 4, 40);
-        sun.intensity = 1.2;
-        hemi.intensity = 1.1;
+        // 안개를 멀리 밀어 정원 생물이 또렷하게 보이게 (먼 곳만 흐릿하게)
+        scene.fog = new THREE.Fog(UNDERWATER.fog, 12, 70);
+        sun.intensity = 1.6;
+        hemi.intensity = 1.5;
         applyLook();
         return;
       }
@@ -292,7 +356,21 @@ export function SeaScene(props: Props) {
       }
     };
 
-    api.current = { setMode, setSky, setOreum, setPhoto, spreadTrash, setOthers };
+    // 서핑 '일어서기': 너울 마루가 내 바로 뒤에 왔을 때만 탈 수 있어요
+    const standUp = () => {
+      if (mode !== "서핑" || riding) return;
+      const crest = swellCrestZ(nowT);
+      const result = tryCatch(me.root.position.z, crest);
+      if (result === "catch") {
+        riding = true;
+        rideStartZ = me.root.position.z;
+        rideWave = swellIndex(nowT);
+        spray.burst(me.root.position.clone(), 14, new THREE.Vector3(0, 1.2, -0.5));
+      }
+      live.current.onWave({ kind: result });
+    };
+
+    api.current = { setMode, setSky, setOreum, setPhoto, spreadTrash, setOthers, standUp };
     spreadTrash();
     setMode(mode);
     setSky(live.current.sky);
@@ -318,6 +396,15 @@ export function SeaScene(props: Props) {
       if (land.visible && ray.intersectObject(keeper.root, true).length > 0) {
         live.current.onTalk("keeper");
         return;
+      }
+      // 테왁 · 불턱을 누르면 이름표 (물 위에 있을 때)
+      if (land.visible) {
+        const thing = ray.intersectObjects([haenyeoTewak, bulteok.group], true)[0];
+        const id = thing ? findCreature(thing.object) : null;
+        if (id) {
+          live.current.onCreature(id);
+          return;
+        }
       }
       if (mode === "스노쿨") {
         const hits = ray.intersectObjects(underwater.group.children, true);
@@ -387,23 +474,81 @@ export function SeaScene(props: Props) {
       frame = requestAnimationFrame(tick);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      nowT = t;
 
-      // 물결
-      for (let i = 0; i < pos.count; i++) {
-        const x = baseY[i * 3];
-        const z = baseY[i * 3 + 2];
-        pos.setY(i, Math.sin(x * 0.25 + t * 1.2) * 0.25 + Math.cos(z * 0.3 + t) * 0.2);
-      }
+      // 물결 + (서핑 · 요트일 때) 해변으로 밀려오는 큰 너울
+      swellAmp += ((SWELL_AMP[mode] ?? 0) - swellAmp) * Math.min(1, dt * 1.5);
+      const crest = swellCrestZ(t);
+      const wave = (x: number, z: number) =>
+        Math.sin(x * 0.25 + t * 1.2) * 0.25 + Math.cos(z * 0.3 + t) * 0.2 + swellHeight(z, crest, swellAmp);
+      for (let i = 0; i < pos.count; i++) pos.setY(i, wave(baseY[i * 3], baseY[i * 3 + 2]));
       pos.needsUpdate = true;
-      const wave = (x: number, z: number) => Math.sin(x * 0.25 + t * 1.2) * 0.25 + Math.cos(z * 0.3 + t) * 0.2;
+      seaGeo.computeVertexNormals(); // 너울 앞면에 그늘이 져야 파도 모양이 보여요
+
+      // 거품: 너울 마루를 따라 하얀 줄이 함께 밀려와요(어디에 파도가 있는지 보이게).
+      // 해변 가까이 부서지는 곳에 올수록 진해지고 물보라가 튀어요
+      const foamMat = foam.material as THREE.MeshBasicMaterial;
+      if (crest !== null && swellAmp > 0.3) {
+        foam.position.set(0, swellHeight(crest, crest, swellAmp) * 0.9 + 0.2, crest + 0.9);
+        const nearBreak = Math.max(0, (crest - (SWELL.breakZ - 14)) / 14);
+        foamMat.opacity = 0.35 + 0.5 * nearBreak;
+        if (Math.random() < 0.35 * nearBreak) spray.burst(new THREE.Vector3(-20 + Math.random() * 40, foam.position.y, crest + 1), 1, new THREE.Vector3(0, 1, 0.6), 2);
+      } else {
+        foamMat.opacity = Math.max(0, foamMat.opacity - dt);
+      }
 
       // 나: 목표 지점으로 걷기(헤엄치기) + 바라보는 방향 돌리기
       const p = me.root.position;
       const toGo = new THREE.Vector3(target.x - p.x, 0, target.z - p.z);
-      const speed = mode === "요트" ? 6 : mode === "서핑" ? 7 : 3.5;
-      if (toGo.length() > 0.1) {
+      const speed = mode === "요트" ? 6 : mode === "서핑" ? 4 : 3.5;
+      if (riding) {
+        // 타는 중: 앞뒤는 너울이 해변 쪽으로 밀어 주고, 좌우만 누른 쪽으로 미끄러져요(카빙)
+        const before = p.x;
+        p.x += THREE.MathUtils.clamp(target.x - p.x, -1, 1) * 6 * dt;
+        const ended = crest === null || swellIndex(t) !== rideWave || crest > SWELL.breakZ - 1.5;
+        if (ended) {
+          riding = false;
+          const meters = Math.abs(p.z - rideStartZ);
+          const reachedBreak = crest === null || crest > SWELL.breakZ - 1.5;
+          live.current.onWave({ kind: "ride-end", meters, reachedBreak, score: rideScore(meters, reachedBreak) });
+          target.set(p.x, 0, START.서핑.z); // 다시 먼바다로 패들링
+          spray.burst(p.clone(), 20, new THREE.Vector3(0, 1.4, 0.4));
+        } else {
+          p.z = crest + 0.9; // 마루 바로 앞, 파도 앞면 위
+          me.root.rotation.y = Math.atan2(p.x - before, 0.2); // 해변 쪽을 보며 좌우로 비스듬히
+          // 보드 꼬리에서 물보라
+          if (Math.random() < 0.6) spray.burst(new THREE.Vector3(p.x, p.y, p.z - 0.8), 2, new THREE.Vector3(-(p.x - before) * 20, 1, -0.6), 2.5);
+        }
+      } else if (toGo.length() > 0.1) {
         p.addScaledVector(toGo.normalize(), Math.min(speed * dt, toGo.length()));
         me.root.rotation.y = Math.atan2(toGo.x, toGo.z);
+        if (mode === "요트" && Math.random() < 0.4) spray.burst(p.clone().add(new THREE.Vector3(0, 0.3, 0)), 1, new THREE.Vector3(0, 0.6, 0), 2); // 뱃머리 물보라
+      }
+      // 서핑: 너울이 탈 수 있는 자리에 오면 '지금!', 일어서지 않고 지나가면 '놓쳤어요'
+      if (mode === "서핑" && !riding && crest !== null) {
+        const idx = swellIndex(t);
+        const result = tryCatch(p.z, crest);
+        if (result === "catch" && announcedWave !== idx) {
+          announcedWave = idx;
+          live.current.onWave({ kind: "ready" });
+        }
+        if (result === "late" && announcedWave === idx && missedWave !== idx && rideWave !== idx) {
+          missedWave = idx;
+          live.current.onWave({ kind: "missed" });
+        }
+      }
+      // 요트: 다음 부표 곁을 지나가면 돈 것으로
+      if (mode === "요트") {
+        const r = passBuoy(nextBuoy, p.x, p.z);
+        if (r.passed) {
+          nextBuoy = r.next;
+          live.current.onBuoy(nextBuoy, r.lapDone);
+          spray.burst(p.clone().add(new THREE.Vector3(0, 0.5, 0)), 16, new THREE.Vector3(0, 1.5, 0), 3);
+        }
+        buoys.forEach((b) => (b.position.y = wave(b.position.x, b.position.z) - 0.3));
+        const nb = buoys[nextBuoy];
+        nextRing.position.set(nb.position.x, nb.position.y + 0.4, nb.position.z);
+        nextRing.scale.setScalar(1 + Math.sin(t * 4) * 0.12);
       }
       if (mode === "스노쿨") {
         p.y = SWIM_Y + Math.sin(t * 1.5) * 0.15; // 물속에서 둥실둥실
@@ -419,7 +564,20 @@ export function SeaScene(props: Props) {
           if (wasUnder && !diving) live.current.onSumbi();
         }
         p.y = y;
-        me.root.rotation.z = Math.sin(t * 2) * 0.08;
+        const slope = swellSlope(p.z, crest, swellAmp); // 너울 앞면이면 앞으로 기울어요
+        if (mode === "서핑") {
+          // 타는 중엔 일어서서(조금 높이) 파도면 따라 앞으로 숙이고, 아니면 보드에 엎드려 패들링(낮게)
+          p.y += riding ? 0.15 : -0.35;
+          me.root.rotation.x = riding ? THREE.MathUtils.clamp(slope * 0.5, -0.6, 0.6) : 0;
+          me.root.rotation.z = riding ? Math.sin(t * 3) * 0.12 : Math.sin(t * 2) * 0.05;
+        } else if (mode === "요트") {
+          // 너울을 넘을 때 뱃머리가 들렸다 내려가고(앞뒤), 바람에 옆으로 기울어요
+          me.root.rotation.x = THREE.MathUtils.clamp(-slope * 0.4, -0.35, 0.35);
+          me.root.rotation.z = 0.12 + Math.sin(t * 0.8) * 0.08;
+        } else {
+          me.root.rotation.x = 0;
+          me.root.rotation.z = Math.sin(t * 2) * 0.08;
+        }
       } else {
         p.y = toGo.length() > 0.1 ? Math.abs(Math.sin(t * 10)) * 0.15 : 0; // 걸을 때 콩콩
         me.root.rotation.z = 0;
@@ -428,6 +586,9 @@ export function SeaScene(props: Props) {
       // 안내 친구들: 해녀는 제자리에서 떠 있고, 줍깅 친구는 모래를 왔다 갔다
       // 해녀는 가끔(약 15% 시간)만 잠수해서, 여행자가 눌러 이야기하기 쉽게 합니다
       haenyeo.root.position.y = wave(8, -14) - 0.9 + (Math.sin(t * 0.5) > 0.88 ? -2 : 0);
+      // 테왁은 해녀가 잠수해도 물 위에 둥실 떠 있어요
+      haenyeoTewak.position.y = wave(9.6, -13.6) + 0.15;
+      haenyeoTewak.rotation.z = Math.sin(t * 1.6) * 0.15;
       // 바다 지킴이: 해변을 길게 오가다(순찰) 가끔 멈춰 허리를 숙입니다(쓰레기 줍기)
       const walk = Math.sin(t * 0.15);
       keeper.root.position.x = walk * 9; // 좁은 화면에서도 자주 보이도록 너무 멀리 가지 않게
@@ -453,7 +614,9 @@ export function SeaScene(props: Props) {
       }
       live.current.onMove(p.x, p.z);
 
-      if (underwater.group.visible) underwater.update(t);
+      if (underwater.group.visible) underwater.update(t, p);
+      if (land.visible) bulteok.update(t);
+      spray.update(dt);
       if (nightSea.group.visible) nightSea.update(t);
       if (dolphins.group.visible) dolphins.update(t);
       if (mode === "스노쿨") controls.target.lerp(new THREE.Vector3(p.x, SWIM_Y - 2, p.z - 5), 0.05);
@@ -487,6 +650,9 @@ export function SeaScene(props: Props) {
   useEffect(() => {
     if (props.trashRound > 0) api.current?.spreadTrash();
   }, [props.trashRound]);
+  useEffect(() => {
+    if (props.surfTry > 0) api.current?.standUp();
+  }, [props.surfTry]);
 
   return <div ref={boxRef} className="absolute inset-0 touch-none" aria-label="3D 바다 장면" role="img" />;
 }

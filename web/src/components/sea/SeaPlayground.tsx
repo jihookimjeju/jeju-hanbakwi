@@ -3,7 +3,7 @@
 // 바당마당 화면 조립: 가운데 3D 장면 위에 버튼을 띄웁니다. (물멍 사이트의 '꽉 찬 장면 + 떠 있는 버튼' 배치를 참고)
 // 왼쪽 위: 장소 고르기 / 오른쪽 위: 하늘 · 전체 화면 / 왼쪽: 이야기 · 낱말 · 매너 / 오른쪽: 미션 / 아래: 동작 바
 // 휴대폰에서는 장면이 너무 꽉 차지 않게, 사진 카드와 미션 칸을 장면 아래로 내려 여백을 둡니다.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Maximize, MapPin, Moon, ShieldCheck, Sun, Sunset, Users, X } from "lucide-react";
@@ -14,9 +14,10 @@ import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
 import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import { DataSourceNote } from "@/components/DataSourceNote";
-import { BINS, breathAt, clock } from "@/lib/coast";
-import { CREATURES } from "@/lib/haenyeo";
+import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
+import { CREATURES, haenyeoThingById } from "@/lib/haenyeo";
 import { lifeById } from "@/lib/sea-life";
+import { BUOYS } from "@/lib/waves";
 import { NpcTalk } from "./NpcTalk";
 import type { Mode } from "./avatar";
 import { SeaScene, type Sky } from "./SeaScene";
@@ -24,10 +25,10 @@ import { SeaScene, type Sky } from "./SeaScene";
 const MODES: { mode: Mode; emoji: string; hint: string }[] = [
   { mode: "물멍", emoji: "🌊", hint: "가만히 파도를 보며 숨 고르기" },
   { mode: "줍깅", emoji: "🛍️", hint: "모래 위 쓰레기를 눌러 줍고 나눠 버리기" },
-  { mode: "물질", emoji: "🤿", hint: "해녀처럼 잠수했다 숨비소리 내기 (가상 체험)" },
-  { mode: "서핑", emoji: "🏄", hint: "바다를 눌러 파도 타기" },
-  { mode: "요트", emoji: "⛵", hint: "바다를 눌러 요트로 둘러보기" },
-  { mode: "스노쿨", emoji: "🥽", hint: "바다속으로! 바닥을 눌러 헤엄치고, 생물을 눌러 이름 알아보기" },
+  { mode: "물질", emoji: "🤿", hint: "해녀처럼 잠수했다 숨비소리 내기 (가상 체험). 물 위 주황 테왁과 해변의 불턱도 눌러 보세요" },
+  { mode: "서핑", emoji: "🏄", hint: "너울이 밀려오면 '일어서기'(스페이스 키)로 파도 타기! 타는 동안 바다를 눌러 좌우로" },
+  { mode: "요트", emoji: "⛵", hint: "바다를 눌러 요트를 몰고, 노란 고리가 두른 부표를 차례로 돌기" },
+  { mode: "스노쿨", emoji: "🥽", hint: "바다속으로! 바로 앞 바다속 정원에 생물이 모여 있어요. 가까이 가면 이름표가 떠요" },
 ];
 
 const OREUM_SPOTS = ["gwangchigi", "sagye", "hamdeok"]; // 바다 옆으로 오름이 보이는 곳
@@ -52,7 +53,21 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const breath = breathAt(play.calmSeconds);
   const SkyIcon = play.sky === "낮" ? Sun : play.sky === "노을" ? Sunset : Moon;
   const foundCount = play.found.filter((id) => CREATURES.some((c) => c.id === id)).length; // 돌고래는 스노쿨 미션에서 빼고 셉니다
-  const seen = play.creature ? lifeById(play.creature) : null;
+  // 누른 것: 바다 생물 도감에 없으면 해녀의 물건 · 자리(테왁 · 불턱)에서 찾습니다
+  const seen = play.creature ? (lifeById(play.creature) ?? haenyeoThingById(play.creature)) : null;
+  const surfing = play.mode === "서핑";
+
+  // 서핑: 스페이스 키로도 일어서기 (키보드로 쓰는 사람 · 넓은 화면)
+  useEffect(() => {
+    if (!surfing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || (e.target as HTMLElement)?.closest("input, select, textarea, button")) return;
+      e.preventDefault();
+      play.standUp();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [surfing, play]);
 
   // 지금 동작의 미션 내용. 넓은 화면에서는 장면 위에, 휴대폰에서는 장면 아래에 같은 내용을 보여 줍니다.
   const mission = (
@@ -83,6 +98,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         <>
           <p>숨비소리 <b>{play.sumbi}</b>번</p>
           <p className="text-xs text-secondary">검은 옷의 해녀 숨비를 눌러 이야기를 들어 보세요.</p>
+          <p className="text-xs text-secondary">🟠 해녀 곁에 뜬 테왁 · 🔥 모래밭의 돌담 불턱도 눌러 보세요.</p>
           <p className="text-xs text-muted">가상 체험이에요. 실제 마을어장에 들어가거나 해산물을 따면 안 돼요. 해녀 체험은 공식 프로그램으로만.</p>
         </>
       )}
@@ -93,6 +109,19 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             만지거나 따지 않고 보기만! 실제 스노쿨링은 구명조끼를 입고, 혼자 말고, 정해진 구역에서만 해요.{" "}
             <Link href="/coast/guide#dive" className="font-semibold text-secondary">안전 안내</Link>
           </p>
+        </>
+      )}
+      {surfing && (
+        <>
+          <p>파도 점수 <b className="text-secondary">{play.surfScore}</b> · 탄 파도 <b>{play.rides}</b></p>
+          <p className="text-xs text-muted">가장 길게 탄 거리 {play.bestRide}m</p>
+          <p className="text-xs text-secondary">먼바다에서 너울이 밀려와요. 파도가 내 뒤에 바짝 오면 일어서기!</p>
+        </>
+      )}
+      {play.mode === "요트" && (
+        <>
+          <p>다음 부표 <b className="text-secondary">{play.nextBuoy + 1}</b> / {BUOYS.length} · 완주 <b>{play.laps}</b>바퀴</p>
+          <p className="text-xs text-secondary">노란 고리가 두른 부표 곁으로 바다를 눌러 지나가요. 너울을 넘을 때 배가 출렁여요.</p>
         </>
       )}
       {(play.mode === "서핑" || play.mode === "요트") && (
@@ -132,6 +161,9 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             onSumbi={play.surfaced}
             onTalk={play.openTalk}
             onCreature={play.showCreature}
+            surfTry={play.surfTry}
+            onWave={play.wave}
+            onBuoy={play.buoy}
             others={presence.others}
             onMove={presence.report}
             onReady={() => setStatus("ready")}
@@ -281,10 +313,13 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
 
         {/* 분리배출 문제 / 결과 */}
         {play.pending && (
-          <div role="dialog" aria-label="분리배출" className="absolute left-1/2 top-1/2 w-[min(18rem,calc(100%-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-card bg-white p-5 text-center shadow-xl">
+          <div role="dialog" aria-label="분리배출" className="absolute left-1/2 top-1/2 w-[min(20rem,calc(100%-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-card bg-white p-5 text-center shadow-xl">
             <p className="font-bold">{play.pending}을(를) 주웠어요!</p>
+            {trashInfo(play.pending).drift && (
+              <p className="rounded bg-secondary/10 px-2 py-1 text-xs font-semibold text-secondary">🌊 바다에서 떠밀려 온 해양쓰레기예요</p>
+            )}
             <p className="text-sm text-muted">어느 수거함에 버릴까요?</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {BINS.map((b) => (
                 <button key={b} type="button" onClick={() => play.sortInto(b)} className="rounded-pill border border-line py-2 text-sm font-semibold hover:border-secondary">
                   {b}
@@ -297,6 +332,24 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <p role="status" className="absolute left-1/2 top-16 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-card bg-ink/80 px-4 py-2 text-center text-sm text-white">
             {play.feedback}
           </p>
+        )}
+        {/* 서핑 · 요트 소식 (파도가 와요 / 탔다 / 놓쳤어요 / 부표 통과) */}
+        {play.waveMsg && !play.pending && (
+          <p role="status" className="absolute left-1/2 top-1/4 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-pill bg-white px-4 py-2 text-center text-sm font-bold text-secondary shadow-lg">
+            {play.waveMsg}
+          </p>
+        )}
+        {/* 서핑: 일어서기 버튼 (파도가 탈 자리에 오면 주황으로 깜빡여요) */}
+        {surfing && status === "ready" && (
+          <button
+            type="button"
+            onClick={play.standUp}
+            className={`absolute bottom-16 left-1/2 -translate-x-1/2 rounded-pill px-6 py-3 text-base font-extrabold shadow-xl md:bottom-20 ${
+              play.waveReady ? "animate-pulse bg-primary text-white" : "bg-white/95 text-ink"
+            }`}
+          >
+            🏄 일어서기 <span className="hidden text-xs font-semibold opacity-80 md:inline">(스페이스)</span>
+          </button>
         )}
         {play.sumbiFlash && (
           <p role="status" className="absolute left-1/2 top-1/3 -translate-x-1/2 rounded-pill bg-white px-4 py-2 font-bold text-secondary shadow-lg">

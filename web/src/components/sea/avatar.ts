@@ -1,6 +1,7 @@
 // 3D 장면에 쓰는 모양 만들기(아바타 · 이름표 · 쓰레기). 화면 상태와 상관없는 그림 도구만 모았습니다.
 import * as THREE from "three";
 import type { TrashKind } from "@/lib/coast";
+import { makeTewak } from "./haenyeo3d";
 
 export type Mode = "물멍" | "줍깅" | "물질" | "서핑" | "요트" | "스노쿨";
 
@@ -50,8 +51,9 @@ export function dressFor(avatar: ReturnType<typeof makeAvatar>, mode: Mode) {
     avatar.props.add(hull, mast, sail);
   }
   if (mode === "물질") {
-    const tewak = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), mat("#f97316")); // 주황 테왁
-    tewak.position.set(1.1, 0.25, 0);
+    // 내 아바타는 테왁을 끼고 다닙니다 (해녀 숨비의 테왁은 SeaScene 에서 물 위에 따로 띄움)
+    const tewak = makeTewak(0.9);
+    tewak.position.set(1.1, 0.35, 0);
     tewak.name = "tewak";
     avatar.props.add(tewak);
   }
@@ -113,21 +115,46 @@ export function makeLabel(text: string, bg = "#1f2430") {
   return sprite;
 }
 
-const TRASH_LOOK: Record<TrashKind, { color: string; size: [number, number]; opacity?: number }> = {
+type TrashShape = "병" | "판" | "고리" | "그물";
+const TRASH_LOOK: Record<TrashKind, { color: string; size: [number, number]; opacity?: number; shape?: TrashShape }> = {
   페트병: { color: "#7dd3fc", size: [0.14, 0.6], opacity: 0.75 },
   "음료 캔": { color: "#ef4444", size: [0.13, 0.32] },
   유리병: { color: "#15803d", size: [0.12, 0.55], opacity: 0.85 },
   담배꽁초: { color: "#fdba74", size: [0.05, 0.22] },
   비닐봉지: { color: "#f8fafc", size: [0.3, 0.06] },
+  // 떠밀려 온 해양쓰레기: 해변에서 흔히 보이는 모양을 단순하게
+  "스티로폼 부표": { color: "#fafafa", size: [0.32, 0.7] },
+  "그물 조각": { color: "#16a34a", size: [0.9, 0.7], shape: "그물" },
+  밧줄: { color: "#f59e0b", size: [0.35, 0.06], shape: "고리" },
+  낚싯줄: { color: "#e0f2fe", size: [0.25, 0.015], shape: "고리" },
+  "외국 글자 페트병": { color: "#93c5fd", size: [0.15, 0.62], opacity: 0.8 },
 };
 
-/** 모래 위에 누워 있는 쓰레기 하나 */
+/** 모래 위에 누워 있는 쓰레기 하나. 누를 수 있게 Mesh 하나(+ 장식)로 만듭니다. */
 export function makeTrash(kind: TrashKind) {
   const look = TRASH_LOOK[kind];
   const material = new THREE.MeshStandardMaterial({ color: look.color, transparent: Boolean(look.opacity), opacity: look.opacity ?? 1 });
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(look.size[0], look.size[0], look.size[1], 12), material);
-  mesh.rotation.z = Math.PI / 2; // 옆으로 눕히기
-  mesh.position.y = look.size[0];
+  let mesh: THREE.Mesh;
+  if (look.shape === "고리") {
+    // 둘둘 감긴 밧줄 · 낚싯줄
+    mesh = new THREE.Mesh(new THREE.TorusGeometry(look.size[0], Math.max(look.size[1], 0.03), 6, 20), material);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.y = 0.05;
+  } else if (look.shape === "그물") {
+    // 그물: 선으로 그린 납작한 판 (누르기 쉽게 겉판은 투명하게 덧댐)
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(look.size[0], 0.06, look.size[1]), new THREE.MeshStandardMaterial({ color: look.color, transparent: true, opacity: 0.35 }));
+    mesh.add(new THREE.Mesh(new THREE.PlaneGeometry(look.size[0], look.size[1], 6, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: look.color, wireframe: true })));
+    mesh.position.y = 0.05;
+  } else {
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(look.size[0], look.size[0], look.size[1], 12), material);
+    mesh.rotation.z = Math.PI / 2; // 옆으로 눕히기
+    mesh.position.y = look.size[0];
+    if (kind === "외국 글자 페트병") {
+      // 빨간 상표 띠로 다른 페트병과 구별
+      const label = new THREE.Mesh(new THREE.CylinderGeometry(look.size[0] * 1.03, look.size[0] * 1.03, 0.2, 12, 1, true), new THREE.MeshStandardMaterial({ color: "#dc2626" }));
+      mesh.add(label);
+    }
+  }
   mesh.userData.kind = kind;
   return mesh;
 }
