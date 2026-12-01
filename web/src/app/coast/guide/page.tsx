@@ -1,6 +1,7 @@
 // 안전 · 매너 안내: 해외 여행자도 읽을 수 있게 제목마다 영어 한 줄을 붙였습니다.
 import { AlertTriangle, ExternalLink, Eye, Flame, LifeBuoy, Recycle, ShowerHead, Waves, type LucideIcon } from "lucide-react";
 import { OfficialLinks } from "@/components/OfficialLinks";
+import { KeepTabs } from "@/components/KeepTabs";
 import { COAST } from "@/lib/brand";
 import { HAENYEO_WORDS, NOTICES, type Notice } from "@/lib/coast-data";
 import { DIVE_RULES, RISKY_PLACES, SAFETY_LINKS } from "@/lib/haenyeo";
@@ -20,6 +21,7 @@ const ICONS: Record<Notice["icon"], LucideIcon> = {
 export default function GuidePage() {
   return (
     <div className="space-y-8">
+      <KeepTabs />
       <section className="space-y-2">
         <h1 className="text-2xl font-extrabold md:text-3xl">바다에서 지킬 것</h1>
         <p className="text-muted">Good manners for Jeju&apos;s coast — 바다도 지키고, 나도 지키는 약속이에요.</p>

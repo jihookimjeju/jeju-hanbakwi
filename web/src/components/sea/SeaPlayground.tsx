@@ -1,7 +1,8 @@
 "use client";
 
 // 바당마당 화면 조립: 가운데 3D 장면 위에 버튼을 띄웁니다. (물멍 사이트의 '꽉 찬 장면 + 떠 있는 버튼' 배치를 참고)
-// 왼쪽 위: 장소 고르기 / 오른쪽 위: 하늘 · 전체 화면 / 왼쪽: 낱말 · 매너 / 오른쪽: 미션 / 아래: 동작 바
+// 왼쪽 위: 장소 고르기 / 오른쪽 위: 하늘 · 전체 화면 / 왼쪽: 이야기 · 낱말 · 매너 / 오른쪽: 미션 / 아래: 동작 바
+// 휴대폰에서는 장면이 너무 꽉 차지 않게, 사진 카드와 미션 칸을 장면 아래로 내려 여백을 둡니다.
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,11 +13,11 @@ import { COAST } from "@/lib/brand";
 import { COAST_SPOTS, HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
 import { COAST_PHOTOS, photoUrl } from "@/lib/coast-photos";
 import { BINS, breathAt, clock } from "@/lib/coast";
-import { CREATURES, creatureById } from "@/lib/haenyeo";
+import { CREATURES } from "@/lib/haenyeo";
+import { lifeById } from "@/lib/sea-life";
 import { NpcTalk } from "./NpcTalk";
-import { SeafoodCards } from "./SeafoodCards";
 import type { Mode } from "./avatar";
-import { SeaScene } from "./SeaScene";
+import { SeaScene, type Sky } from "./SeaScene";
 
 const MODES: { mode: Mode; emoji: string; hint: string }[] = [
   { mode: "물멍", emoji: "🌊", hint: "가만히 파도를 보며 숨 고르기" },
@@ -29,10 +30,10 @@ const MODES: { mode: Mode; emoji: string; hint: string }[] = [
 
 const OREUM_SPOTS = ["seongsan", "gwangchigi", "sagye", "hamdeok"]; // 바다 옆으로 오름이 보이는 곳
 
-const round = "grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur hover:bg-white";
+const round = "grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur hover:bg-white md:size-11";
 
-export function SeaPlayground({ spotId, initialMode }: { spotId: string; initialMode: Mode }) {
-  const play = useSeaPlay(initialMode);
+export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spotId: string; initialMode: Mode; initialSky?: Sky }) {
+  const play = useSeaPlay(initialMode, initialSky);
   const [spot, setSpot] = useState(COAST_SPOTS.find((s) => s.id === spotId) ?? COAST_SPOTS[0]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [panel, setPanel] = useState<"words" | "manners" | null>(null);
@@ -44,6 +45,65 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
   const calm = play.mode === "물멍";
   const breath = breathAt(play.calmSeconds);
   const SkyIcon = play.sky === "낮" ? Sun : play.sky === "노을" ? Sunset : Moon;
+  const foundCount = play.found.filter((id) => CREATURES.some((c) => c.id === id)).length; // 돌고래는 스노쿨 미션에서 빼고 셉니다
+  const seen = play.creature ? lifeById(play.creature) : null;
+
+  // 지금 동작의 미션 내용. 넓은 화면에서는 장면 위에, 휴대폰에서는 장면 아래에 같은 내용을 보여 줍니다.
+  const mission = (
+    <>
+      <p className="font-bold">{spot.name}</p>
+      {presence.status === "live" && (
+        <p className="text-xs text-secondary">
+          나는 <b>{presence.me.name}</b>(으)로 보여요. 같은 해변을 고른 사람끼리 만나요.
+        </p>
+      )}
+      {play.mode === "줍깅" && (
+        <>
+          <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>
+          <p>착한 걸음 점수 <b className="text-secondary">{play.score}</b></p>
+          <p className="text-xs text-muted">남은 쓰레기 {play.trashLeft}개</p>
+          <p className="text-xs text-leaf">
+            조끼 입은 바다 지킴이를 누르면 줍깅 요령을 알려 줘요.{" "}
+            <Link href="/coast/cleanup" className="font-semibold underline">줍깅 방법</Link>
+          </p>
+          {play.trashLeft === 0 && !play.pending && (
+            <button type="button" onClick={play.spreadAgain} className="mt-1 rounded-pill bg-secondary px-3 py-1 text-xs font-semibold text-white">
+              한 번 더 줍기
+            </button>
+          )}
+        </>
+      )}
+      {play.mode === "물질" && (
+        <>
+          <p>숨비소리 <b>{play.sumbi}</b>번</p>
+          <p className="text-xs text-secondary">검은 옷의 해녀 숨비를 눌러 이야기를 들어 보세요.</p>
+          <p className="text-xs text-muted">가상 체험이에요. 실제 마을어장에 들어가거나 해산물을 따면 안 돼요. 해녀 체험은 공식 프로그램으로만.</p>
+        </>
+      )}
+      {play.mode === "스노쿨" && (
+        <>
+          <p>찾은 바다 생물 <b>{foundCount}</b> / {CREATURES.length}</p>
+          <p className="text-xs text-muted">
+            만지거나 따지 않고 보기만! 실제 스노쿨링은 구명조끼를 입고, 혼자 말고, 정해진 구역에서만 해요.{" "}
+            <Link href="/coast/guide#dive" className="font-semibold text-secondary">안전 안내</Link>
+          </p>
+        </>
+      )}
+      {(play.mode === "서핑" || play.mode === "요트") && (
+        <p className="text-xs text-muted">
+          실제 {play.mode} 업체 · 운항 시간 · 요금은 지어내지 않았어요. 가기 전에 공식 안내에서 확인하세요.
+        </p>
+      )}
+      {play.sky === "밤" && play.mode !== "스노쿨" && (
+        <p className="text-xs text-secondary">
+          🌙 수평선의 불빛은 한치잡이 배의 집어등이에요.{" "}
+          <Link href="/coast/story#night" className="font-semibold underline">밤바다 이야기</Link>
+        </p>
+      )}
+      {play.mode !== "스노쿨" && <p className="text-xs text-muted">🐬 멀리 뛰어오르는 남방큰돌고래를 눌러 보세요.</p>}
+      {spot.viewOnly && <p className="rounded bg-primary/10 px-2 py-1 text-xs text-primary">보기만: {spot.viewOnly}</p>}
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -52,7 +112,8 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
         <p className="text-muted">아바타로 먼저 해 보고, 마음에 들면 직접 와서 해 보세요. {COAST.storyNote}.</p>
       </section>
 
-      <div ref={stageRef} className="relative -mx-4 h-[72vh] min-h-[520px] overflow-hidden bg-[#9fd8ef] sm:mx-0 sm:rounded-card">
+      {/* 휴대폰: 화면 높이의 58% 로 낮추고 둥근 모서리 · 양옆 여백을 둡니다 */}
+      <div ref={stageRef} className="relative h-[58vh] min-h-[420px] overflow-hidden rounded-card bg-[#9fd8ef] shadow-sm md:h-[72vh] md:min-h-[520px]">
         {status !== "error" && (
           <SeaScene
             mode={play.mode}
@@ -94,7 +155,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
             <select
               value={spot.id}
               onChange={(e) => setSpot(COAST_SPOTS.find((s) => s.id === e.target.value) ?? spot)}
-              className="max-w-[9rem] bg-transparent outline-none"
+              className="max-w-[7.5rem] bg-transparent outline-none md:max-w-[9rem]"
             >
               {COAST_SPOTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -106,7 +167,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
           {/* 같은 해변에 함께 접속한 사람 수 (실시간) */}
           <p
             role="status"
-            className="pointer-events-auto flex items-center gap-1.5 rounded-pill bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-md"
+            className="pointer-events-auto hidden items-center gap-1.5 rounded-pill bg-white/90 px-3 py-1.5 text-xs font-semibold shadow-md sm:flex"
             title={presence.status === "live" ? `나는 '${presence.me.name}'(으)로 보여요` : undefined}
           >
             <Users size={14} className="text-secondary" aria-hidden="true" />
@@ -133,7 +194,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
           <button
             type="button"
             onClick={() => photo && setBigPhoto(true)}
-            className="absolute left-3 top-16 w-36 overflow-hidden rounded-card bg-white/90 text-left text-xs shadow-md"
+            className="absolute left-3 top-16 hidden w-36 overflow-hidden rounded-card bg-white/90 text-left text-xs shadow-md md:block"
             aria-label={photo ? `${spot.name} 실제 사진 크게 보기` : "실제 사진 없음"}
           >
             {photo ? (
@@ -170,7 +231,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
 
         {/* 왼쪽: 해녀 낱말 · 매너 (물멍 중에는 숨김) */}
         {!calm && (
-          <div className="absolute bottom-24 left-3 flex flex-col gap-2">
+          <div className="absolute bottom-20 left-3 flex flex-col gap-2 md:bottom-24">
             {/* 3D 속 해녀를 찾기 어렵거나 키보드로 쓸 때를 위한 버튼 */}
             <button type="button" className={`${round} text-lg`} onClick={() => play.openTalk("haenyeo")} aria-label="해녀 숨비와 이야기">
               <span aria-hidden="true">🤿</span>
@@ -187,7 +248,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
           </div>
         )}
         {!calm && panel && (
-          <div className="absolute bottom-24 left-16 max-h-[50%] w-64 space-y-2 overflow-y-auto rounded-card bg-white/95 p-4 text-sm shadow-lg">
+          <div className="absolute bottom-20 left-14 max-h-[55%] w-60 space-y-2 overflow-y-auto rounded-card bg-white/95 p-4 text-sm shadow-lg md:bottom-24 md:left-16 md:w-64">
             {panel === "words" ? (
               <>
                 <p className="font-bold">해녀의 바다 낱말</p>
@@ -211,59 +272,14 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
           </div>
         )}
 
-        {/* 오른쪽: 지금 동작의 미션 */}
+        {/* 오른쪽: 지금 동작의 미션 (넓은 화면에서만 장면 위에) */}
         {!calm && (
-          <aside className="absolute right-3 top-16 w-56 space-y-1.5 rounded-card bg-white/90 p-4 text-sm shadow-md">
-            <p className="font-bold">{spot.name}</p>
-            {presence.status === "live" && (
-              <p className="text-xs text-secondary">
-                나는 <b>{presence.me.name}</b>(으)로 보여요. 같은 해변을 고른 사람끼리 만나요.
-              </p>
-            )}
-            {play.mode === "줍깅" && (
-              <>
-                <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>
-                <p>착한 걸음 점수 <b className="text-secondary">{play.score}</b></p>
-                <p className="text-xs text-muted">남은 쓰레기 {play.trashLeft}개</p>
-                <p className="text-xs text-leaf">
-                  조끼 입은 바다 지킴이를 누르면 줍깅 요령을 알려 줘요.{" "}
-                  <Link href="/coast/cleanup" className="font-semibold underline">줍깅 방법</Link>
-                </p>
-                {play.trashLeft === 0 && !play.pending && (
-                  <button type="button" onClick={play.spreadAgain} className="mt-1 rounded-pill bg-secondary px-3 py-1 text-xs font-semibold text-white">
-                    한 번 더 줍기
-                  </button>
-                )}
-              </>
-            )}
-            {play.mode === "물질" && (
-              <>
-                <p>숨비소리 <b>{play.sumbi}</b>번</p>
-                <p className="text-xs text-secondary">검은 옷의 해녀 숨비를 눌러 이야기를 들어 보세요.</p>
-                <p className="text-xs text-muted">가상 체험이에요. 실제 마을어장에 들어가거나 해산물을 따면 안 돼요. 해녀 체험은 공식 프로그램으로만.</p>
-              </>
-            )}
-            {play.mode === "스노쿨" && (
-              <>
-                <p>찾은 바다 생물 <b>{play.found.length}</b> / {CREATURES.length}</p>
-                <p className="text-xs text-muted">
-                  만지거나 따지 않고 보기만! 실제 스노쿨링은 구명조끼를 입고, 혼자 말고, 정해진 구역에서만 해요.{" "}
-                  <Link href="/coast/guide#dive" className="font-semibold text-secondary">안전 안내</Link>
-                </p>
-              </>
-            )}
-            {(play.mode === "서핑" || play.mode === "요트") && (
-              <p className="text-xs text-muted">
-                실제 {play.mode} 업체 · 운항 시간 · 요금은 지어내지 않았어요. 가기 전에 공식 안내에서 확인하세요.
-              </p>
-            )}
-            {spot.viewOnly && <p className="rounded bg-primary/10 px-2 py-1 text-xs text-primary">보기만: {spot.viewOnly}</p>}
-          </aside>
+          <aside className="absolute right-3 top-16 hidden w-56 space-y-1.5 rounded-card bg-white/90 p-4 text-sm shadow-md md:block">{mission}</aside>
         )}
 
         {/* 분리배출 문제 / 결과 */}
         {play.pending && (
-          <div role="dialog" aria-label="분리배출" className="absolute left-1/2 top-1/2 w-72 -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-card bg-white p-5 text-center shadow-xl">
+          <div role="dialog" aria-label="분리배출" className="absolute left-1/2 top-1/2 w-[min(18rem,calc(100%-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-card bg-white p-5 text-center shadow-xl">
             <p className="font-bold">{play.pending}을(를) 주웠어요!</p>
             <p className="text-sm text-muted">어느 수거함에 버릴까요?</p>
             <div className="grid grid-cols-2 gap-2">
@@ -276,7 +292,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
           </div>
         )}
         {play.feedback && !play.pending && (
-          <p role="status" className="absolute left-1/2 top-16 -translate-x-1/2 rounded-pill bg-ink/80 px-4 py-2 text-sm text-white">
+          <p role="status" className="absolute left-1/2 top-16 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-card bg-ink/80 px-4 py-2 text-center text-sm text-white">
             {play.feedback}
           </p>
         )}
@@ -290,34 +306,32 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
         {play.talkWith && <NpcTalk who={play.talkWith} index={play.talkIndex} onAsk={play.ask} onClose={play.closeTalk} />}
 
         {/* 스노쿨: 누른 바다 생물의 이름표 */}
-        {play.creature && (() => {
-          const c = creatureById(play.creature);
-          if (!c) return null;
-          return (
-            <div role="dialog" aria-label={c.name} className="absolute bottom-24 left-1/2 w-72 -translate-x-1/2 space-y-1 rounded-card bg-white/95 p-4 text-sm shadow-xl">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-base font-bold">
-                  {c.name} {c.jeju && <span className="text-sm font-semibold text-leaf">제주어: {c.jeju}</span>}
-                </p>
-                <button type="button" onClick={play.hideCreature} aria-label="닫기" className="rounded-full p-0.5 hover:bg-mist">
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
-              <p className="text-muted">{c.what}</p>
+        {/* 누른 바다 생물(스노쿨 생물 · 남방큰돌고래)의 이름표 */}
+        {seen && (
+          <div role="dialog" aria-label={seen.name} className="absolute bottom-20 left-1/2 w-[min(18rem,calc(100%-1.5rem))] -translate-x-1/2 space-y-1 rounded-card bg-white/95 p-4 text-sm shadow-xl md:bottom-24">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-base font-bold">
+                {seen.emoji} {seen.name} {seen.jeju && <span className="text-sm font-semibold text-leaf">제주어: {seen.jeju}</span>}
+              </p>
+              <button type="button" onClick={play.hideCreature} aria-label="닫기" className="rounded-full p-0.5 hover:bg-mist">
+                <X size={16} aria-hidden="true" />
+              </button>
             </div>
-          );
-        })()}
+            <p className="text-muted">{seen.what}</p>
+            <p className="text-xs text-secondary">👀 {seen.tip}</p>
+          </div>
+        )}
 
         {/* 물멍: 숨비소리 호흡 안내 */}
         {calm && status === "ready" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-24 flex flex-col items-center gap-1 text-white drop-shadow">
+          <div className="pointer-events-none absolute inset-x-0 bottom-20 flex flex-col items-center gap-1 text-white drop-shadow md:bottom-24">
             <p className="text-3xl font-extrabold">{breath.label}</p>
             <p className="text-sm">{breath.left}초 · 물멍 {clock(play.calmSeconds)}</p>
           </div>
         )}
 
         {/* 아래: 동작 바 */}
-        <div className="absolute inset-x-0 bottom-3 flex justify-center px-3">
+        <div className="absolute inset-x-0 bottom-3 flex justify-center px-2 md:px-3">
           <div role="group" aria-label="동작" className="no-scrollbar flex gap-1 overflow-x-auto rounded-pill bg-white/90 p-1 shadow-md">
             {MODES.map((m) => (
               <button
@@ -326,7 +340,7 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
                 title={m.hint}
                 onClick={() => play.setMode(m.mode)}
                 aria-pressed={play.mode === m.mode}
-                className={`shrink-0 rounded-pill px-3 py-2 text-sm font-semibold ${
+                className={`shrink-0 rounded-pill px-2.5 py-1.5 text-xs font-semibold md:px-3 md:py-2 md:text-sm ${
                   play.mode === m.mode ? "bg-primary text-white" : "text-ink hover:bg-mist"
                 }`}
               >
@@ -335,6 +349,28 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
             ))}
           </div>
         </div>
+      </div>
+
+      {/* 휴대폰: 장면 아래에 미션 · 함께 보기 · 실제 사진을 차곡차곡 */}
+      <div className="grid gap-3 md:hidden">
+        <section aria-label="지금 미션" className="space-y-1.5 rounded-card border border-line bg-surface p-4 text-sm">
+          {mission}
+          <p className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-muted">
+            <Users size={14} className="text-secondary" aria-hidden="true" />
+            {presence.status === "live" ? `지금 ${presence.others.length + 1}명 함께` : presence.status === "connecting" ? "함께 볼 사람 찾는 중…" : "혼자 보기"}
+          </p>
+        </section>
+        {photo && credit && (
+          <button type="button" onClick={() => setBigPhoto(true)} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 text-left text-sm">
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-xl">
+              <Image src={photo} alt="" fill sizes="64px" className="object-cover" />
+            </span>
+            <span>
+              <span className="block font-semibold">📷 {spot.name} 실제 모습 보기</span>
+              <span className="block text-xs text-muted">사진: {credit.author} · {credit.license}</span>
+            </span>
+          </button>
+        )}
       </div>
 
       <p className="text-sm text-muted">
@@ -347,21 +383,19 @@ export function SeaPlayground({ spotId, initialMode }: { spotId: string; initial
         )}
       </p>
 
-      <SeafoodCards />
-
       {/* 직접 와서 해 보고 싶어지도록: 다음 행동 */}
       <section aria-label="직접 가 보기" className="grid gap-3 md:grid-cols-3">
-        <Link href="/coast" className="rounded-card border border-line bg-surface p-5 hover:border-secondary">
+        <Link href="/coast" className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
           <p className="font-bold">🗺️ 진짜 {spot.name} 찾아가기</p>
-          <p className="text-sm text-muted">해안 지도에서 가까운 줍깅 해변과 포구를 함께 보세요.</p>
+          <p className="text-sm text-muted">해안 지도에서 가까운 줍깅 해변과 화장실을 함께 보세요.</p>
         </Link>
-        <Link href="/coast/guide" className="rounded-card border border-line bg-surface p-5 hover:border-secondary">
-          <p className="font-bold">🛟 가기 전에 꼭 알기</p>
-          <p className="text-sm text-muted">해파리 · 분리배출 · 폭죽 · 화장실 · 보기만 할 곳</p>
+        <Link href="/coast/story" className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
+          <p className="font-bold">🐬 바다 이야기</p>
+          <p className="text-sm text-muted">바다 생물 도감 · 해녀가 캐는 것 · 한치배 밤바다 · 축제</p>
         </Link>
-        <Link href="/coast/festivals" className="rounded-card border border-line bg-surface p-5 hover:border-secondary">
-          <p className="font-bold">🎉 바다 축제와 함께</p>
-          <p className="text-sm text-muted">포구와 해변에서 열리는 축제를 살펴보세요.</p>
+        <Link href="/coast/guide" className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
+          <p className="font-bold">🛟 바다 지키기</p>
+          <p className="text-sm text-muted">해파리 · 분리배출 · 폭죽 · 보기만 할 곳 · 줍깅 방법</p>
         </Link>
       </section>
     </div>

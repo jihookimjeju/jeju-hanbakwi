@@ -1,5 +1,6 @@
 // 해안쓰레기 줍는 법: 모래 해변이라 다르게 해야 하는 것 → 준비물 → 위험한 쓰레기 → 나누기 → 버리기 → 함께 줍는 단체
 import Link from "next/link";
+import { KeepTabs } from "@/components/KeepTabs";
 import { ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
 import { CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
 
@@ -8,6 +9,7 @@ export const metadata = { title: "줍깅 방법" };
 export default function CleanupPage() {
   return (
     <div className="space-y-8">
+      <KeepTabs />
       <section className="space-y-2">
         <h1 className="text-2xl font-extrabold md:text-3xl">해안쓰레기, 이렇게 주워요</h1>
         <p lang="en" className="text-xs text-secondary">How to pick up litter on a sandy beach</p>

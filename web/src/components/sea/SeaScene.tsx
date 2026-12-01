@@ -9,6 +9,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { sampleColors, TRASH_KINDS, type TrashKind } from "@/lib/coast";
 import type { Visitor } from "@/lib/presence";
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
+import { makeDolphins, makeSquidBoats } from "./nightsea";
 import { AREA, findCreature, makeUnderwater, SWIM_Y } from "./underwater";
 
 export type Sky = "낮" | "노을" | "밤";
@@ -131,6 +132,11 @@ export function SeaScene(props: Props) {
     lighthouse.add(tower, top);
     lighthouse.position.set(20, 0, -6);
     scene.add(oreum);
+
+    // 제주 바다 풍경 더하기: 밤에만 보이는 한치배 불빛 · 달 · 별, 가끔 뛰어오르는 남방큰돌고래
+    const nightSea = makeSquidBoats();
+    const dolphins = makeDolphins();
+    scene.add(nightSea.group, dolphins.group);
     land.add(lighthouse);
 
     // 스노쿨 모드의 바다속 (평소에는 숨김)
@@ -219,6 +225,8 @@ export function SeaScene(props: Props) {
     };
     const setSky = (s: Sky) => {
       sky = s;
+      nightSea.group.visible = s === "밤" && mode !== "스노쿨";
+      dolphins.group.visible = mode !== "스노쿨";
       if (mode === "스노쿨") {
         // 물속: 짙은 바다색 배경과 가까운 안개로 '물속 시야'를 흉내 냅니다
         scene.background = new THREE.Color(UNDERWATER.bg);
@@ -327,6 +335,15 @@ export function SeaScene(props: Props) {
           );
         }
         return;
+      }
+      // 남방큰돌고래를 누르면 이름표 (물 위에 있을 때만)
+      if (dolphins.group.visible) {
+        const hit = ray.intersectObjects(dolphins.group.children, true)[0];
+        const who = hit ? findCreature(hit.object) : null;
+        if (who) {
+          live.current.onCreature(who);
+          return;
+        }
       }
       if (mode === "줍깅") {
         const hit = ray.intersectObjects(trashGroup.children)[0];
@@ -437,6 +454,8 @@ export function SeaScene(props: Props) {
       live.current.onMove(p.x, p.z);
 
       if (underwater.group.visible) underwater.update(t);
+      if (nightSea.group.visible) nightSea.update(t);
+      if (dolphins.group.visible) dolphins.update(t);
       if (mode === "스노쿨") controls.target.lerp(new THREE.Vector3(p.x, SWIM_Y - 2, p.z - 5), 0.05);
       else if (mode !== "물멍") controls.target.lerp(new THREE.Vector3(p.x, 0, p.z - 2), 0.05);
       controls.update();

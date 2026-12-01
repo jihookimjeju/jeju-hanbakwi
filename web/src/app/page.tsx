@@ -1,6 +1,6 @@
 // 첫 화면: 인사 + 검색바 → 기업 과제 '바당 미리 보기' (움직이는 3D 그림 + 입구 카드)
 import Link from "next/link";
-import { Box, CalendarDays, Footprints, Map, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BookOpen, Box, Map, ShieldCheck, type LucideIcon } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
 import { HeroSea } from "@/components/sea/HeroSea";
 import { BRAND, COAST } from "@/lib/brand";
@@ -8,9 +8,8 @@ import { BRAND, COAST } from "@/lib/brand";
 const COAST_ENTRIES: { href: string; title: string; text: string; Icon: LucideIcon }[] = [
   { href: "/coast/3d", title: "바당마당", text: "아바타로 줍깅 · 물질 · 서핑 · 요트, 그리고 물멍", Icon: Box },
   { href: "/coast", title: "해안 지도", text: "명소 · 포구 · 줍깅 해변을 섬 한 바퀴 순서로", Icon: Map },
-  { href: "/coast/cleanup", title: "줍깅 방법", text: "모래 해변에서 쓰레기 줍고 나누는 법", Icon: Footprints },
-  { href: "/coast/festivals", title: "해양 축제", text: "포구와 해변에서 열리는 축제", Icon: CalendarDays },
-  { href: "/coast/guide", title: "안전 · 매너", text: "해파리 · 분리배출 · 폭죽 · 보기만 할 곳", Icon: ShieldCheck },
+  { href: "/coast/story", title: "바다 이야기", text: "바다 생물 도감 · 해녀가 캐는 것 · 한치배 밤바다 · 축제", Icon: BookOpen },
+  { href: "/coast/guide", title: "바다 지키기", text: "안전 · 매너와 모래 해변 줍깅 방법", Icon: ShieldCheck },
 ];
 
 export default function HomePage() {
@@ -32,7 +31,7 @@ export default function HomePage() {
             <p className="max-w-xl text-sm opacity-95 drop-shadow">{COAST.description}</p>
           </div>
         </div>
-        <ul className="grid gap-3 p-4 sm:grid-cols-2 md:p-6 lg:grid-cols-5">
+        <ul className="grid gap-3 p-4 sm:grid-cols-2 md:p-6 lg:grid-cols-4">
           {COAST_ENTRIES.map(({ href, title, text, Icon }) => (
             <li key={href}>
               <Link href={href} className="flex h-full gap-3 rounded-card bg-white/95 p-4 text-ink hover:bg-white">

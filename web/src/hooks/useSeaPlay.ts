@@ -12,9 +12,9 @@ import { binFor, ploggingScore, type Bin, type TrashKind } from "@/lib/coast";
 const SKIES: Sky[] = ["낮", "노을", "밤"];
 const TRASH_PER_ROUND = 8;
 
-export function useSeaPlay(initialMode: Mode) {
+export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
   const [mode, setModeState] = useState<Mode>(initialMode);
-  const [sky, setSky] = useState<Sky>("낮");
+  const [sky, setSky] = useState<Sky>(initialSky);
   const [pending, setPending] = useState<TrashKind | null>(null); // 지금 나눠 버려야 할 쓰레기
   const [feedback, setFeedback] = useState<string | null>(null);
   const [picked, setPicked] = useState(0);
