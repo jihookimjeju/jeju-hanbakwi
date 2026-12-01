@@ -5,6 +5,7 @@
 
 구조 (자세한 설명은 docs/architecture.md)
   routers/   주소 — 요청을 받아 넘기고 결과를 돌려주기만 합니다
+  services/  일 — 받은 것을 정리 · 계산합니다 (예: 해안 장소를 섬 한 바퀴 순서로)
   repo.py    DB — 다른 파일은 DB 를 직접 만지지 않고 여기 함수만 부릅니다
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
@@ -13,9 +14,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import spots, system
+from routers import coast, spots, system
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
+app = FastAPI(title="제주바당풍덩 API", version="1.2.0")
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(
@@ -30,3 +31,4 @@ app.add_middleware(
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
+app.include_router(coast.router)    # /coast/spots (제주바당풍덩 해안 장소)

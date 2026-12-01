@@ -31,3 +31,36 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
+
+
+class CoastSpot(BaseModel):
+    """해안 장소 (제주바당풍덩). 일부 항목은 공공데이터 '해수욕장정보 서비스'와 같은 이름입니다."""
+
+    id: str
+    num: int
+    name: str
+    kind: str                              # 해변 · 명소 · 포구
+    area: str                              # 북쪽 · 동쪽 · 남쪽 · 서쪽
+    sido_nm: str = "제주"
+    gugun_nm: str                          # 제주시 · 서귀포시
+    beach_knd: str = ""                    # 특징(모래 · 암반 등)
+    beach_wid: int | None = None           # 해변폭(m) — 샘플은 비움
+    beach_len: int | None = None           # 해변총연장(m) — 샘플은 비움
+    lat: float
+    lng: float
+    one_liner: str = ""
+    plogging: bool = False
+    view_only: str | None = None
+    story: str | None = None
+    link_addr: str = ""
+    link_nm: str = ""
+    image_url: str | None = None
+    image_credit: str | None = None
+    image_source_url: str | None = None
+    image_is_example: bool = False
+    source: str = "sample"
+
+
+class CoastSpotList(BaseModel):
+    items: list[CoastSpot]
+    total: int
