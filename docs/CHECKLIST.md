@@ -243,8 +243,10 @@ teacher/step-2 의 서버(api) · 로컬 DB(dev) · DB 표(supabase) · 웹 탐�
 | Supabase 에 표(001~004) · 해안 장소 16곳 넣기 | ✅ SQL Editor 에서 16행 · 돌고래 2 확인 |
 | Vercel 서버 `jeju-hanbakwi-api`(정식 브랜치 my-jeju) 배포 | ✅ `/health` 200 |
 | 운영 확인 `/status` 추가 (키 값 · 오류 내용은 내보내지 않음) | ✅ pytest 13건, 배포 서버에서 키가 빠진 것을 찾아냄 |
-| 서버 → Supabase 연결 (`/status` database ok, `/coast/spots` 16곳) | ⏳ 비밀 키를 다시 넣고 다시 배포하는 중 |
-| 웹(my-jeju 미리 보기) → 서버 → DB, 화면에 '서버(DB)에서 불러온 데이터' | ⏳ 위 연결 뒤 확인 |
+| 서버 → Supabase 연결 | ✅ `/status` database ok · coast_spots 16, `/coast/spots` 16곳 · `?dolphin=true` 2곳(김녕 · 신도), 없는 곳 404 · 잘못된 값 422 |
+| 웹 주소를 서버가 허락(CORS) | ✅ my-jeju 미리 보기 주소로 `Access-Control-Allow-Origin` 확인 |
+| 웹(my-jeju 미리 보기) → 서버 → DB | ✅ 해안 지도에 '서버(DB)에서 불러온 데이터예요', 돌고래 탭에 핀 2개 |
+| 비밀 키 | ⚠️ 한 번 채팅에 노출됐던 키는 Supabase 에서 지우고 새 키를 넣기로 함(사람이 확인) |
 
 ## 확인하다 찾아 고친 것
 
