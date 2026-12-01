@@ -194,6 +194,17 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 웹 테스트 합계 **52건 통과**, `npm run lint` · `npx tsc --noEmit` · `npm run build` 통과. 사진 13장은 main 브랜치의 위키미디어 공용 사진(출처는 `web/src/lib/coast-photos.ts`, 화면에 표시).
 
+## step-2 합치기 (my-jeju, 2026-12-01)
+
+teacher/step-2 의 서버(api) · 로컬 DB(dev) · DB 표(supabase) · 웹 탐색 · 상세 화면을 my-jeju 에 합쳤습니다. (step-1 이 step-2 위에서 코드를 지운 브랜치라, 그 삭제 커밋을 되돌리는 방식으로 합침)
+
+| 항목 | 확인 |
+|---|---|
+| 서버 pytest | ✅ 5건 |
+| 웹 vitest · lint · tsc · build | ✅ 65건(바당풍덩 52 + step-2 13) |
+| 충돌 정리: 첫 화면은 바당풍덩 그대로 + 검색 → 탐색, '지금 가기 좋은 곳' 추가 / 메뉴는 다섯 개 그대로(탐색은 첫 화면에서 들어감) | ✅ |
+| 로컬 DB(도커) · 서버 실행 | 아래 '실행' 결과 참고 |
+
 ## 확인하다 찾아 고친 것
 
 | 날짜 | 문제 | 원인과 수정 |

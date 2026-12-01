@@ -1,9 +1,16 @@
-// 첫 화면: 인사 + 검색바 → 기업 과제 '바당 미리 보기' (움직이는 3D 그림 + 입구 카드)
+"use client";
+
+// 첫 화면: 인사 + 검색바(→ 탐색) → 기업 과제 '바당 미리 보기'(움직이는 3D 그림 + 입구 카드) → 지금 가기 좋은 곳
+// 검색과 '지금 가기 좋은 곳'은 2일차(step-2)의 탐색 · 상세 화면으로 이어집니다.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, Box, Map, ShieldCheck, type LucideIcon } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
+import { SpotCard } from "@/components/SpotCard";
 import { HeroSea } from "@/components/sea/HeroSea";
 import { BRAND, COAST } from "@/lib/brand";
+import { buildQuery } from "@/lib/format";
+import { findSpots } from "@/lib/spots";
 
 const COAST_ENTRIES: { href: string; title: string; text: string; Icon: LucideIcon }[] = [
   { href: "/coast/3d", title: "바당마당", text: "아바타로 줍깅 · 물질 · 서핑 · 요트, 그리고 물멍", Icon: Box },
@@ -13,12 +20,16 @@ const COAST_ENTRIES: { href: string; title: string; text: string; Icon: LucideIc
 ];
 
 export default function HomePage() {
+  const router = useRouter();
+  // 임시 데이터의 앞쪽 6건 (3일차에 서버에서 받아 옵니다)
+  const recommended = findSpots().slice(0, 6);
+
   return (
     <div className="space-y-8">
       <section className="space-y-4 pt-2">
         <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
         <p className="text-muted">{BRAND.description}</p>
-        <SearchBar />
+        <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
       </section>
 
       <section aria-label={COAST.title} className="overflow-hidden rounded-card bg-gradient-to-br from-leaf to-secondary text-white">
@@ -44,6 +55,20 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-label="지금 가기 좋은 곳" className="space-y-3">
+        <div className="flex items-end justify-between gap-2">
+          <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
+          <Link href="/explore" className="text-sm font-semibold text-secondary">
+            전체 관광지 보기 →
+          </Link>
+        </div>
+        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
+          {recommended.map((spot) => (
+            <SpotCard key={spot.id} spot={spot} className="w-64 shrink-0 snap-start" />
+          ))}
+        </div>
       </section>
     </div>
   );
