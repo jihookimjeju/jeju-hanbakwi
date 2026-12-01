@@ -52,6 +52,7 @@ class CoastSpot(BaseModel):
     plogging: bool = False
     view_only: str | None = None
     story: str | None = None
+    dolphin: str | None = None            # 돌고래가 자주 보이는 곳이면 그 안내
     link_addr: str = ""
     link_nm: str = ""
     image_url: str | None = None

@@ -23,6 +23,7 @@ export interface CoastSpotDto {
   plogging: boolean;
   view_only: string | null;
   story: string | null;
+  dolphin: string | null;
   link_addr: string;
   link_nm: string;
   image_url: string | null;
@@ -63,6 +64,7 @@ export function placeFromApi(d: CoastSpotDto): CoastPlace {
     plogging: d.plogging,
     viewOnly: d.view_only ?? undefined,
     story: d.story ?? undefined,
+    dolphin: d.dolphin ?? undefined,
     gugun: d.gugun_nm,
     beachKind: d.beach_knd,
     beachWidth: d.beach_wid,

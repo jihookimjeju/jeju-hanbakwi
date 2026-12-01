@@ -30,7 +30,7 @@ const MODES: { mode: Mode; emoji: string; hint: string }[] = [
   { mode: "스노쿨", emoji: "🥽", hint: "바다속으로! 바닥을 눌러 헤엄치고, 생물을 눌러 이름 알아보기" },
 ];
 
-const OREUM_SPOTS = ["seongsan", "gwangchigi", "sagye", "hamdeok"]; // 바다 옆으로 오름이 보이는 곳
+const OREUM_SPOTS = ["gwangchigi", "sagye", "hamdeok"]; // 바다 옆으로 오름이 보이는 곳
 
 const round = "grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur hover:bg-white md:size-11";
 
@@ -107,7 +107,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         </p>
       )}
       {play.mode !== "스노쿨" && <p className="text-xs text-muted">🐬 멀리 뛰어오르는 남방큰돌고래를 눌러 보세요.</p>}
-      {spot.viewOnly && <p className="rounded bg-primary/10 px-2 py-1 text-xs text-primary">보기만: {spot.viewOnly}</p>}
+      {spot.dolphin && <p className="rounded bg-secondary/10 px-2 py-1 text-xs text-secondary">🐬 {spot.dolphin}</p>}
     </>
   );
 
@@ -393,7 +393,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         </Link>
         <Link href="/coast/guide" className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
           <p className="font-bold">🛟 바다 지키기</p>
-          <p className="text-sm text-muted">해파리 · 분리배출 · 폭죽 · 보기만 할 곳 · 줍깅 방법</p>
+          <p className="text-sm text-muted">해파리 · 분리배출 · 폭죽 · 해녀 일터 매너 · 줍깅 방법</p>
         </Link>
       </section>
     </div>

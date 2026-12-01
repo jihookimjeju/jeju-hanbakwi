@@ -34,17 +34,14 @@ export interface SampleBeach extends BeachInfo {
 }
 
 // 서귀포시에 있는 장소 (나머지는 제주시)
-const SEOGWIPO = new Set(["seongsan", "gwangchigi", "pyoseon", "soesokkak", "bomok", "jungmun", "sagye", "moseulpo", "seopjikoji", "yongmeori"]);
+const SEOGWIPO = new Set(["gwangchigi", "pyoseon", "soesokkak", "jungmun", "sagye", "sindo", "seopjikoji"]);
 
 // 특징(beachKnd): 이 앱에서 정한 샘플 분류입니다
 const KIND: Record<string, string> = {
   samyang: "검은 모래",
   gwangchigi: "모래 · 암반",
-  seongsan: "암반(분화구)",
   seopjikoji: "암반(곶)",
-  yongmeori: "암반(사암 절벽)",
   soesokkak: "하천 · 바다",
-  sehwa: "모래 · 암반",
 };
 
 function kindOf(s: CoastSpot) {

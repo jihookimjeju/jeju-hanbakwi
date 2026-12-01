@@ -34,15 +34,15 @@ const rows = SAMPLE_BEACHES.map((b) => {
   const p = photoFor(b.spotId);
   return [
     b.spotId, b.num, s.name, s.kind, s.area, b.sidoNm, b.gugunNm, b.beachKnd, b.beachWid, b.beachLen,
-    b.lat, b.lon, s.oneLine, s.plogging, s.viewOnly ?? null, s.story ?? null, b.linkAddr, b.linkNm,
+    b.lat, b.lon, s.oneLine, s.plogging, s.viewOnly ?? null, s.story ?? null, s.dolphin ?? null, b.linkAddr, b.linkNm,
     p.file, `${p.author} · ${p.license}`, p.source, p.example, "sample",
   ];
 });
 
-const COLS = "id, num, name, kind, area, sido_nm, gugun_nm, beach_knd, beach_wid, beach_len, lat, lng, one_liner, plogging, view_only, story, link_addr, link_nm, image_url, image_credit, image_source_url, image_is_example, source";
-const sql = `-- seed_coast.sql — 제주바당풍덩 해안 장소 20곳 (샘플)
+const COLS = "id, num, name, kind, area, sido_nm, gugun_nm, beach_knd, beach_wid, beach_len, lat, lng, one_liner, plogging, view_only, story, dolphin, link_addr, link_nm, image_url, image_credit, image_source_url, image_is_example, source";
+const sql = `-- seed_coast.sql — 제주바당풍덩 해안 장소 ${rows.length}곳 (샘플)
 -- web/scripts/export-coast-seed.mjs 가 웹의 샘플 데이터에서 만든 파일입니다. 손으로 고치지 말고 스크립트를 다시 실행하세요.
--- 003_coast.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.
+-- 003_coast.sql · 004_coast_dolphin.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.
 
 insert into public.coast_spots
   (${COLS})

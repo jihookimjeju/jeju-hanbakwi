@@ -4,15 +4,6 @@
  "fetched": "2026-11-30",
  "toilets": [
   {
-   "id": "n3752287506",
-   "lat": 33.24164,
-   "lon": 126.591564,
-   "name": "공중화장실",
-   "spot": "bomok",
-   "meters": 922,
-   "wheelchair": false
-  },
-  {
    "id": "n10694705383",
    "lat": 33.509283,
    "lon": 126.474633,
@@ -436,33 +427,6 @@
    "wheelchair": false
   },
   {
-   "id": "n4880844221",
-   "lat": 33.219126,
-   "lon": 126.248573,
-   "name": "공중화장실",
-   "spot": "moseulpo",
-   "meters": 559,
-   "wheelchair": false
-  },
-  {
-   "id": "n13816456412",
-   "lat": 33.219826,
-   "lon": 126.248154,
-   "name": "공중화장실",
-   "spot": "moseulpo",
-   "meters": 645,
-   "wheelchair": true
-  },
-  {
-   "id": "w374249722",
-   "lat": 33.211319,
-   "lon": 126.26098,
-   "name": "공중화장실",
-   "spot": "moseulpo",
-   "meters": 930,
-   "wheelchair": false
-  },
-  {
    "id": "n4258567660",
    "lat": 33.325807,
    "lon": 126.842442,
@@ -589,141 +553,6 @@
    "wheelchair": true
   },
   {
-   "id": "n10694705294",
-   "lat": 33.524871,
-   "lon": 126.861763,
-   "name": "세화리해수욕장",
-   "spot": "sehwa",
-   "meters": 164,
-   "wheelchair": true
-  },
-  {
-   "id": "n7099203586",
-   "lat": 33.524874,
-   "lon": 126.861794,
-   "name": "공중화장실",
-   "spot": "sehwa",
-   "meters": 167,
-   "wheelchair": false
-  },
-  {
-   "id": "n10694705293",
-   "lat": 33.525929,
-   "lon": 126.857916,
-   "name": "세화오일시장",
-   "spot": "sehwa",
-   "meters": 219,
-   "wheelchair": true
-  },
-  {
-   "id": "n10694695993",
-   "lat": 33.52277,
-   "lon": 126.862965,
-   "name": "해녀박물관",
-   "spot": "sehwa",
-   "meters": 370,
-   "wheelchair": true
-  },
-  {
-   "id": "n10694705243",
-   "lat": 33.522251,
-   "lon": 126.862835,
-   "name": "올레길 안내소",
-   "spot": "sehwa",
-   "meters": 403,
-   "wheelchair": true
-  },
-  {
-   "id": "n10694705292",
-   "lat": 33.527774,
-   "lon": 126.856853,
-   "name": "세화항포구",
-   "spot": "sehwa",
-   "meters": 424,
-   "wheelchair": true
-  },
-  {
-   "id": "n10694705444",
-   "lat": 33.520373,
-   "lon": 126.860193,
-   "name": "구좌119센터",
-   "spot": "sehwa",
-   "meters": 515,
-   "wheelchair": true
-  },
-  {
-   "id": "n10694705354",
-   "lat": 33.522667,
-   "lon": 126.866628,
-   "name": "면수동마을회관 옆 주차장",
-   "spot": "sehwa",
-   "meters": 667,
-   "wheelchair": false
-  },
-  {
-   "id": "n10694705353",
-   "lat": 33.528664,
-   "lon": 126.866487,
-   "name": "면수동해녀탈의장",
-   "spot": "sehwa",
-   "meters": 726,
-   "wheelchair": false
-  },
-  {
-   "id": "n13822966898",
-   "lat": 33.528275,
-   "lon": 126.867476,
-   "name": "공중화장실",
-   "spot": "sehwa",
-   "meters": 783,
-   "wheelchair": true
-  },
-  {
-   "id": "n2455282076",
-   "lat": 33.460436,
-   "lon": 126.938137,
-   "name": "공중화장실",
-   "spot": "seongsan",
-   "meters": 449,
-   "wheelchair": false
-  },
-  {
-   "id": "w453467041",
-   "lat": 33.46288,
-   "lon": 126.938868,
-   "name": "공중화장실",
-   "spot": "seongsan",
-   "meters": 615,
-   "wheelchair": false
-  },
-  {
-   "id": "n13758029982",
-   "lat": 33.461476,
-   "lon": 126.935591,
-   "name": "공중화장실",
-   "spot": "seongsan",
-   "meters": 709,
-   "wheelchair": true
-  },
-  {
-   "id": "n893995050",
-   "lat": 33.463015,
-   "lon": 126.936553,
-   "name": "공중화장실",
-   "spot": "seongsan",
-   "meters": 753,
-   "wheelchair": true
-  },
-  {
-   "id": "w351116033",
-   "lat": 33.463019,
-   "lon": 126.936543,
-   "name": "공중화장실",
-   "spot": "seongsan",
-   "meters": 754,
-   "wheelchair": true
-  },
-  {
    "id": "w1495685519",
    "lat": 33.42364,
    "lon": 126.929701,
@@ -757,33 +586,6 @@
    "name": "공중화장실",
    "spot": "woljeong",
    "meters": 316,
-   "wheelchair": true
-  },
-  {
-   "id": "w374062133",
-   "lat": 33.233421,
-   "lon": 126.312759,
-   "name": "공중화장실",
-   "spot": "yongmeori",
-   "meters": 340,
-   "wheelchair": true
-  },
-  {
-   "id": "w374062139",
-   "lat": 33.233531,
-   "lon": 126.311366,
-   "name": "공중화장실",
-   "spot": "yongmeori",
-   "meters": 440,
-   "wheelchair": false
-  },
-  {
-   "id": "w374197984",
-   "lat": 33.236598,
-   "lon": 126.3117,
-   "name": "공중화장실",
-   "spot": "yongmeori",
-   "meters": 694,
    "wheelchair": true
   }
  ]

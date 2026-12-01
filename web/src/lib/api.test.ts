@@ -15,7 +15,7 @@ afterEach(() => {
 describe("fetchCoastPlaces", () => {
   it("GET /coast/spots 를 불러 화면 모양으로 바꾼다", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ items: [{ id: "bomok", num: 9, name: "보목포구", kind: "포구", area: "남쪽", sido_nm: "제주", gugun_nm: "서귀포시", beach_knd: "포구", beach_wid: null, beach_len: null, lat: 33.246, lng: 126.6, one_liner: "섶섬이 마주 보이는 작은 포구", plogging: false, view_only: "일터예요", story: null, link_addr: "", link_nm: "", image_url: null, image_credit: null, image_source_url: null, image_is_example: false, source: "sample" }], total: 1 })),
+      new Response(JSON.stringify({ items: [{ id: "bomok", num: 9, name: "보목포구", kind: "포구", area: "남쪽", sido_nm: "제주", gugun_nm: "서귀포시", beach_knd: "포구", beach_wid: null, beach_len: null, lat: 33.246, lng: 126.6, one_liner: "섶섬이 마주 보이는 작은 포구", plogging: false, view_only: "일터예요", story: null, dolphin: null, link_addr: "", link_nm: "", image_url: null, image_credit: null, image_source_url: null, image_is_example: false, source: "sample" }], total: 1 })),
     );
     vi.stubGlobal("fetch", fetchMock);
     const { fetchCoastPlaces } = await loadApi("http://localhost:8000/");

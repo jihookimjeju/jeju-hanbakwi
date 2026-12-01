@@ -6,7 +6,7 @@ const HAMDEOK: CoastSpotDto = {
   id: "hamdeok", num: 1, name: "함덕해수욕장", kind: "해변", area: "북쪽",
   sido_nm: "제주", gugun_nm: "제주시", beach_knd: "모래", beach_wid: null, beach_len: null,
   lat: 33.543, lng: 126.669, one_liner: "옥빛 얕은 바다와 서우봉이 함께 보이는 해변",
-  plogging: true, view_only: null, story: null, link_addr: "https://www.visitjeju.net", link_nm: "비짓제주",
+  plogging: true, view_only: null, story: null, dolphin: null, link_addr: "https://www.visitjeju.net", link_nm: "비짓제주",
   image_url: "/coast/free/hamdeok.jpg", image_credit: "Hong Da Hyeon · CC0",
   image_source_url: "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg", image_is_example: false, source: "sample",
 };
@@ -32,8 +32,8 @@ describe("서버 응답 → 화면 모양", () => {
     expect(sample).toEqual(placeFromApi(HAMDEOK));
   });
 
-  it("샘플은 20곳, id 로 찾기", () => {
-    expect(samplePlaces()).toHaveLength(20);
+  it("샘플은 16곳, id 로 찾기", () => {
+    expect(samplePlaces()).toHaveLength(16);
     expect(placeById(samplePlaces(), "없음")).toBeNull();
   });
 });

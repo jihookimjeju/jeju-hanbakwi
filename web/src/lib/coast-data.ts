@@ -17,28 +17,25 @@ export interface CoastSpot {
   plogging: boolean; // 모래사장이 넓어 줍깅(플로깅)하며 걷기 좋은 곳
   viewOnly?: string; // 보기만 해야 하는 까닭 (해녀 작업장 · 마을어장 · 보호구역)
   story?: string; // 이 장소와 엮은 제주 이야기(해녀 · 제주어)
+  dolphin?: string; // 남방큰돌고래가 자주 보인다고 알려진 곳이면 그 안내
 }
 
 export const COAST_SPOTS: CoastSpot[] = [
   { id: "hamdeok", name: "함덕해수욕장", kind: "해변", area: "북쪽", lon: 126.669, lat: 33.543, oneLine: "옥빛 얕은 바다와 서우봉이 함께 보이는 해변", plogging: true },
-  { id: "gimnyeong", name: "김녕 성세기해변", kind: "해변", area: "북쪽", lon: 126.759, lat: 33.557, oneLine: "검은 현무암과 흰 모래가 맞닿은 해변", plogging: true },
+  { id: "gimnyeong", name: "김녕 성세기해변", kind: "해변", area: "북쪽", lon: 126.759, lat: 33.557, oneLine: "검은 현무암과 흰 모래가 맞닿은 해변", plogging: true, dolphin: "김녕리 앞바다도 남방큰돌고래가 자주 보여, 신도리 앞바다와 함께 보호구역 지정이 추진된 곳이에요. 멀리서 바라봐요." },
   { id: "woljeong", name: "월정리해변", kind: "해변", area: "동쪽", lon: 126.795, lat: 33.556, oneLine: "카페 거리 앞으로 펼쳐진 투명한 바다", plogging: true },
-  { id: "sehwa", name: "세화 바닷가", kind: "명소", area: "동쪽", lon: 126.86, lat: 33.525, oneLine: "해녀박물관이 가까운 해녀 마을의 바다", plogging: true, viewOnly: "해녀가 일하는 마을어장이 있어요. 바다 밖에서 보기만 합니다.", story: "물질을 마친 해녀가 불턱에서 몸을 녹이던 마을이에요." },
-  { id: "seongsan", name: "성산일출봉", kind: "명소", area: "동쪽", lon: 126.942, lat: 33.458, oneLine: "바다에서 솟은 분화구, 해 뜨는 오름", plogging: false, viewOnly: "자연유산 보호구역이에요. 정해진 길로만 다닙니다.", story: "아래 바닷가에서 해녀 물질 공연을 볼 수 있던 곳으로 알려져 있어요. 열리는지는 공식 안내로 확인하세요." },
   { id: "gwangchigi", name: "광치기해변", kind: "해변", area: "동쪽", lon: 126.931, lat: 33.452, oneLine: "물이 빠지면 초록 이끼 바위가 드러나는 해변", plogging: true },
   { id: "pyoseon", name: "표선해수욕장", kind: "해변", area: "남쪽", lon: 126.836, lat: 33.326, oneLine: "둥글고 넓은 백사장", plogging: true },
   { id: "soesokkak", name: "쇠소깍", kind: "명소", area: "남쪽", lon: 126.623, lat: 33.252, oneLine: "민물과 바다가 만나는 깊은 계곡 물길", plogging: false },
-  { id: "bomok", name: "보목포구", kind: "포구", area: "남쪽", lon: 126.6, lat: 33.246, oneLine: "섶섬이 마주 보이는 작은 포구", plogging: false, viewOnly: "어선이 드나드는 일터예요. 그물과 배는 만지지 않습니다." },
   { id: "jungmun", name: "중문색달해변", kind: "해변", area: "남쪽", lon: 126.411, lat: 33.245, oneLine: "파도가 좋아 서핑하는 사람이 많은 해변", plogging: true },
   { id: "sagye", name: "사계 해안 (형제섬)", kind: "명소", area: "남쪽", lon: 126.3, lat: 33.222, oneLine: "형제섬 사이로 해가 뜨고 산방산이 보이는 해안", plogging: true, story: "제주어로 바다는 '바당'. 사계 바당에서 형제섬 일출을 기다려 보세요." },
-  { id: "moseulpo", name: "모슬포항", kind: "포구", area: "서쪽", lon: 126.252, lat: 33.215, oneLine: "섬으로 가는 배가 뜨는 남서쪽 큰 항구", plogging: false, viewOnly: "배 시간 · 요금은 공식 안내에서 확인하세요." },
+  { id: "sindo", name: "신도포구 · 노을해안로", kind: "포구", area: "서쪽", lon: 126.168, lat: 33.272, oneLine: "대정읍 바닷가를 따라 이어진 길, 육지에서 돌고래를 볼 수 있는 곳으로 알려져 있어요", plogging: false, dolphin: "남방큰돌고래가 자주 나타나는 곳으로 알려져 있어요. 배로 다가가지 말고 해안에서 조용히 바라봐요. 바다가 잔잔한 날 보일 때가 많지만, 야생이라 못 볼 수도 있어요." },
   { id: "hyeopjae", name: "협재해수욕장", kind: "해변", area: "서쪽", lon: 126.24, lat: 33.394, oneLine: "비양도가 마주 보이는 에메랄드빛 해변", plogging: true },
   { id: "gwakji", name: "곽지해수욕장", kind: "해변", area: "서쪽", lon: 126.305, lat: 33.451, oneLine: "노천 용천수 목욕탕이 있는 해변", plogging: true },
   { id: "iho", name: "이호테우해변", kind: "해변", area: "북쪽", lon: 126.452, lat: 33.498, oneLine: "말 모양 등대 두 개가 서 있는 해변", plogging: true, story: "'테우'는 통나무를 엮어 만든 제주의 옛 뗏목이에요." },
   { id: "dodu", name: "도두항", kind: "포구", area: "북쪽", lon: 126.474, lat: 33.507, oneLine: "도두봉 아래 무지개 해안도로 옆 포구", plogging: false },
   { id: "samyang", name: "삼양해수욕장", kind: "해변", area: "북쪽", lon: 126.585, lat: 33.526, oneLine: "검은 모래로 알려진 제주시 동쪽 해변", plogging: true },
   { id: "seopjikoji", name: "섭지코지", kind: "명소", area: "동쪽", lon: 126.931, lat: 33.424, oneLine: "바다로 길게 뻗은 언덕과 등대가 있는 곶", plogging: false },
-  { id: "yongmeori", name: "용머리해안", kind: "명소", area: "남쪽", lon: 126.315, lat: 33.231, oneLine: "켜켜이 쌓인 사암 절벽이 바다를 따라 이어진 해안", plogging: false, viewOnly: "파도와 물때에 따라 들어가지 못하는 날이 있어요. 공식 안내를 확인하세요." },
   { id: "geumneung", name: "금능해수욕장", kind: "해변", area: "서쪽", lon: 126.235, lat: 33.39, oneLine: "협재 옆, 얕고 잔잔한 물빛의 해변", plogging: true },
 ];
 

@@ -6,7 +6,7 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
-  list_coast_spots(area, kind, plogging) → 해안 장소 목록 (num 순서)
+  list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
 """
 
@@ -42,7 +42,7 @@ class SupabaseRepo:
         return result.data[0] if result.data else None
 
     # ---------- 해안 장소 (제주바당풍덩) ----------
-    def list_coast_spots(self, area=None, kind=None, plogging=None):
+    def list_coast_spots(self, area=None, kind=None, plogging=None, dolphin=None):
         """조건에 맞는 해안 장소를 num 순서로 돌려줍니다. 조건이 None 이면 거르지 않습니다."""
         query = self.db.table("coast_spots").select("*")
         if area is not None:
@@ -51,6 +51,10 @@ class SupabaseRepo:
             query = query.eq("kind", kind)
         if plogging is not None:
             query = query.eq("plogging", plogging)
+        if dolphin is True:
+            query = query.not_.is_("dolphin", "null")  # 돌고래 안내가 있는 곳만
+        elif dolphin is False:
+            query = query.is_("dolphin", "null")
         return query.order("num").execute().data
 
     def get_coast_spot(self, spot_id: str):

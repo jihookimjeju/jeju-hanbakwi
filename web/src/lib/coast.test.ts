@@ -42,18 +42,20 @@ describe("filterSpots / groupByArea", () => {
     expect(list.every((s) => s.plogging)).toBe(true);
   });
 
-  it("보기만 탭은 보기만 안내가 있는 곳만", () => {
-    expect(filterSpots(COAST_SPOTS, "보기만", "전체").every((s) => s.viewOnly)).toBe(true);
+  it("돌고래 탭은 돌고래 안내가 있는 곳만 (신도포구 · 김녕)", () => {
+    const list = filterSpots(COAST_SPOTS, "돌고래", "전체");
+    expect(list.map((s) => s.id).sort()).toEqual(["gimnyeong", "sindo"]);
+    expect(list.every((s) => s.dolphin)).toBe(true);
   });
 
   it("지역과 탭을 함께 거른다", () => {
-    const list = filterSpots(COAST_SPOTS, "포구", "남쪽");
-    expect(list.map((s) => s.id)).toEqual(["bomok"]);
+    const list = filterSpots(COAST_SPOTS, "포구", "서쪽");
+    expect(list.map((s) => s.id)).toEqual(["sindo"]);
   });
 
   it("북 → 동 → 남 → 서 순서로 묶고 빈 묶음은 뺀다", () => {
     const groups = groupByArea(filterSpots(COAST_SPOTS, "포구", "전체"));
-    expect(groups.map((g) => g.area)).toEqual(["북쪽", "남쪽", "서쪽"]);
+    expect(groups.map((g) => g.area)).toEqual(["북쪽", "서쪽"]); // 포구: 도두항(북) · 신도포구(서)
   });
 });
 

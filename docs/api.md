@@ -37,7 +37,7 @@
 
 ### CoastSpot (해안 장소 — 제주바당풍덩)
 
-기업 과제 '제주 해안 관광, 미리 보고 즐기기'용 해안 장소 20곳. 항목 일부는 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 이름을 snake_case 로 씁니다(`gugun_nm`, `beach_knd`, `beach_wid`, `beach_len`).
+기업 과제 '제주 해안 관광, 미리 보고 즐기기'용 해안 장소 16곳. 항목 일부는 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 이름을 snake_case 로 씁니다(`gugun_nm`, `beach_knd`, `beach_wid`, `beach_len`).
 
 ```json
 {
@@ -57,6 +57,7 @@
   "plogging": true,
   "view_only": null,
   "story": null,
+  "dolphin": null,
   "link_addr": "https://www.visitjeju.net",
   "link_nm": "비짓제주",
   "image_url": "/coast/free/hamdeok.jpg",
@@ -71,6 +72,7 @@
 - `beach_wid` · `beach_len`(m)은 샘플이라 `null`. 공공데이터를 연결하면 채워집니다.
 - `image_url` 은 웹(`web/public`)에 있는 사진 경로입니다. `image_is_example` 이 `true` 면 그 장소가 아닌 예시 사진입니다.
 - `view_only`: 보기만 해야 하는 까닭(해녀 작업장 · 보호구역 등), 없으면 `null`
+- `dolphin`: 남방큰돌고래가 자주 보인다고 알려진 곳이면 그 안내, 없으면 `null`
 
 ### Itinerary (일정)
 
@@ -162,8 +164,9 @@
 | `area` | - | 북쪽 · 동쪽 · 남쪽 · 서쪽 (다른 값이면 422) |
 | `kind` | - | 해변 · 명소 · 포구 (다른 값이면 422) |
 | `plogging` | - | `true` 면 줍깅하기 좋은 곳만 |
+| `dolphin` | - | `true` 면 돌고래가 자주 보이는 곳만, `false` 면 그 밖의 곳 |
 
-응답: `{ "items": [CoastSpot, ...], "total": 20 }` — 섬 한 바퀴 순서(북 → 동 → 남 → 서), 같은 지역 안에서는 `num` 순서
+응답: `{ "items": [CoastSpot, ...], "total": 16 }` — 섬 한 바퀴 순서(북 → 동 → 남 → 서), 같은 지역 안에서는 `num` 순서
 
 ### GET /weather
 

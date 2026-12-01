@@ -1,11 +1,11 @@
 "use client";
 
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
-// 장소를 고르면 아래에 소개 · 보기만 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
+// 장소를 고르면 아래에 소개 · 돌고래 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
 // 장소 데이터는 서버(GET /coast/spots)에서 받고, 서버에 닿지 못하면 웹 샘플로 대신합니다. (hooks/useCoastPlaces)
 import { useState } from "react";
 import Link from "next/link";
-import { Box, Eye, Footprints } from "lucide-react";
+import { Box, Footprints } from "lucide-react";
 import { BeachInfoCard } from "@/components/BeachInfoCard";
 import { CoastMap } from "@/components/CoastMap";
 import { DataSourceNote } from "@/components/DataSourceNote";
@@ -19,7 +19,7 @@ import type { Area } from "@/lib/coast-data";
 import { placeById } from "@/lib/coast-place";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
 
-const TABS: SpotTab[] = ["전체", "플로깅", "포구", "보기만"];
+const TABS: SpotTab[] = ["전체", "플로깅", "포구", "돌고래"];
 
 export default function CoastMapPage() {
   const [tab, setTab] = useState<SpotTab>("전체");
@@ -45,7 +45,7 @@ export default function CoastMapPage() {
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="종류">
           {TABS.map((t) => (
             <button key={t} type="button" className={chip(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
-              {t === "플로깅" ? "줍깅(플로깅)" : t === "보기만" ? "보기만 할 곳" : t}
+              {t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "🐬 돌고래 보이는 곳" : t}
             </button>
           ))}
         </div>
@@ -77,11 +77,11 @@ export default function CoastMapPage() {
                 <h2 className="text-xl font-extrabold">{selected.name}</h2>
                 <p className="text-muted">{selected.oneLine}</p>
                 {selected.story && <p className="rounded-card bg-mist px-4 py-3 text-sm">🌊 {selected.story}</p>}
-                {selected.viewOnly && (
-                  <p className="flex gap-2 rounded-card border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
-                    <Eye size={18} className="shrink-0 text-primary" aria-hidden="true" />
+                {selected.dolphin && (
+                  <p className="flex gap-2 rounded-card border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm">
+                    <span aria-hidden="true">🐬</span>
                     <span>
-                      <b>보기만 해 주세요.</b> {selected.viewOnly}
+                      <b>남방큰돌고래</b> {selected.dolphin}
                     </span>
                   </p>
                 )}
@@ -151,7 +151,7 @@ export default function CoastMapPage() {
                         <span className="mt-1 flex flex-wrap gap-1 text-xs">
                           <span className="rounded-pill bg-mist px-2 py-0.5">{s.kind}</span>
                           {s.plogging && <span className="rounded-pill bg-leaf/10 px-2 py-0.5 text-leaf">줍깅</span>}
-                          {s.viewOnly && <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-primary">보기만</span>}
+                          {s.dolphin && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">🐬 돌고래</span>}
                         </span>
                       </span>
                     </button>

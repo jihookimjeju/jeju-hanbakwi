@@ -5,11 +5,11 @@ import { ALL_PHOTOS, photoFor } from "./coast-photos";
 import { MAP_BOUNDS } from "./coast";
 import { meters, SAMPLE_BEACHES, sampleBeachFor } from "./sample-beaches";
 
-describe("샘플 데이터 20곳", () => {
-  it("20곳이고, 번호 · 장소 id 가 겹치지 않는다", () => {
-    expect(SAMPLE_BEACHES).toHaveLength(20);
-    expect(new Set(SAMPLE_BEACHES.map((b) => b.spotId)).size).toBe(20);
-    expect(SAMPLE_BEACHES.map((b) => b.num)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+describe("샘플 데이터 16곳", () => {
+  it("16곳이고, 번호 · 장소 id 가 겹치지 않는다", () => {
+    expect(SAMPLE_BEACHES).toHaveLength(16);
+    expect(new Set(SAMPLE_BEACHES.map((b) => b.spotId)).size).toBe(16);
+    expect(SAMPLE_BEACHES.map((b) => b.num)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
   });
 
   it("공공데이터(해수욕장정보 서비스)와 같은 항목 이름을 모두 가진다", () => {
@@ -40,7 +40,7 @@ describe("샘플 데이터 20곳", () => {
 
   it("장소 id 로 찾기", () => {
     expect(sampleBeachFor("hamdeok")?.gugunNm).toBe("제주시");
-    expect(sampleBeachFor("seongsan")?.gugunNm).toBe("서귀포시");
+    expect(sampleBeachFor("sindo")?.gugunNm).toBe("서귀포시");
     expect(sampleBeachFor("없음")).toBeNull();
   });
 });
@@ -59,8 +59,8 @@ describe("사진과 출처", () => {
     expect(photoFor("hamdeok").example).toBe(false);
     expect(photoFor("hyeopjae").example).toBe(false); // 그 장소 사진(CC BY-SA)이 있으면 그것을 먼저
     expect(photoFor("samyang")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" }); // 사진을 못 찾은 해변
-    expect(photoFor("bomok").example).toBe(false);
-    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample).map((b) => b.spotId).sort()).toEqual(["gwangchigi", "samyang"]);
+    expect(photoFor("geumneung").example).toBe(false);
+    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample).map((b) => b.spotId).sort()).toEqual(["gwangchigi", "samyang", "sindo"]);
     for (const b of SAMPLE_BEACHES) expect(b.imageIsExample).toBe(photoFor(b.spotId).example);
   });
 });

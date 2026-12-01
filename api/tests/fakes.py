@@ -50,7 +50,7 @@ class FakeRepo:
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
     # 해안 장소 (아래 COAST 를 씁니다)
-    def list_coast_spots(self, area=None, kind=None, plogging=None):
+    def list_coast_spots(self, area=None, kind=None, plogging=None, dolphin=None):
         rows = [dict(c) for c in COAST]
         if area is not None:
             rows = [c for c in rows if c["area"] == area]
@@ -58,6 +58,8 @@ class FakeRepo:
             rows = [c for c in rows if c["kind"] == kind]
         if plogging is not None:
             rows = [c for c in rows if c["plogging"] == plogging]
+        if dolphin is not None:
+            rows = [c for c in rows if (c["dolphin"] is not None) == dolphin]
         return sorted(rows, key=lambda c: c["num"])  # 진짜 repo 처럼 num 순서
 
     def get_coast_spot(self, spot_id):
@@ -66,13 +68,13 @@ class FakeRepo:
 
 # ---------------------------------------------------------------- 해안 장소 (제주바당풍덩)
 
-def make_coast(spot_id: str, num: int, name: str, kind: str, area: str, plogging: bool, view_only: str | None = None) -> dict:
+def make_coast(spot_id: str, num: int, name: str, kind: str, area: str, plogging: bool, view_only: str | None = None, dolphin: str | None = None) -> dict:
     """필드는 schemas.CoastSpot 과 같습니다."""
     return {
         "id": spot_id, "num": num, "name": name, "kind": kind, "area": area,
         "sido_nm": "제주", "gugun_nm": "제주시", "beach_knd": "모래", "beach_wid": None, "beach_len": None,
         "lat": 33.5, "lng": 126.5, "one_liner": f"{name} 한 줄 소개", "plogging": plogging,
-        "view_only": view_only, "story": None, "link_addr": "https://www.visitjeju.net", "link_nm": "비짓제주",
+        "view_only": view_only, "story": None, "dolphin": dolphin, "link_addr": "https://www.visitjeju.net", "link_nm": "비짓제주",
         "image_url": f"/coast/{spot_id}.jpg", "image_credit": "찍은 사람 · CC0", "image_source_url": "https://commons.wikimedia.org/wiki/File:x.jpg",
         "image_is_example": False, "source": "sample",
     }
@@ -85,5 +87,6 @@ COAST = [
     make_coast("hamdeok", 1, "함덕해수욕장", "해변", "북쪽", True),
     make_coast("seongsan", 5, "성산일출봉", "명소", "동쪽", False, "자연유산 보호구역이에요."),
     make_coast("dodu", 16, "도두항", "포구", "북쪽", False),
+    make_coast("sindo", 10, "신도포구 · 노을해안로", "포구", "서쪽", False, dolphin="돌고래가 자주 보여요."),
 ]
 

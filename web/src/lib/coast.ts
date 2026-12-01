@@ -31,7 +31,7 @@ export function outlinePoints(width: number, height: number) {
 }
 
 // ── 목록 거르기 ───────────────────────────────────────────
-export type SpotTab = "전체" | "플로깅" | "포구" | "보기만";
+export type SpotTab = "전체" | "플로깅" | "포구" | "돌고래";
 
 // <T extends CoastSpot>: 사진 · 공공데이터 항목이 더 붙은 장소(CoastPlace)도 그대로 받아 그대로 돌려줍니다
 export function filterSpots<T extends CoastSpot>(spots: T[], tab: SpotTab, area: Area | "전체"): T[] {
@@ -39,7 +39,7 @@ export function filterSpots<T extends CoastSpot>(spots: T[], tab: SpotTab, area:
     if (area !== "전체" && s.area !== area) return false;
     if (tab === "플로깅") return s.plogging;
     if (tab === "포구") return s.kind === "포구";
-    if (tab === "보기만") return Boolean(s.viewOnly);
+    if (tab === "돌고래") return Boolean(s.dolphin);
     return true;
   });
 }

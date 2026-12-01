@@ -72,7 +72,7 @@ uvicorn main:app --reload
 
 `http://localhost:8000/docs` 에서 주소를 직접 눌러 볼 수 있습니다. 테스트는 `pytest`.
 
-### 2-1. 로컬 도커 DB 로 해 보기 (Supabase 없이, 제주바당풍덩 해안 장소 20곳 포함)
+### 2-1. 로컬 도커 DB 로 해 보기 (Supabase 없이, 제주바당풍덩 해안 장소 16곳 포함)
 
 Docker Desktop 을 켠 뒤, 저장소 맨 위 폴더에서:
 
@@ -80,7 +80,7 @@ Docker Desktop 을 켠 뒤, 저장소 맨 위 폴더에서:
 docker compose -f dev/docker-compose.yml up -d
 ```
 
-처음 만들 때 001 → 002 → 003(해안 장소 표)이 자동으로 실행됩니다. 이어서 데이터를 넣습니다.
+처음 만들 때 001 → 002 → 003(해안 장소 표) → 004(돌고래 안내 칸)가 자동으로 실행됩니다. 이어서 데이터를 넣습니다.
 
 ```powershell
 Get-Content supabase/seed_step2.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres
@@ -88,10 +88,10 @@ Get-Content supabase/seed_coast.sql | docker compose -f dev/docker-compose.yml e
 ```
 
 `api/.env` 에는 `SUPABASE_URL=http://localhost:54321`, `SUPABASE_SERVICE_ROLE_KEY=local.dev.key` 를 넣고 서버를 켭니다.
-확인: `http://localhost:8000/coast/spots` (해안 장소 20곳). 끌 때는 `docker compose -f dev/docker-compose.yml down`(데이터는 남음).
+확인: `http://localhost:8000/coast/spots` (해안 장소 16곳), `?dolphin=true` 면 돌고래 보이는 곳만. 끌 때는 `docker compose -f dev/docker-compose.yml down`(데이터는 남음).
 
 해안 장소 데이터를 고쳤다면(웹의 `src/lib/coast-data.ts` 등) `web` 폴더에서 `node scripts/export-coast-seed.mjs` 로 `supabase/seed_coast.sql` 을 다시 만들고 위 명령으로 다시 넣습니다.
-이미 만들어 둔 도커 DB 에 003 이 없으면 `Get-Content supabase/migrations/003_coast.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres` 를 한 번 실행합니다.
+이미 만들어 둔 도커 DB 에 003 · 004 가 없으면 `Get-Content supabase/migrations/003_coast.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres` 처럼 003 · 004 를 차례로 한 번씩 실행합니다.
 
 ### 3. 웹 (web)
 

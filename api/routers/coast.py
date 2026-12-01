@@ -23,9 +23,10 @@ def list_coast_spots(
     area: Area | None = None,
     kind: Kind | None = None,
     plogging: bool | None = None,
+    dolphin: bool | None = None,
     repo=Depends(get_repo),
 ):
-    return coast.list_coast(repo, area=area, kind=kind, plogging=plogging)
+    return coast.list_coast(repo, area=area, kind=kind, plogging=plogging, dolphin=dolphin)
 
 
 @router.get("/spots/{spot_id}", response_model=CoastSpot)

@@ -13,9 +13,9 @@ def _round_order(spot: dict) -> tuple[int, int]:
     return area_rank, spot.get("num", 0)
 
 
-def list_coast(repo, area: str | None = None, kind: str | None = None, plogging: bool | None = None) -> dict:
+def list_coast(repo, area: str | None = None, kind: str | None = None, plogging: bool | None = None, dolphin: bool | None = None) -> dict:
     """해안 장소 목록 → {"items": [...], "total": n}"""
-    items = sorted(repo.list_coast_spots(area=area, kind=kind, plogging=plogging), key=_round_order)
+    items = sorted(repo.list_coast_spots(area=area, kind=kind, plogging=plogging, dolphin=dolphin), key=_round_order)
     return {"items": items, "total": len(items)}
 
 

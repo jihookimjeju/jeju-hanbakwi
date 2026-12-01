@@ -2,16 +2,16 @@
 
 COAST_FIELDS = {
     "id", "num", "name", "kind", "area", "sido_nm", "gugun_nm", "beach_knd", "beach_wid", "beach_len",
-    "lat", "lng", "one_liner", "plogging", "view_only", "story", "link_addr", "link_nm",
+    "lat", "lng", "one_liner", "plogging", "view_only", "story", "dolphin", "link_addr", "link_nm",
     "image_url", "image_credit", "image_source_url", "image_is_example", "source",
 }
 
 
 def test_coast_list_is_in_round_order(client):
     body = client.get("/coast/spots").json()
-    assert body["total"] == 5
+    assert body["total"] == 6
     # 북 → 동 → 남 → 서, 같은 지역 안에서는 num 순서
-    assert [s["id"] for s in body["items"]] == ["hamdeok", "dodu", "seongsan", "bomok", "hyeopjae"]
+    assert [s["id"] for s in body["items"]] == ["hamdeok", "dodu", "seongsan", "bomok", "sindo", "hyeopjae"]
     assert set(body["items"][0]) == COAST_FIELDS
 
 
@@ -19,7 +19,7 @@ def test_coast_filters(client):
     north = client.get("/coast/spots", params={"area": "북쪽"}).json()
     assert [s["id"] for s in north["items"]] == ["hamdeok", "dodu"]
     ports = client.get("/coast/spots", params={"kind": "포구"}).json()
-    assert {s["id"] for s in ports["items"]} == {"bomok", "dodu"}
+    assert {s["id"] for s in ports["items"]} == {"bomok", "dodu", "sindo"}
     plog = client.get("/coast/spots", params={"plogging": "true"}).json()
     assert all(s["plogging"] for s in plog["items"]) and plog["total"] == 2
     both = client.get("/coast/spots", params={"area": "북쪽", "kind": "해변"}).json()
@@ -39,3 +39,12 @@ def test_coast_detail_and_404(client):
     missing = client.get("/coast/spots/없는곳")
     assert missing.status_code == 404
     assert "detail" in missing.json()
+
+
+def test_coast_dolphin_filter(client):
+    """dolphin=true 면 돌고래 안내가 있는 곳만, false 면 없는 곳만"""
+    yes = client.get("/coast/spots", params={"dolphin": "true"}).json()
+    assert [s["id"] for s in yes["items"]] == ["sindo"]
+    assert yes["items"][0]["dolphin"] == "돌고래가 자주 보여요."
+    no = client.get("/coast/spots", params={"dolphin": "false"}).json()
+    assert "sindo" not in {s["id"] for s in no["items"]} and no["total"] == 5
