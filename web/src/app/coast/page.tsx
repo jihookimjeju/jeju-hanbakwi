@@ -5,6 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Box, Eye, Footprints } from "lucide-react";
+import { BeachInfoCard } from "@/components/BeachInfoCard";
 import { CoastMap } from "@/components/CoastMap";
 import { NearbyToilets } from "@/components/NearbyToilets";
 import { SpotPhoto } from "@/components/SpotPhoto";
@@ -93,6 +94,7 @@ export default function CoastMapPage() {
                     </Link>
                   )}
                 </div>
+                <BeachInfoCard spotId={selected.id} />
                 <NearbyToilets spot={selected} />
               </article>
             ) : (

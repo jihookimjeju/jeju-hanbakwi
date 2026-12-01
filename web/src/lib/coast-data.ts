@@ -36,6 +36,10 @@ export const COAST_SPOTS: CoastSpot[] = [
   { id: "gwakji", name: "곽지해수욕장", kind: "해변", area: "서쪽", lon: 126.305, lat: 33.451, oneLine: "노천 용천수 목욕탕이 있는 해변", plogging: true },
   { id: "iho", name: "이호테우해변", kind: "해변", area: "북쪽", lon: 126.452, lat: 33.498, oneLine: "말 모양 등대 두 개가 서 있는 해변", plogging: true, story: "'테우'는 통나무를 엮어 만든 제주의 옛 뗏목이에요." },
   { id: "dodu", name: "도두항", kind: "포구", area: "북쪽", lon: 126.474, lat: 33.507, oneLine: "도두봉 아래 무지개 해안도로 옆 포구", plogging: false },
+  { id: "samyang", name: "삼양해수욕장", kind: "해변", area: "북쪽", lon: 126.585, lat: 33.526, oneLine: "검은 모래로 알려진 제주시 동쪽 해변", plogging: true },
+  { id: "seopjikoji", name: "섭지코지", kind: "명소", area: "동쪽", lon: 126.931, lat: 33.424, oneLine: "바다로 길게 뻗은 언덕과 등대가 있는 곶", plogging: false },
+  { id: "yongmeori", name: "용머리해안", kind: "명소", area: "남쪽", lon: 126.315, lat: 33.231, oneLine: "켜켜이 쌓인 사암 절벽이 바다를 따라 이어진 해안", plogging: false, viewOnly: "파도와 물때에 따라 들어가지 못하는 날이 있어요. 공식 안내를 확인하세요." },
+  { id: "geumneung", name: "금능해수욕장", kind: "해변", area: "서쪽", lon: 126.235, lat: 33.39, oneLine: "협재 옆, 얕고 잔잔한 물빛의 해변", plogging: true },
 ];
 
 export interface Festival {

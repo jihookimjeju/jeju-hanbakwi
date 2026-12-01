@@ -67,6 +67,51 @@
    "wheelchair": false
   },
   {
+   "id": "n11443316835",
+   "lat": 33.390026,
+   "lon": 126.235681,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 63,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705434",
+   "lat": 33.390023,
+   "lon": 126.236042,
+   "name": "금능해수욕장",
+   "spot": "geumneung",
+   "meters": 97,
+   "wheelchair": true
+  },
+  {
+   "id": "n6177975885",
+   "lat": 33.390062,
+   "lon": 126.237478,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 230,
+   "wheelchair": true
+  },
+  {
+   "id": "n6177929885",
+   "lat": 33.389045,
+   "lon": 126.240505,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 522,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705435",
+   "lat": 33.38961,
+   "lon": 126.228909,
+   "name": "금능리포구(도시계획과)",
+   "spot": "geumneung",
+   "meters": 567,
+   "wheelchair": true
+  },
+  {
    "id": "n6172492485",
    "lat": 33.556782,
    "lon": 126.760425,
@@ -283,42 +328,6 @@
    "wheelchair": false
   },
   {
-   "id": "n6177975885",
-   "lat": 33.390062,
-   "lon": 126.237478,
-   "name": "공중화장실",
-   "spot": "hyeopjae",
-   "meters": 497,
-   "wheelchair": true
-  },
-  {
-   "id": "n6177929885",
-   "lat": 33.389045,
-   "lon": 126.240505,
-   "name": "공중화장실",
-   "spot": "hyeopjae",
-   "meters": 553,
-   "wheelchair": false
-  },
-  {
-   "id": "n10694705434",
-   "lat": 33.390023,
-   "lon": 126.236042,
-   "name": "금능해수욕장",
-   "spot": "hyeopjae",
-   "meters": 575,
-   "wheelchair": true
-  },
-  {
-   "id": "n11443316835",
-   "lat": 33.390026,
-   "lon": 126.235681,
-   "name": "공중화장실",
-   "spot": "hyeopjae",
-   "meters": 597,
-   "wheelchair": false
-  },
-  {
    "id": "n10694705209",
    "lat": 33.497518,
    "lon": 126.452945,
@@ -490,6 +499,96 @@
    "wheelchair": false
   },
   {
+   "id": "n10694705468",
+   "lat": 33.52559,
+   "lon": 126.584226,
+   "name": "감수탕",
+   "spot": "samyang",
+   "meters": 85,
+   "wheelchair": false
+  },
+  {
+   "id": "n3788704029",
+   "lat": 33.525572,
+   "lon": 126.584171,
+   "name": "공중화장실",
+   "spot": "samyang",
+   "meters": 90,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705311",
+   "lat": 33.525714,
+   "lon": 126.586899,
+   "name": "삼양해수욕장",
+   "spot": "samyang",
+   "meters": 179,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705317",
+   "lat": 33.523183,
+   "lon": 126.587869,
+   "name": "삼양동 유적지",
+   "spot": "samyang",
+   "meters": 411,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705318",
+   "lat": 33.522833,
+   "lon": 126.588235,
+   "name": "삼양동 유적관리사무소",
+   "spot": "samyang",
+   "meters": 463,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705313",
+   "lat": 33.521736,
+   "lon": 126.58751,
+   "name": "삼양파출소",
+   "spot": "samyang",
+   "meters": 528,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705306",
+   "lat": 33.529406,
+   "lon": 126.589066,
+   "name": "샛도리물",
+   "spot": "samyang",
+   "meters": 534,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705315",
+   "lat": 33.527281,
+   "lon": 126.576329,
+   "name": "삼양3동공중화장실",
+   "spot": "samyang",
+   "meters": 816,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705316",
+   "lat": 33.529477,
+   "lon": 126.593703,
+   "name": "삼양동버스회차지",
+   "spot": "samyang",
+   "meters": 895,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705312",
+   "lat": 33.532026,
+   "lon": 126.591556,
+   "name": "삼양포구",
+   "spot": "samyang",
+   "meters": 905,
+   "wheelchair": true
+  },
+  {
    "id": "n10694705294",
    "lat": 33.524871,
    "lon": 126.861763,
@@ -625,6 +724,15 @@
    "wheelchair": true
   },
   {
+   "id": "w1495685519",
+   "lat": 33.42364,
+   "lon": 126.929701,
+   "name": "공중화장실",
+   "spot": "seopjikoji",
+   "meters": 127,
+   "wheelchair": false
+  },
+  {
    "id": "n9810751700",
    "lat": 33.252391,
    "lon": 126.62283,
@@ -649,6 +757,33 @@
    "name": "공중화장실",
    "spot": "woljeong",
    "meters": 316,
+   "wheelchair": true
+  },
+  {
+   "id": "w374062133",
+   "lat": 33.233421,
+   "lon": 126.312759,
+   "name": "공중화장실",
+   "spot": "yongmeori",
+   "meters": 340,
+   "wheelchair": true
+  },
+  {
+   "id": "w374062139",
+   "lat": 33.233531,
+   "lon": 126.311366,
+   "name": "공중화장실",
+   "spot": "yongmeori",
+   "meters": 440,
+   "wheelchair": false
+  },
+  {
+   "id": "w374197984",
+   "lat": 33.236598,
+   "lon": 126.3117,
+   "name": "공중화장실",
+   "spot": "yongmeori",
+   "meters": 694,
    "wheelchair": true
   }
  ]
