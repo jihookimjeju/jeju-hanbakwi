@@ -5,6 +5,17 @@
 
 > 이 문서의 절차는 아직 실제 배포로 끝까지 확인하지 않았습니다. 대시보드 화면의 이름은 바뀔 수 있으니, 다르면 비슷한 이름을 찾으세요. 무료 등급의 한도(프로젝트 수, 사용량, 응답 시간 제한)도 자주 바뀌므로 각 서비스의 요금 안내에서 확인하세요.
 
+## my-jeju(제주바당풍덩) 실제 배포 기록 — 2026-12-01
+
+| 층 | 어디에 | 주소 · 설정 |
+|---|---|---|
+| DB | Supabase 기존 프로젝트(ap-northeast-1) | SQL Editor 에서 `001` ~ `004` + `seed_coast.sql` 실행 → `coast_spots` 16행(돌고래 안내 2) |
+| 서버 | Vercel 프로젝트 `jeju-hanbakwi-api` (Root `api`, FastAPI) | 정식 배포 브랜치를 `my-jeju` 로. 주소 `https://jeju-hanbakwi-api-weld.vercel.app`. 환경변수 `SUPABASE_URL` · `ALLOWED_ORIGINS`(Config), `SUPABASE_SERVICE_ROLE_KEY`(Secret, 사람이 직접 입력) — 모두 Production · Preview |
+| 웹 | Vercel 프로젝트 `jeju-hanbakwi` (Root `web`) | `my-jeju` 는 미리 보기 배포 `https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app`. 환경변수 `NEXT_PUBLIC_API_URL`(Preview) = 서버 주소 |
+
+- `ALLOWED_ORIGINS` 에는 웹의 my-jeju 미리 보기 주소 · 정식 주소(`jeju-hanbakwi-amber.vercel.app`) · `http://localhost:3000` 을 넣었습니다. 웹 주소가 바뀌면 여기를 고치고 서버를 다시 배포합니다.
+- 비밀 키는 문서 · 채팅 · 커밋에 적지 않고, Vercel 화면에서 사람이 직접 넣었습니다.
+
 ## 준비물
 
 | 계정 | 쓰는 곳 |
