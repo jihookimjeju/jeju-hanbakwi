@@ -13,6 +13,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `web/` | 웹 화면 (Next.js, Tailwind) |
+| `app/` | 앱 화면 (Flutter) — 웹의 다섯 메뉴를 옮긴 것. 실행법은 [app/README.md](app/README.md) |
 | `api/` | 서버 (FastAPI) · 테스트 |
 | `supabase/` | DB 테이블 정의 (SQL) |
 | `docs/` | 문서 (아래 "문서" 표) |
