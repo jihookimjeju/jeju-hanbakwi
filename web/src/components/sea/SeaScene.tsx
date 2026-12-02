@@ -8,10 +8,13 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { depthMix, type BeachLook } from "@/lib/beach-look";
 import { pickTrashRound, type TrashKind } from "@/lib/coast";
+import { materialFromTrash } from "@/lib/upcycle";
 import type { Visitor } from "@/lib/presence";
 import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex, swellSlope, tryCatch, type WaveEvent } from "@/lib/waves";
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
+import { findIdOf, makeFindModel, makeSparkle } from "./beachfinds3d";
 import { makeBulteok, makeTewak } from "./haenyeo3d";
+import { craftIdOf, isWorkshop, makeWorkshop } from "./workshop3d";
 import { makeDolphins, makeSquidBoats } from "./nightsea";
 import { makeScenery, type Scenery } from "./scenery";
 import { makeSpray } from "./spray";
@@ -48,6 +51,12 @@ interface Props {
   onSumbi: () => void; // 물질하다 물 위로 올라와 숨비소리를 낼 때
   onTalk: (who: "haenyeo" | "keeper") => void; // 해녀 숨비나 바다 지킴이를 눌렀을 때
   onCreature: (id: string) => void; // 바다속 생물 · 돌고래 · 테왁 · 불턱을 눌렀을 때
+  eventFind: string | null; // 줍깅하다 모래에 나타난 비치코밍 발견물(반짝임) — 없으면 null
+  leftFinds: string[]; // 제자리에 두고 간 발견물 (모래 위에 그대로 남음)
+  onFind: (id: string) => void; // 반짝이는 발견물을 눌렀을 때
+  crafts: string[]; // 새활용 공방에서 만든 작품 id (공방 탁자 위에 놓임)
+  onWorkshop: () => void; // 새활용 공방 좌판을 눌렀을 때
+  onViewCraft: (id: string) => void; // 공방 탁자 위 작품을 눌렀을 때 (크게 보기)
   surfTry: number; // 이 값이 바뀌면 서핑 '일어서기'를 시도합니다
   onWave: (e: WaveEvent) => void; // 서핑: 파도가 옴 · 탐 · 놓침 · 다 탐
   onBuoy: (next: number, lapDone: boolean) => void; // 요트: 부표를 돌았을 때
@@ -67,6 +76,8 @@ export function SeaScene(props: Props) {
     spreadTrash: () => void;
     setOthers: (list: Visitor[]) => void;
     standUp: () => void;
+    setFinds: (event: string | null, left: string[]) => void;
+    setCrafts: (ids: string[]) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -217,18 +228,70 @@ export function SeaScene(props: Props) {
     scene.add(me.root, haenyeo.root);
     land.add(keeper.root);
 
+    // 새활용 공방 좌판: 모래사장 왼쪽(불턱의 맞은편). 만든 작품이 탁자 위에 놓여요
+    const workshop = makeWorkshop();
+    workshop.group.position.set(-10.5, 0, 6.5);
+    workshop.group.rotation.y = 0.5; // 해변 가운데를 조금 바라보게
+    land.add(workshop.group);
+
+    // 비치코밍: 줍깅하다 모래 위에 나타나는 발견물(이벤트). 반짝이는 것 하나 + 두고 간 것들
+    const findsGroup = new THREE.Group();
+    land.add(findsGroup);
+    const findModels = new Map<string, THREE.Group>();
+    const sparkle = makeSparkle();
+    sparkle.group.visible = false;
+    land.add(sparkle.group);
+    let eventFind: string | null = null;
+    const setFinds = (event: string | null, left: string[]) => {
+      eventFind = event;
+      const want = new Set([...(event ? [event] : []), ...left]);
+      for (const [id, model] of findModels) {
+        if (!want.has(id)) {
+          findsGroup.remove(model); // 가져간 것은 사라져요
+          findModels.delete(id);
+        }
+      }
+      for (const id of want) {
+        if (findModels.has(id)) continue;
+        // 처음 나타날 때: 내 곁 모래 위(불턱 자리는 피해서)
+        const model = makeFindModel(id);
+        const p = me.root.position;
+        const x = p.x + 1.8 > 3.5 ? p.x - 1.8 : p.x + 1.8;
+        model.position.set(THREE.MathUtils.clamp(x, -7, 3.5), 0, THREE.MathUtils.clamp(p.z + 1.2, 1.5, 12));
+        model.rotation.y = Math.random() * Math.PI * 2;
+        findsGroup.add(model);
+        findModels.set(id, model);
+      }
+      const evModel = event ? findModels.get(event) : undefined;
+      sparkle.group.visible = Boolean(evModel);
+      if (evModel) sparkle.group.position.copy(evModel.position).add(new THREE.Vector3(0, 0.6, 0));
+    };
+
     // 쓰레기
     const trashGroup = new THREE.Group();
     land.add(trashGroup);
+    // 새활용 재료가 되는 쓰레기(밧줄 · 페트병) 밑에 까는 초록 고리 — 쓰레기를 주우면 함께 치웁니다
+    const markerGroup = new THREE.Group();
+    land.add(markerGroup);
+    const markerMat = new THREE.MeshBasicMaterial({ color: "#22c55e", transparent: true, opacity: 0.85 });
     const spreadTrash = () => {
       trashGroup.clear();
-      // 여행자 쓰레기와 떠밀려 온 해양쓰레기를 반반 섞어 뿌립니다 (불턱 자리 x > 4 는 피해서)
+      markerGroup.clear();
+      // 여행자 쓰레기와 떠밀려 온 해양쓰레기를 반반 섞어 뿌립니다 (공방 x < -7 · 불턱 x > 4 자리는 피해서)
       for (const kind of pickTrashRound(8)) {
         const t = makeTrash(kind);
-        t.position.x = -16 + Math.random() * 20;
+        t.position.x = -7 + Math.random() * 11;
         t.position.z = 1.5 + Math.random() * 10;
         t.rotation.y = Math.random() * Math.PI;
         trashGroup.add(t);
+        if (materialFromTrash(kind)) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 28), markerMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(t.position.x, 0.06, t.position.z);
+          ring.raycast = () => {}; // 고리가 쓰레기 누르기를 가리지 않게
+          markerGroup.add(ring);
+          t.userData.marker = ring;
+        }
       }
     };
 
@@ -254,6 +317,7 @@ export function SeaScene(props: Props) {
       target.copy(START[m]);
       riding = false;
       trashGroup.visible = m === "줍깅";
+      markerGroup.visible = m === "줍깅";
       buoyGroup.visible = m === "요트";
       controls.autoRotate = m === "물멍"; // 물멍: 카메라가 천천히 돌며 바다를 보여 줌
       controls.autoRotateSpeed = 0.4;
@@ -360,7 +424,9 @@ export function SeaScene(props: Props) {
       live.current.onWave({ kind: result });
     };
 
-    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp };
+    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts };
+    setFinds(live.current.eventFind, live.current.leftFinds);
+    workshop.setCrafts(live.current.crafts);
     spreadTrash();
     setMode(mode);
     setSky(live.current.sky);
@@ -388,6 +454,15 @@ export function SeaScene(props: Props) {
       }
       // 테왁 · 불턱 · 해변 풍경(섬 · 오름 · 등대 …)을 누르면 이름표 (물 위에 있을 때)
       if (land.visible) {
+        // 새활용 공방 좌판을 누르면 공방 창
+        const shopHit = ray.intersectObject(workshop.group, true)[0]?.object ?? null;
+        if (isWorkshop(shopHit)) {
+          // 탁자 위 작품을 누르면 그 작품을 크게, 좌판의 다른 곳을 누르면 공방 창
+          const craft = craftIdOf(shopHit);
+          if (craft) live.current.onViewCraft(craft);
+          else live.current.onWorkshop();
+          return;
+        }
         const thing = ray.intersectObjects([haenyeoTewak, bulteok.group, scenery.group], true)[0];
         const id = thing ? findCreature(thing.object) : null;
         if (id) {
@@ -421,12 +496,25 @@ export function SeaScene(props: Props) {
           return;
         }
       }
+      if (mode === "줍깅" && eventFind) {
+        // 반짝이는 발견물을 누르면 그쪽으로 걸어가 들여다봐요
+        const found = findIdOf(ray.intersectObjects(findsGroup.children, true)[0]?.object ?? null);
+        if (found === eventFind) {
+          const m = findModels.get(found)!;
+          target.set(m.position.x, 0, m.position.z + 0.8);
+          live.current.onFind(found);
+          return;
+        }
+      }
       if (mode === "줍깅") {
-        const hit = ray.intersectObjects(trashGroup.children)[0];
+        const hit = ray.intersectObjects(trashGroup.children, true)[0];
         if (hit) {
-          const obj = hit.object;
+          // 누른 것이 덧댄 '누르는 자리'여도 쓰레기 본체를 찾습니다
+          let obj: THREE.Object3D = hit.object;
+          while (obj.parent && obj.parent !== trashGroup) obj = obj.parent;
           target.set(obj.position.x, 0, obj.position.z);
           trashGroup.remove(obj);
+          if (obj.userData.marker) markerGroup.remove(obj.userData.marker);
           live.current.onPickTrash(obj.userData.kind as TrashKind);
           return;
         }
@@ -609,7 +697,14 @@ export function SeaScene(props: Props) {
       live.current.onMove(p.x, p.z);
 
       if (underwater.group.visible) underwater.update(t, p);
-      if (land.visible) bulteok.update(t);
+      if (sparkle.group.visible) {
+        sparkle.update(t, camera);
+        sparkle.group.visible = mode === "줍깅"; // 반짝임은 줍깅할 때만
+      } else if (eventFind && mode === "줍깅") sparkle.group.visible = true;
+      if (land.visible) {
+        bulteok.update(t);
+        workshop.update(t);
+      }
       spray.update(dt);
       if (nightSea.group.visible) nightSea.update(t);
       if (dolphins.group.visible) dolphins.update(t);
@@ -646,6 +741,8 @@ export function SeaScene(props: Props) {
   useEffect(() => {
     if (props.surfTry > 0) api.current?.standUp();
   }, [props.surfTry]);
+  useEffect(() => api.current?.setFinds(props.eventFind, props.leftFinds), [props.eventFind, props.leftFinds]);
+  useEffect(() => api.current?.setCrafts(props.crafts), [props.crafts]);
 
   return <div ref={boxRef} className="absolute inset-0 touch-none" aria-label="3D 바다 장면" role="img" />;
 }

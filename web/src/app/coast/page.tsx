@@ -25,7 +25,6 @@ export default function CoastMapPage() {
   const [tab, setTab] = useState<SpotTab>("전체");
   const [area, setArea] = useState<Area | "전체">("전체");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [showToilets, setShowToilets] = useState(false);
 
   const { places, status, reason, retry } = useCoastPlaces();
 
@@ -62,11 +61,7 @@ export default function CoastMapPage() {
         {/* 지도: 넓은 화면에서는 오른쪽에 붙어 따라옵니다 */}
         <div className="lg:order-2">
           <div className="space-y-4 lg:sticky lg:top-4">
-            <CoastMap spots={list} selectedId={selectedId} onSelect={setSelectedId} showToilets={showToilets} />
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={showToilets} onChange={(e) => setShowToilets(e.target.checked)} className="accent-[#2563eb]" />
-              지도에 공중화장실 함께 보기
-            </label>
+            <CoastMap spots={list} selectedId={selectedId} onSelect={setSelectedId} />
             {selected ? (
               <article className="space-y-3 rounded-card border border-line bg-surface p-5">
                 <SpotPhoto photo={selected.photo} name={selected.name} />

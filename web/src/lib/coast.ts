@@ -95,13 +95,22 @@ export function binFor(kind: TrashKind): Bin {
 export const TRASH_KINDS = TRASH_INFO.map((t) => t.kind);
 export const DRIFT_KINDS = TRASH_INFO.filter((t) => t.drift).map((t) => t.kind);
 
-/** 한 판에 뿌릴 쓰레기 n 개를 고릅니다. 떠밀려 온 해양쓰레기가 절반은 섞이도록 번갈아 뽑아요. */
+/**
+ * 한 판에 뿌릴 쓰레기 n 개를 고릅니다. 떠밀려 온 해양쓰레기가 절반은 섞이도록 번갈아 뽑아요.
+ * 새활용 공방 재료가 되는 밧줄 · 페트병은 한 판에 꼭 두 개씩 넣어요(어느 해변에서든 재료를 모을 수 있게).
+ */
 export function pickTrashRound(n: number, rand: () => number = Math.random): TrashKind[] {
   const left = TRASH_KINDS.filter((k) => !DRIFT_KINDS.includes(k));
   const out: TrashKind[] = [];
   for (let i = 0; i < n; i++) {
     const pool = i % 2 === 0 ? DRIFT_KINDS : left;
     out.push(pool[Math.floor(rand() * pool.length) % pool.length]);
+  }
+  // 짝수 자리(해양쓰레기)에 밧줄, 홀수 자리(여행자 쓰레기)에 페트병을 앞에서부터 두 개씩 채워 넣어요
+  const isBottle = (k: TrashKind) => k === "페트병" || k === "외국 글자 페트병";
+  for (let i = 0; i < Math.min(n, 4); i++) {
+    if (i % 2 === 0 && out.filter((k) => k === "밧줄").length < 2 && out[i] !== "밧줄") out[i] = "밧줄";
+    if (i % 2 === 1 && out.filter(isBottle).length < 2 && !isBottle(out[i])) out[i] = "페트병";
   }
   return out;
 }

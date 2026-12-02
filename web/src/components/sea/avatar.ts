@@ -156,5 +156,8 @@ export function makeTrash(kind: TrashKind) {
     }
   }
   mesh.userData.kind = kind;
+  // 가는 밧줄 · 낚싯줄 · 담배꽁초도 누르기 쉽게: 보이지 않는 공을 '누르는 자리'로 덧댐
+  const hitArea = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  mesh.add(hitArea);
   return mesh;
 }

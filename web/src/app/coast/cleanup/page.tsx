@@ -114,7 +114,7 @@ export default function CleanupPage() {
         </ul>
       </section>
 
-      <section aria-label="함께 줍는 제주 단체" className="space-y-3">
+      <section id="groups" aria-label="함께 줍는 제주 단체" className="scroll-mt-4 space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Users size={20} className="text-leaf" aria-hidden="true" /> 함께 줍는 제주 단체 · 캠페인
         </h2>

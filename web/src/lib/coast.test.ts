@@ -92,6 +92,15 @@ describe("분리배출", () => {
     expect(round.filter((k) => DRIFT_KINDS.includes(k))).toHaveLength(4);
   });
 
+  it("한 판에 새활용 재료(밧줄 · 페트병)가 두 개 이상씩 있다", () => {
+    for (const r of [0, 0.3, 0.5, 0.7, 0.99]) {
+      const round = pickTrashRound(8, () => r);
+      expect(round).toHaveLength(8);
+      expect(round.filter((k) => k === "밧줄").length).toBeGreaterThanOrEqual(2);
+      expect(round.filter((k) => k === "페트병" || k === "외국 글자 페트병").length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("수거함 이름은 '나눠 담기' 표와 같다", () => {
     const guide = SORT_GUIDE.map((s) => s.bin as string);
     for (const b of BINS) expect(guide.some((g) => g.startsWith(b))).toBe(true);

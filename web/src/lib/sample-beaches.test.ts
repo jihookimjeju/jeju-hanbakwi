@@ -49,18 +49,22 @@ describe("사진과 출처", () => {
   it("모든 사진에 찍은 사람 · 라이선스 · 원본 링크가 있고, 파일이 public 폴더에 있다", () => {
     for (const p of ALL_PHOTOS) {
       expect(p.author).not.toBe("");
-      expect(p.license).toMatch(/^(CC0|퍼블릭 도메인|CC BY(-SA)? \d\.\d)$/);
-      expect(p.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      // 위키미디어 공용(CC) 또는 한국관광공사(공공누리) 사진만 씁니다
+      expect(p.license).toMatch(/^(CC0|퍼블릭 도메인|CC BY(-SA)? \d\.\d|공공누리 제[1-4]유형)$/);
+      expect(p.source).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|conlab\.visitkorea\.or\.kr\/)/);
+      if (p.license.startsWith("공공누리")) expect(p.author).toBe("ⓒ한국관광공사"); // 공공누리는 출처 표기 필수
       expect(existsSync(join(process.cwd(), "public", p.file))).toBe(true);
     }
   });
 
-  it("그 장소 사진을 먼저 쓰고, 없으면 예시 사진(해변은 모래, 그 밖은 바위)이며 예시라고 표시한다", () => {
+  it("16곳 모두 그 장소의 실제 사진이 있어 예시 사진이 없다 (없는 곳만 예시 사진)", () => {
     expect(photoFor("hamdeok").example).toBe(false);
-    expect(photoFor("hyeopjae").example).toBe(false); // 그 장소 사진(CC BY-SA)이 있으면 그것을 먼저
-    expect(photoFor("samyang")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" }); // 사진을 못 찾은 해변
-    expect(photoFor("geumneung").example).toBe(false);
-    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample).map((b) => b.spotId).sort()).toEqual(["gwangchigi", "samyang", "sindo"]);
+    expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
+    expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg" });
+    expect(photoFor("sindo")).toMatchObject({ file: "/coast/sindo.jpg", author: "ⓒ한국관광공사" }); // 신도포구 그 자리 사진
+    expect(photoFor("gwangchigi").license).toBe("공공누리 제3유형"); // 변경 금지 → 받은 그대로
+    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample)).toEqual([]);
     for (const b of SAMPLE_BEACHES) expect(b.imageIsExample).toBe(photoFor(b.spotId).example);
+    expect(photoFor("없는곳")).toMatchObject({ example: true }); // 새 장소는 예시 사진으로
   });
 });

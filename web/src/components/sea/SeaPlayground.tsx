@@ -15,6 +15,10 @@ import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import { DataSourceNote } from "@/components/DataSourceNote";
 import { featureInfoById, lookFor } from "@/lib/beach-look";
+import { BEACH_FINDS } from "@/lib/beachcombing";
+import { MATERIAL_EMOJI, materialFromTrash, MATERIALS } from "@/lib/upcycle";
+import { CraftViewer } from "./CraftViewer";
+import { WorkshopPanel } from "./WorkshopPanel";
 import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
 import { CREATURES, haenyeoThingById } from "@/lib/haenyeo";
 import { lifeById } from "@/lib/sea-life";
@@ -25,7 +29,7 @@ import { SeaScene, type Sky } from "./SeaScene";
 
 const MODES: { mode: Mode; emoji: string; hint: string }[] = [
   { mode: "물멍", emoji: "🌊", hint: "가만히 파도를 보며 숨 고르기" },
-  { mode: "줍깅", emoji: "🛍️", hint: "모래 위 쓰레기를 눌러 줍고 나눠 버리기" },
+  { mode: "줍깅", emoji: "🛍️", hint: "모래 위 쓰레기를 눌러 줍고 나눠 버리기. 줍다 보면 가끔 모래 위에 뭔가 반짝여요(비치코밍)" },
   { mode: "물질", emoji: "🤿", hint: "해녀처럼 잠수했다 숨비소리 내기 (가상 체험). 물 위 주황 테왁과 해변의 불턱도 눌러 보세요" },
   { mode: "서핑", emoji: "🏄", hint: "너울이 밀려오면 '일어서기'(스페이스 키)로 파도 타기! 타는 동안 바다를 눌러 좌우로" },
   { mode: "요트", emoji: "⛵", hint: "바다를 눌러 요트를 몰고, 노란 고리가 두른 부표를 차례로 돌기" },
@@ -98,6 +102,15 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>
           <p>착한 걸음 점수 <b className="text-secondary">{play.score}</b></p>
           <p className="text-xs text-muted">남은 쓰레기 {play.trashLeft}개</p>
+          <p className="text-xs">
+            ✨ 비치코밍 발견 <b>{play.metFinds.length}</b> / {BEACH_FINDS.length} · 바르게 고름 <b>{play.goodChoices}</b>
+          </p>
+          <p className="text-xs">
+            🛠️ 새활용 재료 {MATERIALS.map((m) => `${MATERIAL_EMOJI[m]}${play.materials[m]}`).join(" ")}{" "}
+            <button type="button" onClick={play.openWorkshop} className="font-semibold text-secondary underline">공방 열기</button>
+          </p>
+          <p className="text-xs text-leaf">♻️ 초록 고리가 둘린 쓰레기(밧줄 · 페트병)를 바르게 나누면 재료가 돼요. 💎 바다유리는 반짝이는 비치코밍에서!</p>
+          {play.eventFind && <p className="animate-pulse text-xs font-semibold text-primary">✨ 모래 위에 반짝이는 게 있어요. 눌러 보세요!</p>}
           <p className="text-xs text-leaf">
             조끼 입은 바다 지킴이를 누르면 줍깅 요령을 알려 줘요.{" "}
             <Link href="/coast/cleanup" className="font-semibold underline">줍깅 방법</Link>
@@ -175,6 +188,12 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             onSumbi={play.surfaced}
             onTalk={play.openTalk}
             onCreature={play.showCreature}
+            eventFind={play.eventFind?.id ?? null}
+            leftFinds={play.leftFinds}
+            onFind={play.openFind}
+            crafts={play.crafts}
+            onWorkshop={play.openWorkshop}
+            onViewCraft={play.viewCraft}
             surfTry={play.surfTry}
             onWave={play.wave}
             onBuoy={play.buoy}
@@ -207,7 +226,10 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             <span className="sr-only">장소</span>
             <select
               value={spot.id}
-              onChange={(e) => setSpotKey(e.target.value)}
+              onChange={(e) => {
+                setSpotKey(e.target.value);
+                play.newBeach(); // 새 해변엔 새 쓰레기(재료 포함)가 깔려요
+              }}
               className="max-w-[7.5rem] bg-transparent outline-none md:max-w-[9rem]"
             >
               {places.map((s) => (
@@ -287,6 +309,9 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             <button type="button" className={`${round} text-lg`} onClick={() => play.openTalk("keeper")} aria-label="바다 지킴이와 이야기">
               <span aria-hidden="true">🦺</span>
             </button>
+            <button type="button" className={`${round} text-lg`} onClick={play.openWorkshop} aria-label="새활용 공방">
+              <span aria-hidden="true">🛠️</span>
+            </button>
             <button type="button" className={round} onClick={() => setPanel(panel === "words" ? null : "words")} aria-label="해녀 낱말" aria-pressed={panel === "words"}>
               <BookOpen size={18} aria-hidden="true" />
             </button>
@@ -332,6 +357,11 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             {trashInfo(play.pending).drift && (
               <p className="rounded bg-secondary/10 px-2 py-1 text-xs font-semibold text-secondary">🌊 바다에서 떠밀려 온 해양쓰레기예요</p>
             )}
+            {materialFromTrash(play.pending) && (
+              <p className="rounded bg-leaf/10 px-2 py-1 text-xs font-semibold text-leaf">
+                ♻️ 바르게 나누면 새활용 재료({MATERIAL_EMOJI[materialFromTrash(play.pending)!]} {materialFromTrash(play.pending)})가 돼요
+              </p>
+            )}
             <p className="text-sm text-muted">어느 수거함에 버릴까요?</p>
             <div className="grid grid-cols-3 gap-2">
               {BINS.map((b) => (
@@ -342,7 +372,25 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             </div>
           </div>
         )}
-        {play.feedback && !play.pending && (
+        {/* 비치코밍: 쓰레기를 줍다 뜻밖에 만난 것 — 가져갈까, 두고 갈까? */}
+        {play.pendingFind && (
+          <div role="dialog" aria-label="뜻밖의 발견" className="absolute left-1/2 top-1/2 w-[min(21rem,calc(100%-1.5rem))] -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-card bg-white p-5 text-center shadow-xl">
+            <p className="text-sm font-bold text-secondary">✨ 줍깅하다 뜻밖의 발견! — 비치코밍</p>
+            <p className="text-4xl" aria-hidden="true">{play.pendingFind.emoji}</p>
+            <p className="text-lg font-bold">{play.pendingFind.name}</p>
+            <p className="text-sm text-muted">{play.pendingFind.what}</p>
+            <p className="text-sm font-semibold">가져갈까요, 두고 갈까요?</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => play.chooseFind(true)} className="rounded-pill border border-line py-2 text-sm font-semibold hover:border-secondary">
+                🎒 가져가기
+              </button>
+              <button type="button" onClick={() => play.chooseFind(false)} className="rounded-pill border border-line py-2 text-sm font-semibold hover:border-secondary">
+                📷 사진만 찍고 두기
+              </button>
+            </div>
+          </div>
+        )}
+        {play.feedback && !play.pending && !play.pendingFind && (
           <p role="status" className="absolute left-1/2 top-16 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-card bg-ink/80 px-4 py-2 text-center text-sm text-white">
             {play.feedback}
           </p>
@@ -373,6 +421,13 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
 
         {/* 해녀 숨비 · 바다 지킴이와 이야기 */}
         {play.talkWith && <NpcTalk who={play.talkWith} index={play.talkIndex} onAsk={play.ask} onClose={play.closeTalk} />}
+
+        {/* 새활용 공방: 모은 재료로 작품 만들기 */}
+        {play.workshopOpen && (
+          <WorkshopPanel materials={play.materials} crafts={play.crafts} onMake={play.makeCraft} onView={play.viewCraft} onClose={play.closeWorkshop} />
+        )}
+        {/* 작품 크게 보기 (다 만들었을 때 · 내 작품 · 탁자 위 작품을 눌렀을 때) */}
+        {play.viewingCraft && <CraftViewer craftId={play.viewingCraft} onClose={play.closeCraftView} />}
 
         {/* 스노쿨: 누른 바다 생물의 이름표 */}
         {/* 누른 바다 생물(스노쿨 생물 · 남방큰돌고래)의 이름표 */}
