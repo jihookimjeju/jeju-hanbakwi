@@ -52,6 +52,7 @@ export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
   const [crafts, setCrafts] = useState<string[]>([]);
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const [viewingCraft, setViewingCraft] = useState<string | null>(null); // 크게 보고 있는 작품
+  const [wearingNecklace, setWearingNecklace] = useState(false); // 만든 목걸이를 아바타 목에 걸었는지
   const addMaterial = (m: keyof Materials) => setMaterials((s) => ({ ...s, [m]: s[m] + 1 }));
   // 요트: 다음 부표 번호(0부터) · 돈 바퀴 수
   const [nextBuoy, setNextBuoy] = useState(0);
@@ -113,10 +114,21 @@ export function useSeaPlay(initialMode: Mode, initialSky: Sky = "낮") {
       if (!left) return;
       setMaterials(left);
       setCrafts((c) => [...c, id]);
-      setWaveMsg(`${craft.emoji} ${craft.name} 완성! 공방 탁자에 놓았어요`);
+      if (id === "necklace") {
+        setWearingNecklace(true); // 목걸이는 다 만들면 바로 목에 걸어요
+        setWaveMsg(`${craft.emoji} ${craft.name} 완성! 목에 걸었어요`);
+      } else {
+        setWaveMsg(`${craft.emoji} ${craft.name} 완성! 공방 탁자에 놓았어요`);
+      }
       setViewingCraft(id); // 다 만들면 바로 크게 보여 줘요
     },
     viewingCraft,
+    wearingNecklace,
+    /** 목걸이 걸기 · 빼기 (만든 목걸이가 있을 때만) */
+    toggleNecklace() {
+      if (!crafts.includes("necklace")) return;
+      setWearingNecklace((w) => !w);
+    },
     viewCraft(id: string) {
       setViewingCraft(id);
     },

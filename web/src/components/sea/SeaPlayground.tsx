@@ -194,6 +194,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             crafts={play.crafts}
             onWorkshop={play.openWorkshop}
             onViewCraft={play.viewCraft}
+            wearingNecklace={play.wearingNecklace}
             surfTry={play.surfTry}
             onWave={play.wave}
             onBuoy={play.buoy}
@@ -427,7 +428,9 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <WorkshopPanel materials={play.materials} crafts={play.crafts} onMake={play.makeCraft} onView={play.viewCraft} onClose={play.closeWorkshop} />
         )}
         {/* 작품 크게 보기 (다 만들었을 때 · 내 작품 · 탁자 위 작품을 눌렀을 때) */}
-        {play.viewingCraft && <CraftViewer craftId={play.viewingCraft} onClose={play.closeCraftView} />}
+        {play.viewingCraft && (
+          <CraftViewer craftId={play.viewingCraft} onClose={play.closeCraftView} wearing={play.wearingNecklace} onToggleWear={play.toggleNecklace} />
+        )}
 
         {/* 스노쿨: 누른 바다 생물의 이름표 */}
         {/* 누른 바다 생물(스노쿨 생물 · 남방큰돌고래)의 이름표 */}

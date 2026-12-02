@@ -9,7 +9,17 @@ import { X } from "lucide-react";
 import { craftById, needsText } from "@/lib/upcycle";
 import { makeCraftModel, swayDangles } from "./workshop3d";
 
-export function CraftViewer({ craftId, onClose }: { craftId: string; onClose: () => void }) {
+export function CraftViewer({
+  craftId,
+  onClose,
+  wearing,
+  onToggleWear,
+}: {
+  craftId: string;
+  onClose: () => void;
+  wearing?: boolean; // 목걸이일 때: 지금 목에 걸고 있는지
+  onToggleWear?: () => void; // 목걸이일 때: 걸기 · 빼기
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const craft = craftById(craftId);
 
@@ -98,6 +108,16 @@ export function CraftViewer({ craftId, onClose }: { craftId: string; onClose: ()
           <p className="text-xs text-muted">끌어서 돌려 보고, 두 손가락이나 휠로 가까이 볼 수 있어요.</p>
           <p className="text-xs text-secondary">쓴 재료: {needsText(craft)}</p>
           <p>🛠️ {craft.how}</p>
+          {craftId === "necklace" && onToggleWear && (
+            <button
+              type="button"
+              onClick={onToggleWear}
+              className={`mt-1 w-full rounded-pill py-2 text-sm font-semibold ${wearing ? "border border-line text-ink" : "bg-primary text-white"}`}
+            >
+              {wearing ? "목걸이 빼기" : "📿 목에 걸기"}
+            </button>
+          )}
+          {craftId === "necklace" && wearing && <p className="text-center text-xs text-leaf">지금 목에 걸고 있어요. 창을 닫으면 아바타에서 볼 수 있어요.</p>}
         </figcaption>
       </figure>
     </div>

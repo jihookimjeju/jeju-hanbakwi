@@ -80,6 +80,26 @@ function mosaic() {
 
 const MAKERS: Record<string, () => THREE.Group> = { necklace, suncatcher, keyring, mosaic };
 
+/**
+ * 아바타 목에 거는 바다유리 목걸이: 목둘레 밧줄 끈 + 가슴께의 초록 바다유리 펜던트.
+ * 아바타(avatar.ts)의 몸통 꼭대기 ≈ 1.45, 머리 아래 ≈ 1.15 사이가 목이에요.
+ */
+export function makeWornNecklace() {
+  const g = new THREE.Group();
+  // 아바타 몸이 주황이라, 끈은 밝은 밧줄색 · 조금 굵게 해야 어느 쪽에서 봐도 보여요
+  // 몸통(반지름 0.45 캡슐)과 머리 밖으로 끈이 보이도록 반지름 0.5, 앞쪽만 살짝 내려오게(0.2) 기울임
+  const cord = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 8, 40), mat("#fef3c7"));
+  cord.rotation.x = Math.PI / 2 - 0.2;
+  cord.position.y = 1.18;
+  const pendant = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), glass("#4ade80"));
+  pendant.scale.set(1, 1.3, 0.6);
+  pendant.position.set(0, 0.98, 0.53); // 가슴 앞으로 나오게
+  (pendant.material as THREE.MeshPhysicalMaterial).emissiveIntensity = 0.6; // 은은하게 빛나 눈에 띄게
+  g.add(cord, pendant);
+  g.name = "worn-necklace";
+  return g;
+}
+
 /** 작품 하나의 3D 모형 (공방 탁자 · 크게 보기 창에서 함께 씀) */
 export function makeCraftModel(id: string): THREE.Group | null {
   return MAKERS[id] ? MAKERS[id]() : null;

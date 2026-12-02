@@ -14,7 +14,8 @@ import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
 import { findIdOf, makeFindModel, makeSparkle } from "./beachfinds3d";
 import { makeBulteok, makeTewak } from "./haenyeo3d";
-import { craftIdOf, isWorkshop, makeWorkshop } from "./workshop3d";
+import { craftIdOf, isWorkshop, makeWorkshop, makeWornNecklace } from "./workshop3d";
+import { chooseWorkshopSpot } from "./workshopSpot";
 import { makeDolphins, makeSquidBoats } from "./nightsea";
 import { makeScenery, type Scenery } from "./scenery";
 import { makeSpray } from "./spray";
@@ -57,6 +58,7 @@ interface Props {
   crafts: string[]; // 새활용 공방에서 만든 작품 id (공방 탁자 위에 놓임)
   onWorkshop: () => void; // 새활용 공방 좌판을 눌렀을 때
   onViewCraft: (id: string) => void; // 공방 탁자 위 작품을 눌렀을 때 (크게 보기)
+  wearingNecklace: boolean; // 만든 바다유리 목걸이를 아바타 목에 걸고 있는지
   surfTry: number; // 이 값이 바뀌면 서핑 '일어서기'를 시도합니다
   onWave: (e: WaveEvent) => void; // 서핑: 파도가 옴 · 탐 · 놓침 · 다 탐
   onBuoy: (next: number, lapDone: boolean) => void; // 요트: 부표를 돌았을 때
@@ -78,6 +80,7 @@ export function SeaScene(props: Props) {
     standUp: () => void;
     setFinds: (event: string | null, left: string[]) => void;
     setCrafts: (ids: string[]) => void;
+    setWearing: (on: boolean) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -175,6 +178,10 @@ export function SeaScene(props: Props) {
     // 나(아바타) + 안내 친구 둘(가상의 캐릭터)
     const me = makeAvatar("#f26b1d");
     me.root.add(makeLabel("나", "#f26b1d"));
+    // 새활용 공방에서 만든 목걸이: 몸(root)에 직접 달아, 동작을 바꿔 소품(props)이 바뀌어도 그대로 걸려 있어요
+    const wornNecklace = makeWornNecklace();
+    wornNecklace.visible = false;
+    me.root.add(wornNecklace);
     const haenyeo = makeAvatar("#1f2430");
     haenyeo.cap.visible = true;
     haenyeo.root.add(makeLabel("해녀 숨비", "#0f766e"));
@@ -233,6 +240,11 @@ export function SeaScene(props: Props) {
     workshop.group.position.set(-10.5, 0, 6.5);
     workshop.group.rotation.y = 0.5; // 해변 가운데를 조금 바라보게
     land.add(workshop.group);
+    // 해변마다 풍경(용천수 · 파라솔 · 오름 …)이 달라서, 해변을 바꿀 때마다 겹치지 않는 자리로 옮깁니다 (workshopSpot.ts)
+    const placeWorkshop = () => {
+      const spot = chooseWorkshopSpot(scenery.group, [bulteok.group]);
+      workshop.group.position.set(spot.x, 0, spot.z);
+    };
 
     // 비치코밍: 줍깅하다 모래 위에 나타나는 발견물(이벤트). 반짝이는 것 하나 + 두고 간 것들
     const findsGroup = new THREE.Group();
@@ -379,6 +391,7 @@ export function SeaScene(props: Props) {
       });
       scenery = makeScenery(next.features);
       land.add(scenery.group);
+      placeWorkshop(); // 새 풍경과 겹치지 않게 공방 좌판 자리 다시 고르기
       applyLook();
     };
     // 다른 방문자: id 마다 아바타 하나. 받은 위치로 부드럽게 따라 움직입니다
@@ -424,7 +437,11 @@ export function SeaScene(props: Props) {
       live.current.onWave({ kind: result });
     };
 
-    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts };
+    const setWearing = (on: boolean) => {
+      wornNecklace.visible = on;
+    };
+    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts, setWearing };
+    setWearing(live.current.wearingNecklace);
     setFinds(live.current.eventFind, live.current.leftFinds);
     workshop.setCrafts(live.current.crafts);
     spreadTrash();
@@ -743,6 +760,7 @@ export function SeaScene(props: Props) {
   }, [props.surfTry]);
   useEffect(() => api.current?.setFinds(props.eventFind, props.leftFinds), [props.eventFind, props.leftFinds]);
   useEffect(() => api.current?.setCrafts(props.crafts), [props.crafts]);
+  useEffect(() => api.current?.setWearing(props.wearingNecklace), [props.wearingNecklace]);
 
   return <div ref={boxRef} className="absolute inset-0 touch-none" aria-label="3D 바다 장면" role="img" />;
 }
