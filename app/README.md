@@ -5,12 +5,34 @@ my-jeju 웹(`web/`)의 화면을 앱으로 옮긴 것입니다. 제주 해변 ·
 
 ## 실행 방법
 
-```bash
+준비물: Flutter 3.50 이상 · Android Studio(에뮬레이터) · 안드로이드 SDK 의 **NDK 28.2.13676358**
+(NDK 가 없으면 빌드가 "sdkmanager did not install NDK" 로 멈춥니다. 설치 명령은 아래 "처음 한 번")
+
+```powershell
+cd app
 flutter pub get
-cp env.example.json env.json        # Windows PowerShell 은 copy 를 쓰세요
-flutter run --dart-define-from-file=env.json                 # 안드로이드 에뮬레이터
-flutter run -d chrome --dart-define-from-file=env.json       # 크롬
+copy env.example.json env.json      # 서버 · 웹 주소를 채웁니다 (아래 "설정 값")
+
+# 에뮬레이터 켜기 → 켜졌는지 보기 → 앱 실행
+flutter emulators --launch Medium_Phone_API_37.0
+flutter devices
+flutter run -d emulator-5554 --dart-define-from-file=env.json
+
+# 크롬으로 실행
+flutter run -d chrome --dart-define-from-file=env.json
 ```
+
+실행 중 터미널에서 `r` 은 화면만 다시 그리기(핫 리로드), `R` 은 처음부터 다시 시작, `q` 는 끝내기입니다.
+
+처음 한 번 — NDK 설치 (PowerShell, 2GB 정도 내려받음):
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --install "ndk;28.2.13676358"
+```
+
+- 에뮬레이터 이름은 `flutter emulators` 로 확인합니다. 켜지다 바로 꺼지면 Android Studio 의 Device Manager 에서 Cold Boot 로 켜 보세요.
+- 안드로이드 빌드 설정은 Java 25(Android Studio 에 들어 있는 JDK)로 빌드되도록 Gradle 9.5 · AGP 9.3.1 · Kotlin 2.4.20 을 씁니다.
+  (예전 Gradle 8.12 는 Java 25 를 몰라 "Java/Gradle incompatibility" 로 빌드가 멈췄습니다)
 
 ## 설정 값 (`env.json`)
 
