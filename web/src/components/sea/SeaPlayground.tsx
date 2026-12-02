@@ -14,7 +14,7 @@ import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
 import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import { DataSourceNote } from "@/components/DataSourceNote";
-import { lookFor } from "@/lib/beach-look";
+import { featureInfoById, lookFor } from "@/lib/beach-look";
 import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
 import { CREATURES, haenyeoThingById } from "@/lib/haenyeo";
 import { lifeById } from "@/lib/sea-life";
@@ -55,7 +55,10 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const SkyIcon = play.sky === "낮" ? Sun : play.sky === "노을" ? Sunset : Moon;
   const foundCount = play.found.filter((id) => CREATURES.some((c) => c.id === id)).length; // 돌고래는 스노쿨 미션에서 빼고 셉니다
   // 누른 것: 바다 생물 도감에 없으면 해녀의 물건 · 자리(테왁 · 불턱)에서 찾습니다
-  const seen = play.creature ? (lifeById(play.creature) ?? haenyeoThingById(play.creature)) : null;
+  // 해변 풍경(섬 · 오름 · 등대 …)이면 풍경 설명에서 찾습니다
+  const seen = play.creature
+    ? (lifeById(play.creature) ?? haenyeoThingById(play.creature) ?? featureInfoById(play.creature))
+    : null;
   const surfing = play.mode === "서핑";
 
   // 서핑: 스페이스 키로도 일어서기 (키보드로 쓰는 사람 · 넓은 화면)
@@ -82,6 +85,9 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         </span>
         {look.note}
       </p>
+      {look.features.length > 0 && play.mode !== "스노쿨" && (
+        <p className="text-xs text-secondary">🏝️ 섬 · 오름 · 등대 같은 풍경을 눌러 보면 무엇인지 알려 줘요.</p>
+      )}
       {presence.status === "live" && (
         <p className="text-xs text-secondary">
           나는 <b>{presence.me.name}</b>(으)로 보여요. 같은 해변을 고른 사람끼리 만나요.

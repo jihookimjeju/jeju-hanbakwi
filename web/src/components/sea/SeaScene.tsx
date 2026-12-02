@@ -386,9 +386,9 @@ export function SeaScene(props: Props) {
         live.current.onTalk("keeper");
         return;
       }
-      // 테왁 · 불턱을 누르면 이름표 (물 위에 있을 때)
+      // 테왁 · 불턱 · 해변 풍경(섬 · 오름 · 등대 …)을 누르면 이름표 (물 위에 있을 때)
       if (land.visible) {
-        const thing = ray.intersectObjects([haenyeoTewak, bulteok.group], true)[0];
+        const thing = ray.intersectObjects([haenyeoTewak, bulteok.group, scenery.group], true)[0];
         const id = thing ? findCreature(thing.object) : null;
         if (id) {
           live.current.onCreature(id);

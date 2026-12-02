@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEACH_LOOKS, depthMix, lookFor } from "./beach-look";
+import { BEACH_LOOKS, depthMix, FEATURE_INFO, featureInfoById, lookFor, sceneId } from "./beach-look";
 import { COAST_SPOTS } from "./coast-data";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -25,6 +25,25 @@ describe("해변마다 다른 모습", () => {
     expect(lookFor("samyang").sand).toBe("#3a3634");
     expect(lookFor("hyeopjae").features).toContain("비양도");
     expect(lookFor("iho").features).toContain("말 등대");
+  });
+
+  it("풍경마다 눌렀을 때 보여 줄 설명이 있다 (섭지코지의 먼 산 → 성산일출봉)", () => {
+    for (const look of Object.values(BEACH_LOOKS)) {
+      for (const f of look.features) {
+        const info = featureInfoById(sceneId(f));
+        expect(info, f).not.toBeNull();
+        expect(info!.what).not.toBe("");
+        expect(info!.tip).not.toBe("");
+      }
+    }
+    expect(lookFor("seopjikoji").features).toContain("성산일출봉");
+    expect(featureInfoById(sceneId("성산일출봉"))?.name).toBe("성산일출봉");
+    expect(featureInfoById("jari")).toBeNull(); // 바다 생물 id 와 섞이지 않음
+  });
+
+  it("풍경 설명에 요금 · 시간 숫자를 지어 넣지 않는다", () => {
+    const all = Object.values(FEATURE_INFO).map((i) => i.what + i.tip).join(" ");
+    expect(all).not.toMatch(/\d+\s*원|\d+시\b|\d+월\s*\d+일/);
   });
 
   it("모르는 곳은 기본 모습", () => {

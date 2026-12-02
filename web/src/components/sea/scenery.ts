@@ -2,7 +2,7 @@
 // 어떤 해변에 무엇을 둘지는 lib/beach-look.ts 의 features 목록이 정합니다.
 // 놀이 공간(가운데 x -8 ~ 8)은 비워 두고, 양옆이나 먼바다에 둡니다.
 import * as THREE from "three";
-import type { Feature } from "@/lib/beach-look";
+import { sceneId, type Feature } from "@/lib/beach-look";
 
 const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, ...extra });
@@ -67,13 +67,18 @@ export function makeScenery(features: Feature[]): Scenery {
   const group = new THREE.Group();
   const floaters: THREE.Object3D[] = [];
   const rand = seeded(7);
+  // 풍경 하나마다 묶음(part)을 만들고 이름표 id 를 붙여, 어느 조각을 눌러도 무엇인지 알 수 있게 합니다
+  let part = group;
   const add = (obj: THREE.Object3D, x: number, y: number, z: number) => {
     obj.position.set(x, y, z);
-    group.add(obj);
+    part.add(obj);
     return obj;
   };
 
   for (const f of features) {
+    part = new THREE.Group();
+    part.userData.creature = sceneId(f);
+    group.add(part);
     switch (f) {
       case "서우봉":
         add(hill(10, 8, "#5d8a4a"), 27, 0, -6);
@@ -163,7 +168,7 @@ export function makeScenery(features: Feature[]): Scenery {
         });
         break;
       }
-      case "절벽": {
+      case "주상절리": {
         // 주상절리처럼 육각기둥을 높낮이 다르게 세운 절벽 (오른쪽)
         const colMat = mat("#3a3a40", { roughness: 1 });
         for (let i = 0; i < 26; i++) {
@@ -174,10 +179,10 @@ export function makeScenery(features: Feature[]): Scenery {
         break;
       }
       case "계곡": {
-        // 왼쪽에도 절벽을 세우고, 양쪽 절벽 위에 숲(둥근 나무)
+        // 양옆 절벽 사이로 물길이 바다로 이어지고, 절벽 위에 숲(둥근 나무)
         const wallMat = mat("#3a3a40", { roughness: 1 });
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(8, 10, 34), wallMat);
-        add(wall, -24, 4.5, -4);
+        add(new THREE.Mesh(new THREE.BoxGeometry(8, 10, 34), wallMat), -24, 4.5, -4);
+        add(new THREE.Mesh(new THREE.BoxGeometry(8, 12, 34), wallMat), 26, 5.5, -4);
         const treeMat = mat("#2f6b3a");
         for (let i = 0; i < 14; i++) {
           const side = i % 2 === 0 ? -24 : 26;
