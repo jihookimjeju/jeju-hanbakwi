@@ -12,7 +12,7 @@ class AppColors {
   static const line = Color(0xFFD8E8E2); // 테두리
   static const mist = Color(0xFFF1F8F5); // 페이지 바탕 (연한 바다 안개색)
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
-  static const toilet = Color(0xFF2563EB); // 지도 위 공중화장실 점 (웹 지도와 같은 파랑)
+  static const toilet = Color(0xFF2563EB); // 근처 화장실 지도의 점 (웹과 같은 파랑)
   static const nightSea = Color(0xFF0B1D3A); // 한치배 밤바다 카드
   static const nightSeaLight = Color(0xFF14365F);
   static const mapSea = Color(0xFFDFF1F7); // 지도 모식도의 바다

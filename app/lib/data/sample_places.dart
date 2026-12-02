@@ -32,7 +32,7 @@ const List<CoastPlace> kSamplePlaces = [
     dolphin: '김녕리 앞바다도 남방큰돌고래가 자주 보여, 신도리 앞바다와 함께 보호구역 지정이 추진된 곳이에요. 멀리서 바라봐요.',
     gugun: '제주시',
     beachKind: '모래',
-    photo: PlacePhoto(url: '/coast/gimnyeong.jpg', credit: 'Jeju Olle Foundation · CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jejuolle_Route_20.jpg', example: false),
+    photo: PlacePhoto(url: '/coast/gimnyeong.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제1유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'woljeong',
@@ -60,7 +60,7 @@ const List<CoastPlace> kSamplePlaces = [
     plogging: true,
     gugun: '서귀포시',
     beachKind: '모래 · 암반',
-    photo: PlacePhoto(url: '/coast/free/example-sand.jpg', credit: 'lumoplank · CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beaches_of_Jeju_-_JejuBeaches2458.jpg', example: true),
+    photo: PlacePhoto(url: '/coast/gwangchigi.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제3유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'pyoseon',
@@ -74,7 +74,7 @@ const List<CoastPlace> kSamplePlaces = [
     plogging: true,
     gugun: '서귀포시',
     beachKind: '모래',
-    photo: PlacePhoto(url: '/coast/pyoseon.jpg', credit: 'Jocelyndurrey · CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:%ED%91%9C%EC%84%A0%ED%95%B4%EB%B9%84%EC%B9%98%ED%95%B4%EB%B3%80_(1).jpg', example: false),
+    photo: PlacePhoto(url: '/coast/pyoseon.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제3유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'soesokkak',
@@ -88,7 +88,7 @@ const List<CoastPlace> kSamplePlaces = [
     plogging: false,
     gugun: '서귀포시',
     beachKind: '하천 · 바다',
-    photo: PlacePhoto(url: '/coast/soesokkak.jpg', credit: 'Jocelyndurrey · CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg', example: false),
+    photo: PlacePhoto(url: '/coast/soesokkak.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제1유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'jungmun',
@@ -117,7 +117,7 @@ const List<CoastPlace> kSamplePlaces = [
     story: '제주어로 바다는 \'바당\'. 사계 바당에서 형제섬 일출을 기다려 보세요.',
     gugun: '서귀포시',
     beachKind: '해안 명소',
-    photo: PlacePhoto(url: '/coast/sagye.jpg', credit: 'Korea.net / Korean Culture and Information Service · CC BY-SA 2.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sanbangsan_(5983281424).jpg', example: false),
+    photo: PlacePhoto(url: '/coast/sagye.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제3유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'sindo',
@@ -132,7 +132,7 @@ const List<CoastPlace> kSamplePlaces = [
     dolphin: '남방큰돌고래가 자주 나타나는 곳으로 알려져 있어요. 배로 다가가지 말고 해안에서 조용히 바라봐요. 바다가 잔잔한 날 보일 때가 많지만, 야생이라 못 볼 수도 있어요.',
     gugun: '서귀포시',
     beachKind: '포구',
-    photo: PlacePhoto(url: '/coast/free/example-rock.jpg', credit: 'lumoplank · CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jeju,_assorted_-_Jeju2570.jpg', example: true),
+    photo: PlacePhoto(url: '/coast/sindo.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제1유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'hyeopjae',
@@ -189,7 +189,7 @@ const List<CoastPlace> kSamplePlaces = [
     plogging: false,
     gugun: '제주시',
     beachKind: '포구',
-    photo: PlacePhoto(url: '/coast/dodu.jpg', credit: 'Grapesurgeon · CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dodubong_05.jpg', example: false),
+    photo: PlacePhoto(url: '/coast/dodu.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제1유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'samyang',
@@ -203,7 +203,7 @@ const List<CoastPlace> kSamplePlaces = [
     plogging: true,
     gugun: '제주시',
     beachKind: '검은 모래',
-    photo: PlacePhoto(url: '/coast/free/example-sand.jpg', credit: 'lumoplank · CC0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beaches_of_Jeju_-_JejuBeaches2458.jpg', example: true),
+    photo: PlacePhoto(url: '/coast/samyang.jpg', credit: 'ⓒ한국관광공사 · 공공누리 제3유형', sourceUrl: 'https://conlab.visitkorea.or.kr/TAP/#/', example: false),
   ),
   CoastPlace(
     id: 'seopjikoji',

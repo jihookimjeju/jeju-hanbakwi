@@ -13,7 +13,7 @@ enum CoastStatus {
   sample, // 서버에 닿지 못해 앱에 든 샘플을 대신 보여 주는 중 (서버가 꺼져 있어도 화면이 죽지 않게)
 }
 
-/// 해안 지도 화면의 상태: 장소 목록 · 칩 · 지역 · 고른 장소 · 화장실 보기.
+/// 해안 지도 화면의 상태: 장소 목록 · 칩 · 지역 · 고른 장소.
 class CoastController extends ChangeNotifier with SafeNotifier {
   CoastController({required this.api});
   final ApiClient api;
@@ -25,7 +25,6 @@ class CoastController extends ChangeNotifier with SafeNotifier {
   SpotTab tab = SpotTab.all;
   String? area; // null 이면 전체
   String? selectedId;
-  bool showToilets = false;
 
   int _request = 0; // 늦게 온 옛 응답이 새 응답을 덮어쓰지 않게 요청마다 번호를 붙입니다
 
@@ -74,11 +73,6 @@ class CoastController extends ChangeNotifier with SafeNotifier {
 
   void select(String? id) {
     selectedId = id;
-    notifyListeners();
-  }
-
-  void toggleToilets(bool on) {
-    showToilets = on;
     notifyListeners();
   }
 }

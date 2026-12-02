@@ -121,7 +121,8 @@ List<SeaLife> lifeByGroup(List<SeaLife> list, String? group) =>
 
 TrashInfo trashInfo(String kind) => kTrashInfo.firstWhere((t) => t.kind == kind);
 
-/// 한 판에 낼 쓰레기 [n] 개. 떠밀려 온 해양쓰레기가 절반은 섞이도록 번갈아 뽑습니다. (웹 pickTrashRound 와 같음)
+/// 한 판에 낼 쓰레기 [n] 개. 떠밀려 온 해양쓰레기가 절반은 섞이도록 번갈아 뽑습니다. (웹 pickTrashRound 와 같은 규칙)
+/// 웹은 3D 새활용 공방 재료로 밧줄 · 페트병을 꼭 넣지만, 앱의 나누기 연습에는 공방이 없어 그 규칙은 뺐습니다.
 List<String> pickTrashRound(int n, math.Random rand) {
   final drift = kTrashInfo.where((t) => t.drift).map((t) => t.kind).toList();
   final left = kTrashInfo.where((t) => !t.drift).map((t) => t.kind).toList();

@@ -31,7 +31,7 @@ flutter test      # 단위·위젯 테스트
 | 탭 | 웹 주소 | 앱 화면 |
 |---|---|---|
 | 홈 | `/` | `screens/home_screen.dart` — 인사, '바당 미리 보기' 카드, 입구 네 개 |
-| 해안 지도 | `/coast` | `screens/coast_map_screen.dart` — 칩 · 지역 거르기, 모식도 지도(핀 누르기 · 화장실 점), 고른 장소(사진 · 돌고래 · 해수욕장 정보 · 근처 화장실), 섬 한 바퀴 순서 목록 |
+| 해안 지도 | `/coast` | `screens/coast_map_screen.dart` — 칩 · 지역 거르기, 모식도 지도(핀 누르기), 고른 장소(사진 · 돌고래 · 해수욕장 정보 · 근처 화장실), 섬 한 바퀴 순서 목록 |
 | 바당마당 | `/coast/3d` | `screens/sea_screen.dart` — 장소 · 동작 · 하늘을 골라 3D 열기(`sea_3d_screen.dart` 가 웹 3D 를 웹뷰로), 줍깅 나누기 연습, 물멍 숨쉬기, 해녀 숨비 · 바당이와 이야기 |
 | 바다 이야기 | `/coast/story` | `screens/story_screen.dart` — 생물 도감, 해녀가 캐는 것, 한치배 밤바다, 바다 축제 |
 | 바다 지키기 | `/coast/guide` · `/coast/cleanup` | `screens/keep_screen.dart` 의 작은 탭 두 개 → `keep/guide_view.dart`(안전 · 매너) · `keep/cleanup_view.dart`(줍깅 방법) |

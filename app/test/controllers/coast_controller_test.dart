@@ -42,8 +42,6 @@ void main() {
     expect(c.visible.map((p) => p.id), ['hamdeok']);
     c.select('sindo');
     expect(c.selected?.name, '신도포구');
-    c.toggleToilets(true);
-    expect(c.showToilets, isTrue);
   });
 
   test('화면을 닫은 뒤 늦게 온 응답은 무시한다(오류 없이)', () async {

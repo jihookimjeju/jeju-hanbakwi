@@ -1,9 +1,10 @@
 // 지도 라이브러리 없이 그린 제주 해안 모식도입니다. 위치는 대략이에요. (웹 components/CoastMap.tsx 와 같은 그림)
-// 핀을 누르면 그 장소가 선택됩니다.
+// 핀을 누르면 그 장소가 선택됩니다. (근처 화장실은 장소를 고른 뒤 '근처 화장실'에서 봅니다)
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../coast.dart';
-import '../data/toilets_data.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 
@@ -16,13 +17,11 @@ class CoastMapView extends StatelessWidget {
     required this.places,
     required this.selectedId,
     required this.onSelect,
-    this.showToilets = false,
   });
 
   final List<CoastPlace> places;
   final String? selectedId;
   final ValueChanged<String> onSelect;
-  final bool showToilets;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +49,7 @@ class CoastMapView extends StatelessWidget {
                       label: '제주 해안 장소 지도(모식도). 핀을 누르면 장소를 고릅니다',
                       child: CustomPaint(
                         size: size,
-                        painter: _CoastPainter(places: places, selectedId: selectedId, showToilets: showToilets),
+                        painter: _CoastPainter(places: places, selectedId: selectedId),
                       ),
                     ),
                   );
@@ -68,7 +67,6 @@ class CoastMapView extends StatelessWidget {
                   const _Legend(color: AppColors.leaf, text: '줍깅하기 좋은 해변'),
                   const _Legend(color: AppColors.primary, text: '명소'),
                   const _Legend(color: AppColors.ink, text: '포구'),
-                  if (showToilets) const _Legend(color: AppColors.toilet, text: '공중화장실 ($kToiletSource)'),
                   const Text('위치는 대략이에요 (모식도)', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
@@ -113,10 +111,9 @@ class _Legend extends StatelessWidget {
 }
 
 class _CoastPainter extends CustomPainter {
-  _CoastPainter({required this.places, required this.selectedId, required this.showToilets});
+  _CoastPainter({required this.places, required this.selectedId});
   final List<CoastPlace> places;
   final String? selectedId;
-  final bool showToilets;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -146,16 +143,6 @@ class _CoastPainter extends CustomPainter {
     canvas.drawCircle(halla, 14 * scale, Paint()..color = const Color(0xFFD9E6D2));
     _text(canvas, '한라산', halla + Offset(0, 26 * scale), 13 * scale, AppColors.muted, bold: false);
 
-    // 공중화장실: 지금 목록에 있는 장소 근처 것만 작은 파란 점으로
-    if (showToilets) {
-      final shown = {for (final p in places) p.id};
-      for (final t in kToilets.where((t) => shown.contains(t.spot))) {
-        final pt = project(t.lon, t.lat, w, h);
-        canvas.drawCircle(pt, 4 * scale, Paint()..color = Colors.white);
-        canvas.drawCircle(pt, 3 * scale, Paint()..color = AppColors.toilet);
-      }
-    }
-
     // 장소 핀 (고른 핀은 크게, 이름표와 함께)
     CoastPlace? picked;
     for (final p in places) {
@@ -168,12 +155,20 @@ class _CoastPainter extends CustomPainter {
     }
     if (picked != null) {
       final pt = project(picked.lon, picked.lat, w, h);
-      _text(canvas, picked.name, pt - Offset(0, 30 * scale + 6), 15 * scale + 2, AppColors.ink, bold: true, halo: true);
+      _text(canvas, picked.name, pt - Offset(0, 30 * scale + 6), 15 * scale + 2, AppColors.ink, bold: true, halo: true, areaWidth: w);
     }
   }
 
-  void _text(Canvas canvas, String text, Offset center, double fontSize, Color color, {required bool bold, bool halo = false}) {
+  /// [areaWidth] 를 주면 글자가 그림 밖으로 잘리지 않게 가로 자리를 안쪽으로 당깁니다(섬 끝의 핀 이름표).
+  void _text(Canvas canvas, String text, Offset center, double fontSize, Color color,
+      {required bool bold, bool halo = false, double? areaWidth}) {
     final style = TextStyle(fontFamily: 'Pretendard', fontSize: fontSize, fontWeight: bold ? FontWeight.w700 : FontWeight.w400);
+    final tp = TextPainter(text: TextSpan(text: text, style: style.copyWith(color: color)), textDirection: TextDirection.ltr)
+      ..layout();
+    if (areaWidth != null) {
+      final half = tp.width / 2 + 4;
+      center = Offset(center.dx.clamp(half, math.max(half, areaWidth - half)), center.dy);
+    }
     if (halo) {
       // 흰 테두리를 먼저 그려 바다 · 땅 위에서도 글자가 잘 보이게 합니다
       final outline = TextPainter(
@@ -190,12 +185,10 @@ class _CoastPainter extends CustomPainter {
       )..layout();
       outline.paint(canvas, center - Offset(outline.width / 2, outline.height / 2));
     }
-    final tp = TextPainter(text: TextSpan(text: text, style: style.copyWith(color: color)), textDirection: TextDirection.ltr)
-      ..layout();
     tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
 
   @override
   bool shouldRepaint(_CoastPainter old) =>
-      old.places != places || old.selectedId != selectedId || old.showToilets != showToilets;
+      old.places != places || old.selectedId != selectedId;
 }

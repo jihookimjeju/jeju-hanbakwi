@@ -65,16 +65,9 @@ class _CoastMapScreenState extends State<CoastMapScreen> {
               onSelected: c.setArea,
             ),
             const SizedBox(height: 16),
-            CoastMapView(places: list, selectedId: c.selectedId, onSelect: c.select, showToilets: c.showToilets),
-            CheckboxListTile(
-              value: c.showToilets,
-              onChanged: (v) => c.toggleToilets(v ?? false),
-              title: const Text('지도에 공중화장실 함께 보기', style: TextStyle(fontSize: 14)),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              activeColor: AppColors.toilet,
-            ),
+            // 근처 화장실은 지도에 점으로 찍지 않고, 장소를 고른 뒤 아래 '근처 화장실'에서 봅니다 (웹과 같음)
+            CoastMapView(places: list, selectedId: c.selectedId, onSelect: c.select),
+            const SizedBox(height: 16),
             if (selected != null)
               PlaceDetails(place: selected, onOpen3d: (mode) => Sea3dScreen.open(context, spot: selected.id, mode: mode))
             else
