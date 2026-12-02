@@ -14,6 +14,7 @@ import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
 import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import { DataSourceNote } from "@/components/DataSourceNote";
+import { lookFor } from "@/lib/beach-look";
 import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
 import { CREATURES, haenyeoThingById } from "@/lib/haenyeo";
 import { lifeById } from "@/lib/sea-life";
@@ -31,7 +32,6 @@ const MODES: { mode: Mode; emoji: string; hint: string }[] = [
   { mode: "스노쿨", emoji: "🥽", hint: "바다속으로! 바로 앞 바다속 정원에 생물이 모여 있어요. 가까이 가면 이름표가 떠요" },
 ];
 
-const OREUM_SPOTS = ["gwangchigi", "sagye", "hamdeok"]; // 바다 옆으로 오름이 보이는 곳
 
 const round = "grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur hover:bg-white md:size-11";
 
@@ -46,6 +46,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const [panel, setPanel] = useState<"words" | "manners" | null>(null);
   const [bigPhoto, setBigPhoto] = useState(false);
   const credit = photoOrExample(spot); // 서버가 준 사진과 출처 (없으면 예시 사진)
+  const look = lookFor(spot.id); // 이 해변의 물빛 · 모래색 · 풍경 요소
   const photo = credit.url;
   const presence = usePresence(spot.id, play.mode);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -73,6 +74,14 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const mission = (
     <>
       <p className="font-bold">{spot.name}</p>
+      <p className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="inline-flex gap-0.5" aria-hidden="true">
+          <span className="size-2.5 rounded-full" style={{ background: look.shallow }} />
+          <span className="size-2.5 rounded-full" style={{ background: look.deep }} />
+          <span className="size-2.5 rounded-full border border-line" style={{ background: look.sand }} />
+        </span>
+        {look.note}
+      </p>
       {presence.status === "live" && (
         <p className="text-xs text-secondary">
           나는 <b>{presence.me.name}</b>(으)로 보여요. 같은 해변을 고른 사람끼리 만나요.
@@ -154,8 +163,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <SeaScene
             mode={play.mode}
             sky={play.sky}
-            showOreum={OREUM_SPOTS.includes(spot.id)}
-            photoUrl={photo}
+            look={look}
             trashRound={play.trashRound}
             onPickTrash={play.pickTrash}
             onSumbi={play.surfaced}
@@ -253,7 +261,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
                   <b className="text-ink">{spot.name}</b> · 사진: {credit.credit} ·{" "}
                   <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
                   {credit.example && <><br /><b className="text-primary">예시 사진이에요 — {spot.name}의 모습이 아니에요.</b></>}
-                  <br />3D 장면의 바다 · 모래 색은 이 사진에서 가져왔어요.
+                  <br />3D 장면은 이 해변의 특징(물빛 · 모래색 · 풍경)을 단순하게 옮긴 거예요.
                 </span>
                 <button type="button" onClick={() => setBigPhoto(false)} className="rounded-full p-1 hover:bg-mist" aria-label="닫기">
                   <X size={18} aria-hidden="true" />

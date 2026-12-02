@@ -6,12 +6,14 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { pickTrashRound, sampleColors, type TrashKind } from "@/lib/coast";
+import { depthMix, type BeachLook } from "@/lib/beach-look";
+import { pickTrashRound, type TrashKind } from "@/lib/coast";
 import type { Visitor } from "@/lib/presence";
 import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex, swellSlope, tryCatch, type WaveEvent } from "@/lib/waves";
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
 import { makeBulteok, makeTewak } from "./haenyeo3d";
 import { makeDolphins, makeSquidBoats } from "./nightsea";
+import { makeScenery, type Scenery } from "./scenery";
 import { makeSpray } from "./spray";
 import { AREA, findCreature, makeUnderwater, SWIM_Y } from "./underwater";
 
@@ -40,8 +42,7 @@ const SWELL_AMP: Partial<Record<Mode, number>> = { 서핑: 2.2, 요트: 1.0 };
 interface Props {
   mode: Mode;
   sky: Sky;
-  showOreum: boolean; // 성산일출봉 · 산방산처럼 바다 옆 오름이 보이는 곳
-  photoUrl: string | null; // 그 해변의 실제 사진 (없으면 배경막 없이 기본 색)
+  look: BeachLook; // 고른 해변의 물빛 · 모래색 · 풍경 요소 (lib/beach-look.ts)
   trashRound: number; // 이 값이 바뀌면 쓰레기를 새로 뿌립니다
   onPickTrash: (kind: TrashKind) => void;
   onSumbi: () => void; // 물질하다 물 위로 올라와 숨비소리를 낼 때
@@ -62,8 +63,7 @@ export function SeaScene(props: Props) {
   const api = useRef<{
     setMode: (m: Mode) => void;
     setSky: (s: Sky) => void;
-    setOreum: (v: boolean) => void;
-    setPhoto: (url: string | null) => void;
+    setLook: (look: BeachLook) => void;
     spreadTrash: () => void;
     setOthers: (list: Visitor[]) => void;
     standUp: () => void;
@@ -107,9 +107,23 @@ export function SeaScene(props: Props) {
     seaGeo.rotateX(-Math.PI / 2);
     seaGeo.translate(0, 0, -45);
     // 양면(DoubleSide): 스노쿨로 물속에 들어가면 수면을 아래에서 올려다보게 되므로
-    const seaMat = new THREE.MeshStandardMaterial({ color: SKY.낮.sea, roughness: 0.25, metalness: 0.1, flatShading: true, side: THREE.DoubleSide });
+    // 물빛은 꼭짓점마다 칠합니다(vertexColors): 물가는 얕은 물 색, 멀어질수록 깊은 물 색.
+    // 재질 색(color)은 흰색이 기본이고, 노을 · 밤에는 그 색을 곱해 어둡게 물들입니다.
+    const seaMat = new THREE.MeshStandardMaterial({ color: "#ffffff", vertexColors: true, roughness: 0.25, metalness: 0.1, flatShading: true, side: THREE.DoubleSide });
     const sea = new THREE.Mesh(seaGeo, seaMat);
     const baseY = Float32Array.from(seaGeo.attributes.position.array);
+    const seaColors = new Float32Array(baseY.length);
+    seaGeo.setAttribute("color", new THREE.BufferAttribute(seaColors, 3));
+    const paintSea = (look: BeachLook) => {
+      const shallow = new THREE.Color(look.shallow);
+      const deep = new THREE.Color(look.deep);
+      const c = new THREE.Color();
+      for (let i = 0; i < baseY.length / 3; i++) {
+        c.copy(shallow).lerp(deep, depthMix(baseY[i * 3 + 2]));
+        seaColors.set([c.r, c.g, c.b], i * 3);
+      }
+      seaGeo.attributes.color.needsUpdate = true;
+    };
 
     const sandMat = new THREE.MeshStandardMaterial({ color: "#efe3c8" });
     const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 16).rotateX(-Math.PI / 2), sandMat);
@@ -130,33 +144,21 @@ export function SeaScene(props: Props) {
       land.add(rock);
     });
 
-    // 바다 옆 오름(분화구 모양)
-    const oreum = new THREE.Mesh(new THREE.CylinderGeometry(9, 16, 12, 24, 1, true), new THREE.MeshStandardMaterial({ color: "#5b7f4a", flatShading: true, side: THREE.DoubleSide }));
-    oreum.position.set(-34, 5, -58);
-
-    // 말 모양 등대 대신 쓴 단순한 등대
-    const lighthouse = new THREE.Group();
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 5, 12), new THREE.MeshStandardMaterial({ color: "#ffffff" }));
-    tower.position.y = 2.5;
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.8, 12), new THREE.MeshStandardMaterial({ color: "#ef4444" }));
-    top.position.y = 5.3;
-    lighthouse.add(tower, top);
-    lighthouse.position.set(20, 0, -6);
-    scene.add(oreum);
+    // 해변마다 다른 풍경(섬 · 오름 · 등대 · 포구 · 절벽 …). 해변을 고르면 setLook 에서 통째로 바꿉니다
+    let scenery: Scenery = makeScenery([]);
+    land.add(scenery.group);
 
     // 제주 바다 풍경 더하기: 밤에만 보이는 한치배 불빛 · 달 · 별, 가끔 뛰어오르는 남방큰돌고래
     const nightSea = makeSquidBoats();
     const dolphins = makeDolphins();
     scene.add(nightSea.group, dolphins.group);
-    land.add(lighthouse);
 
     // 스노쿨 모드의 바다속 (평소에는 숨김)
     const underwater = makeUnderwater();
     underwater.group.visible = false;
     scene.add(underwater.group);
 
-    // 고른 해변 사진에서 뽑은 바다 · 모래 색 (사진 자체는 3D 에 걸지 않고, 화면 왼쪽 위 카드로만 보여 줍니다)
-    let photoColors: { sea: string | null; sand: string | null } = { sea: null, sand: null };
+    let look: BeachLook = live.current.look;
     let sky: Sky = live.current.sky;
 
     // 나(아바타) + 안내 친구 둘(가상의 캐릭터)
@@ -272,19 +274,16 @@ export function SeaScene(props: Props) {
       }
       setSky(sky);
     };
-    // 하늘(낮 · 노을 · 밤)과 사진에서 뽑은 색을 섞어 바다 · 모래 색을 정합니다
-    const TINT: Record<Sky, { mix: number; sand: string }> = {
-      낮: { mix: 0, sand: "#ffffff" },
-      노을: { mix: 0.45, sand: "#e8a87c" },
-      밤: { mix: 0.65, sand: "#2b3550" },
+    // 하늘(낮 · 노을 · 밤)에 따라 해변 색을 물들입니다. sea 는 물빛에 곱하는 색(흰색이면 그대로)
+    const TINT: Record<Sky, { mix: number; sea: string; sand: string }> = {
+      낮: { mix: 0, sea: "#ffffff", sand: "#ffffff" },
+      노을: { mix: 0.45, sea: "#e6b49a", sand: "#e8a87c" },
+      밤: { mix: 0.65, sea: "#4a6688", sand: "#2b3550" },
     };
     const applyLook = () => {
       const t = TINT[sky];
-      // 사진 색은 그늘 · 젖은 모래 때문에 어둡게 나오기 쉬워서 기본 색 쪽으로 조금 밝혀 씁니다
-      const sea = new THREE.Color(photoColors.sea ?? SKY.낮.sea).lerp(new THREE.Color(SKY.낮.sea), 0.25);
-      const sandColor = new THREE.Color(photoColors.sand ?? "#efe3c8").lerp(new THREE.Color("#f3e7cf"), 0.4);
-      seaMat.color.copy(sea).lerp(new THREE.Color(SKY[sky].sea), t.mix);
-      sandMat.color.copy(sandColor).lerp(new THREE.Color(t.sand), t.mix);
+      seaMat.color.set(t.sea);
+      sandMat.color.set(look.sand).lerp(new THREE.Color(t.sand), t.mix);
     };
     const setSky = (s: Sky) => {
       sky = s;
@@ -306,26 +305,17 @@ export function SeaScene(props: Props) {
       hemi.intensity = SKY[s].light * 0.7;
       applyLook();
     };
-    const setPhoto = (url: string | null) => {
-      photoColors = { sea: null, sand: null };
+    // 해변을 고르면: 물빛을 다시 칠하고, 풍경 요소를 통째로 바꿉니다
+    const setLook = (next: BeachLook) => {
+      look = next;
+      paintSea(next);
+      land.remove(scenery.group);
+      scenery.group.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.geometry.dispose(); // 버린 풍경의 도형 메모리 돌려주기
+      });
+      scenery = makeScenery(next.features);
+      land.add(scenery.group);
       applyLook();
-      if (!url) return;
-      // 사진을 작게 그려 픽셀을 읽고 바다 · 모래 색을 뽑습니다 (같은 사이트의 사진이라 읽을 수 있음)
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 64;
-        canvas.height = 48;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, 64, 48);
-        photoColors = sampleColors(ctx.getImageData(0, 0, 64, 48).data, 64);
-        applyLook();
-      };
-      img.src = url;
-    };
-    const setOreum = (v: boolean) => {
-      oreum.visible = v;
     };
     // 다른 방문자: id 마다 아바타 하나. 받은 위치로 부드럽게 따라 움직입니다
     const visitors = new Map<string, { avatar: ReturnType<typeof makeAvatar>; mode: Mode; target: THREE.Vector3 }>();
@@ -370,12 +360,11 @@ export function SeaScene(props: Props) {
       live.current.onWave({ kind: result });
     };
 
-    api.current = { setMode, setSky, setOreum, setPhoto, spreadTrash, setOthers, standUp };
+    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp };
     spreadTrash();
     setMode(mode);
     setSky(live.current.sky);
-    setOreum(live.current.showOreum);
-    setPhoto(live.current.photoUrl);
+    setLook(live.current.look);
     setOthers(live.current.others);
 
     // 누르기: 쓰레기를 누르면 줍고, 바다 · 모래를 누르면 그쪽으로 이동 (끌기는 둘러보기로 처리)
@@ -589,6 +578,11 @@ export function SeaScene(props: Props) {
       // 테왁은 해녀가 잠수해도 물 위에 둥실 떠 있어요
       haenyeoTewak.position.y = wave(9.6, -13.6) + 0.15;
       haenyeoTewak.rotation.z = Math.sin(t * 1.6) * 0.15;
+      // 풍경의 배 · 테우도 물결 따라 출렁
+      scenery.floaters.forEach((f, i) => {
+        f.position.y = wave(f.position.x, f.position.z) + 0.1;
+        f.rotation.z = Math.sin(t * 1.3 + i) * 0.06;
+      });
       // 바다 지킴이: 해변을 길게 오가다(순찰) 가끔 멈춰 허리를 숙입니다(쓰레기 줍기)
       const walk = Math.sin(t * 0.15);
       keeper.root.position.x = walk * 9; // 좁은 화면에서도 자주 보이도록 너무 멀리 가지 않게
@@ -644,8 +638,7 @@ export function SeaScene(props: Props) {
 
   useEffect(() => api.current?.setMode(props.mode), [props.mode]);
   useEffect(() => api.current?.setSky(props.sky), [props.sky]);
-  useEffect(() => api.current?.setOreum(props.showOreum), [props.showOreum]);
-  useEffect(() => api.current?.setPhoto(props.photoUrl), [props.photoUrl]);
+  useEffect(() => api.current?.setLook(props.look), [props.look]);
   useEffect(() => api.current?.setOthers(props.others), [props.others]);
   useEffect(() => {
     if (props.trashRound > 0) api.current?.spreadTrash();
