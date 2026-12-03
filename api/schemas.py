@@ -1,5 +1,7 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -65,3 +67,30 @@ class CoastSpot(BaseModel):
 class CoastSpotList(BaseModel):
     items: list[CoastSpot]
     total: int
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "bot"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default=[], max_length=10)
+
+
+class ChatSpot(BaseModel):
+    id: str
+    name: str
+
+
+class ChatLink(BaseModel):
+    label: str
+    url: str
+
+
+class ChatReply(BaseModel):
+    mode: Literal["ai", "guide"]   # guide = 키가 없거나 AI 가 응답하지 않아 정해진 안내로 답함
+    answer: str
+    spots: list[ChatSpot]
+    links: list[ChatLink]
