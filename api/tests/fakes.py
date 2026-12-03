@@ -41,6 +41,7 @@ SPOTS = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.chat_rows = []  # 풍덩이 사용 기록 — 진짜 DB 처럼 시각(created_at)을 붙여 둡니다
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -67,6 +68,22 @@ class FakeRepo:
 
     def count_coast_spots(self):
         return len(COAST)
+
+    def add_chat_usage(self, user_id, key_source, created_at=None):
+        from datetime import datetime, timezone
+
+        when = created_at or datetime.now(timezone.utc).isoformat()
+        self.chat_rows.append({"user_id": user_id, "key_source": key_source, "created_at": when})
+
+    def count_chat_usage(self, user_id, since=None, key_source=None):
+        from datetime import datetime
+
+        rows = [r for r in self.chat_rows if r["user_id"] == user_id]
+        if since is not None:
+            rows = [r for r in rows if datetime.fromisoformat(r["created_at"]) >= datetime.fromisoformat(since)]
+        if key_source is not None:
+            rows = [r for r in rows if r["key_source"] == key_source]
+        return len(rows)
 
 
 # ---------------------------------------------------------------- 해안 장소 (제주바당풍덩)

@@ -4,7 +4,9 @@ import httpx
 import pytest
 
 import main
+from auth import get_current_user
 from config import settings
+from schemas import User
 from services import chat
 from services import chat_knowledge as K
 
@@ -17,14 +19,24 @@ def fresh_cache():
     chat.reset_cache()
 
 
+@pytest.fixture(autouse=True)
+def logged_in():
+    """이 파일의 주소 테스트는 로그인한 사람으로 부릅니다. (로그인 · 횟수 검사는 test_chat_limits.py)"""
+    main.app.dependency_overrides[get_current_user] = lambda: User(id="user-1", email="a@example.com")
+    yield
+    main.app.dependency_overrides.pop(get_current_user, None)
+
+
 @pytest.fixture
-def use_ask():
+def use_ask(monkeypatch):
     """가짜 Gemini 를 끼웁니다. 받은 것(지시 · 대화)을 calls 에 남겨 확인합니다."""
     calls = []
 
     def install(answer=None, error=None):
-        def fake_ask(system, history, message):
-            calls.append({"system": system, "history": history, "message": message})
+        monkeypatch.setattr(settings, "gemini_api_key", "server-test-key")  # 서버 키가 있어야 무료 횟수로 AI 를 부름
+
+        def fake_ask(system, history, message, api_key):
+            calls.append({"system": system, "history": history, "message": message, "api_key": api_key})
             if error:
                 raise error
             return answer
@@ -151,7 +163,7 @@ def test_ask_gemini_sends_key_in_header_not_url(monkeypatch):
 
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     monkeypatch.setattr(chat.httpx, "post", fake_post)
-    out = chat.ask_gemini("지시", [{"role": "bot", "text": "안녕"}], "질문")
+    out = chat.ask_gemini("지시", [{"role": "bot", "text": "안녕"}], "질문", "test-key")
     assert out == "함덕 좋아요"  # 생각(thought)은 빼고, ** 는 지움
     assert "test-key" not in seen["url"] and seen["headers"]["x-goog-api-key"] == "test-key"
     assert [c["role"] for c in seen["json"]["contents"]] == ["model", "user"]
@@ -171,10 +183,10 @@ def test_busy_model_falls_back_to_second_model(monkeypatch):
     monkeypatch.setattr(settings, "gemini_model", "main-model")
     monkeypatch.setattr(settings, "gemini_fallback_model", "spare-model")
     monkeypatch.setattr(chat.httpx, "post", fake_post)
-    assert chat.ask_gemini("지시", [], "질문") == "예비 답"
+    assert chat.ask_gemini("지시", [], "질문", "test-key") == "예비 답"
     assert tried == ["main-model", "spare-model"]
     # 방금 붐빈 모델은 잠시 건너뛰어 바로 예비 모델에 묻습니다 (503 기다리는 몇 초를 아낌)
-    chat.ask_gemini("지시", [], "또 질문")
+    chat.ask_gemini("지시", [], "또 질문", "test-key")
     assert tried == ["main-model", "spare-model", "spare-model"]
 
 

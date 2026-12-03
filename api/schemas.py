@@ -69,6 +69,21 @@ class CoastSpotList(BaseModel):
     total: int
 
 
+class User(BaseModel):
+    id: str
+    email: str | None = None
+
+
+class ChatUsage(BaseModel):
+    free_limit: int
+    free_used: int
+    free_left: int
+
+
+class KeyCheck(BaseModel):
+    valid: bool
+
+
 class ChatTurn(BaseModel):
     role: Literal["user", "bot"]
     text: str = Field(min_length=1, max_length=2000)
@@ -94,3 +109,5 @@ class ChatReply(BaseModel):
     answer: str
     spots: list[ChatSpot]
     links: list[ChatLink]
+    key_source: Literal["server", "user", "none"]  # 무료(서버 키) / 내 키 / AI 안 씀
+    free_left: int

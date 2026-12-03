@@ -8,9 +8,11 @@
 import time
 
 import httpx
+from fastapi import HTTPException
 
 from config import settings
 from services import chat_knowledge as K
+from services import chat_limits as limits
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MAX_LINKS = 5
@@ -132,8 +134,11 @@ def guide_answer(message: str, spots: list[dict]) -> str:
     return "\n\n".join(parts) + "\n\n운항 · 요금 · 개방 여부는 공식 링크에서 확인하세요."
 
 
-def ask_gemini(system: str, history: list[dict], message: str) -> str:
-    """Gemini 에 묻고 글만 돌려줍니다. 실패하면 예외를 던집니다(부르는 쪽이 guide 로 바꿈)."""
+def ask_gemini(system: str, history: list[dict], message: str, api_key: str) -> str:
+    """Gemini 에 묻고 글만 돌려줍니다. 실패하면 예외를 던집니다(부르는 쪽이 guide 로 바꿈).
+
+    api_key 는 서버 키(무료 횟수) 또는 사용자가 보낸 내 키. 어느 쪽이든 기록하거나 출력하지 않습니다.
+    """
     contents = [
         {"role": "model" if h["role"] == "bot" else "user", "parts": [{"text": h["text"]}]} for h in history
     ]
@@ -146,7 +151,7 @@ def ask_gemini(system: str, history: list[dict], message: str) -> str:
     for i, model in enumerate(models):
         res = httpx.post(
             GEMINI_URL.format(model=model),
-            headers={"x-goog-api-key": settings.gemini_api_key},  # 키는 주소(쿼리)에 넣지 않고 머리말로
+            headers={"x-goog-api-key": api_key},  # 키는 주소(쿼리)에 넣지 않고 머리말로
             json={
                 "systemInstruction": {"parts": [{"text": system}]},
                 "contents": contents,
@@ -168,8 +173,8 @@ def ask_gemini(system: str, history: list[dict], message: str) -> str:
 
 
 def get_ask():
-    """주소에 주입할 'AI 에게 묻기' 함수. 키가 없으면 None → guide 로 답합니다. 테스트는 이것을 바꿔 끼웁니다."""
-    return ask_gemini if settings.gemini_api_key else None
+    """주소에 주입할 'AI 에게 묻기' 함수. 테스트는 이것을 가짜로 바꿔 끼웁니다."""
+    return ask_gemini
 
 
 def load_spots(repo) -> list[dict]:
@@ -193,18 +198,28 @@ def reset_cache():
     _busy_until.clear()
 
 
-def chat(repo, message: str, history: list[dict], ask) -> dict:
+def chat(repo, user_id: str, message: str, history: list[dict], ask, user_key: str | None = None) -> dict:
+    """로그인한 사람(user_id)의 질문에 답합니다. 횟수 · 키는 chat_limits 가 정합니다."""
+    limits.check_rate(repo, user_id)
+    api_key, source = limits.choose_key(repo, user_id, user_key)
     spots = load_spots(repo)
     mode, answer = "guide", None
-    if ask is not None:
+    if api_key:
         try:
-            answer = ask(system_prompt(spots), history[-10:], message)
+            answer = ask(system_prompt(spots), history[-10:], message, api_key)
             mode = "ai"
-        except Exception as err:  # 네트워크 · 할당량 · 응답 모양 — 화면은 guide 로 계속 씁니다
+        except httpx.HTTPStatusError as err:
+            # 내 키가 틀렸으면 간단 안내로 숨기지 않고 알려 줘야 사용자가 고칠 수 있어요
+            if source == "user" and err.response.status_code in (400, 401, 403):
+                raise HTTPException(status_code=400, detail={"code": "bad_key", "message": "내 키로 Gemini 를 부르지 못했어요. 키를 다시 확인해 주세요."}) from err
+            print(f"[chat] Gemini 실패 → guide: {err.response.status_code}")
+        except Exception as err:  # 네트워크 · 응답 모양 — 화면은 guide 로 계속 씁니다
             print(f"[chat] Gemini 실패 → guide: {type(err).__name__}")
     if answer is None:
-        answer = guide_answer(message, spots)
+        answer, source = guide_answer(message, spots), "none"  # AI 를 못 썼으면 무료 횟수를 쓰지 않음
+    repo.add_chat_usage(user_id, source)
     found = find_spots(answer, spots) or find_spots(message, spots)
     # 주제 링크는 질문 낱말로만 고릅니다. 답의 '운항 · 요금은 공식 링크에서' 같은 문구에 끌려가지 않게.
     links = pick_links(message, [f["id"] for f in found])
-    return {"mode": mode, "answer": answer, "spots": found, "links": links}
+    left = limits.usage(repo, user_id)["free_left"]
+    return {"mode": mode, "answer": answer, "spots": found, "links": links, "key_source": source, "free_left": left}

@@ -9,6 +9,8 @@
   list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
   count_coast_spots() → 해안 장소 수
+  add_chat_usage(user_id, key_source) → 풍덩이 답 한 번 적기
+  count_chat_usage(user_id, since, key_source) → 풍덩이 기록 수
 """
 
 from functools import lru_cache
@@ -66,6 +68,20 @@ class SupabaseRepo:
     def get_coast_spot(self, spot_id: str):
         result = self.db.table("coast_spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 풍덩이 챗봇 사용 기록 (005_chat_usage.sql) ----------
+    def add_chat_usage(self, user_id: str, key_source: str) -> None:
+        """답 한 번을 적습니다. 질문 글 · 키는 적지 않습니다."""
+        self.db.table("chat_usage").insert({"user_id": user_id, "key_source": key_source}).execute()
+
+    def count_chat_usage(self, user_id: str, since: str | None = None, key_source: str | None = None) -> int:
+        """이 사람의 기록 수. since(ISO 시각) 뒤의 것만, key_source 가 같은 것만 셀 수 있습니다."""
+        query = self.db.table("chat_usage").select("id", count="exact").eq("user_id", user_id)
+        if since is not None:
+            query = query.gte("created_at", since)
+        if key_source is not None:
+            query = query.eq("key_source", key_source)
+        return query.limit(1).execute().count or 0
 
 
 def get_repo() -> SupabaseRepo:

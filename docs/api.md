@@ -103,7 +103,9 @@
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
 | GET | `/coast/spots` | - | 해안 장소 목록 (`area` · `kind` · `plogging` 으로 거르기) |
 | GET | `/coast/spots/{id}` | - | 해안 장소 한 곳 (`id` 는 `hamdeok` 같은 글자, 없으면 404) |
-| POST | `/chat` | - | 풍덩이 챗봇 (해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 좋은 달) |
+| POST | `/chat` | 필요 | 풍덩이 챗봇 (해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 좋은 달). 무료 3번, 그 뒤는 내 키 |
+| GET | `/chat/usage` | 필요 | 풍덩이 무료 횟수 (`free_limit` · `free_used` · `free_left`) |
+| POST | `/chat/key-check` | 필요 | 내 Gemini 키가 쓸 수 있는 키인지 (`X-Gemini-Key` 머리말) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -172,7 +174,16 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 
 ### POST /chat
 
-풍덩이 챗봇. 서버가 Gemini 를 부르고, 화면은 이 주소만 부릅니다. (Gemini 키는 `api/.env` 의 `GEMINI_API_KEY` 에만)
+풍덩이 챗봇. 서버가 Gemini 를 부르고, 화면은 이 주소만 부릅니다. (서버 키는 `api/.env` 의 `GEMINI_API_KEY` 에만)
+
+로그인 · 횟수 · 내 키:
+
+- **로그인 필요**: `Authorization: Bearer <구글 로그인 토큰>`. 없거나 틀리면 `401`. 서버는 Supabase 가 확인해 준 사용자 ID 만 씁니다.
+- **무료 3번**: 계정마다 평생 3번, 서버 키로 AI 가 답한 횟수만 셉니다(간단 안내는 세지 않음).
+- **내 키**: `X-Gemini-Key: <내 Gemini 키>` 머리말을 보내면 그 키로 답하고 무료 횟수를 쓰지 않습니다. 서버는 그 요청에만 쓰고 저장 · 기록하지 않습니다. 화면은 키를 그 기기에만 둡니다(웹: 브라우저 localStorage, 앱: 기기 보안 저장소).
+- **무분별한 호출 막기**: 계정마다 1분에 5번, 하루(한국 날짜)에 100번까지. 넘으면 `429`.
+- 무료 3번을 다 쓰고 내 키도 없으면 `402` — `{"detail": {"code": "free_used_up", "message": "..."}}`. 화면은 키 입력 칸을 엽니다.
+- 내 키가 틀렸으면 `400` — `{"detail": {"code": "bad_key", "message": "..."}}`.
 
 요청:
 
@@ -189,14 +200,27 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
   "mode": "ai",
   "answer": "월정리해변에서는 ... (공식 링크에서 확인하세요)",
   "spots": [ { "id": "woljeong", "name": "월정리해변" } ],
-  "links": [ { "label": "월정리 투명카약 · SUP", "url": "https://www.visitjeju.net/..." } ]
+  "links": [ { "label": "월정리 투명카약 · SUP", "url": "https://www.visitjeju.net/..." } ],
+  "key_source": "server",
+  "free_left": 2
 }
 ```
+
+- `key_source`: `server`(무료 횟수로 답함) · `user`(내 키로 답함) · `none`(AI 를 쓰지 않은 간단 안내).
+- `free_left`: 남은 무료 횟수(0~3).
 
 - `mode`: `ai`(Gemini 가 답함) 또는 `guide`(키가 없거나 Gemini 가 응답하지 않아 정해진 안내로 답함). 화면은 `guide` 일 때 "간단 안내" 표시를 붙입니다.
 - `spots`: 답에 나온 해안 장소(DB 에 있는 곳만). 화면은 `/coast?spot={id}` 로 이어 줍니다.
 - `links`: 답에 나온 장소 · 주제의 공식 링크. 운항 시간 · 요금 · 결항 · 개방 여부는 답에 적지 않고 이 링크로 보냅니다.
 - 지키는 것(트윈쉽스 참고자료): 운항 · 요금 · 결항 · 개방 여부는 추측하지 않고 공식 링크 안내 / 안전 · 건강 · 법규는 일반 정보만, "현장 안내와 전문가 확인이 우선" / 자료에 없는 장소 · 사실은 "자료에 없어요", 해녀 작업장 · 마을어장 · 보호구역은 보기만.
+
+### GET /chat/usage
+
+로그인 필요. `{ "free_limit": 3, "free_used": 1, "free_left": 2 }`
+
+### POST /chat/key-check
+
+로그인 필요. 머리말 `X-Gemini-Key` 의 키로 Gemini 모델 목록을 한 줄 받아 봅니다(글을 만들지 않아 요금 없음). `{ "valid": true }`. 키 모양이 틀리면 `{ "valid": false }`. Gemini 에 닿지 못하면 `503`.
 
 ### GET /weather
 
