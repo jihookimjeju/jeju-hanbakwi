@@ -40,6 +40,10 @@ dependencies:
   # 바당마당 3D(웹의 /coast/3d)를 앱 안에 띄우는 데 씁니다. 크롬 실행에서는 _web 쪽이 iframe 으로 띄웁니다.
   webview_flutter: ^4.13.1
   webview_flutter_web: ^0.2.3+4
+  # 풍덩이 챗봇은 로그인한 사람만 쓰므로, 구글 로그인(Supabase)에만 씁니다. 데이터는 전부 API 서버를 거칩니다.
+  supabase_flutter: ^2.18.3
+  # 내 Gemini 키를 기기 보안 저장소(안드로이드 Keystore · iOS Keychain)에 두는 데 씁니다.
+  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:

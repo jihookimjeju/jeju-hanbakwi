@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
+import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 
 /// 테스트에서 쓰는 해안 장소 JSON (docs/api.md 의 CoastSpot 모양).
@@ -55,6 +58,33 @@ class FakeApi extends ApiClient {
   bool fail; // true 면 서버가 꺼진 것처럼
   int calls = 0;
 
+  // 풍덩이: 시험이 정해 두는 답 · 오류와, 앱이 보낸 값을 기록하는 칸
+  ChatReply chatReply = const ChatReply(mode: 'ai', answer: '월정리에서는 카약을 타 보세요', freeLeft: 2);
+  ChatError? chatError; // 있으면 askChat 이 이 오류를 냅니다
+  int usageLeft = 3;
+  bool keyValid = true;
+  int asks = 0;
+  String? lastToken;
+  String? lastKey;
+  List<Map<String, String>>? lastHistory;
+
+  @override
+  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String token, {String? aiKey}) async {
+    asks++;
+    lastToken = token;
+    lastKey = aiKey;
+    lastHistory = history;
+    final e = chatError;
+    if (e != null) throw e;
+    return chatReply;
+  }
+
+  @override
+  Future<int> getChatUsage(String token) async => usageLeft;
+
+  @override
+  Future<bool> checkAiKey(String token, String aiKey) async => keyValid;
+
   @override
   Future<List<CoastPlace>> getCoastSpots({String? area, String? kind, bool? plogging, bool? dolphin}) async {
     calls++;
@@ -63,11 +93,34 @@ class FakeApi extends ApiClient {
   }
 }
 
+/// 로그인 상태를 마음대로 정하는 가짜. token 이 null 이면 로그아웃 상태입니다. (Supabase 를 건드리지 않음)
+class FakeAuth extends AuthService {
+  FakeAuth({String? token, super.configured = true}) : _token = token;
+
+  String? _token;
+  int signIns = 0;
+
+  @override
+  bool get loggedIn => _token != null;
+
+  @override
+  String? get accessToken => _token;
+
+  @override
+  Future<void> signInWithGoogle() async => signIns++;
+
+  /// 로그인 · 로그아웃이 일어난 것처럼
+  void setToken(String? token) {
+    _token = token;
+    notifyListeners();
+  }
+}
+
 /// 앱 전체를 띄웁니다. 휴대폰 크기(좁은 화면 → 하단 탭)로 맞춥니다.
-Future<void> pumpApp(WidgetTester tester, FakeApi api) async {
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {AuthService? auth, AiKeyStore? aiKey}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(JejuApp(api: api, webUrl: 'http://web.test'));
+  await tester.pumpWidget(JejuApp(api: api, webUrl: 'http://web.test', auth: auth, aiKey: aiKey));
   await tester.pumpAndSettle();
 }

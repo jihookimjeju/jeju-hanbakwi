@@ -26,6 +26,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- 구글 로그인이 끝나면 브라우저가 이 주소로 앱을 다시 엽니다. (딥링크)
+                 auth/auth_service.dart 의 appLoginCallback 과 같아야 하고, Supabase 의 Redirect URLs 에도 넣어야 합니다. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="com.goldmagnet.jejuhanbakwi" android:host="login-callback"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

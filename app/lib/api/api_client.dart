@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../chat.dart';
 import '../config.dart';
 import '../models/coast_place.dart';
 
@@ -49,7 +50,73 @@ class ApiClient {
   Future<CoastPlace> getCoastSpot(String id) async =>
       CoastPlace.fromJson(await _get('/coast/spots/${Uri.encodeComponent(id)}') as Map<String, dynamic>);
 
+  /// 풍덩이는 Gemini 가 답을 만들어 오래 걸릴 수 있어 더 길게 기다립니다.
+  static const chatTimeout = Duration(seconds: 40);
+
+  /// POST /chat → 풍덩이의 답. 로그인 토큰이 필요하고, [aiKey] 가 있으면 X-Gemini-Key 머리말로만 보냅니다(주소에는 절대 넣지 않음).
+  /// 막히면 까닭을 담은 [ChatError] (401 로그인 · 402 무료 소진 · 400 키 오류 · 429 너무 잦음).
+  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String token, {String? aiKey}) async {
+    final body = await _chatCall(
+      'POST',
+      '/chat',
+      token: token,
+      aiKey: aiKey,
+      json: {'message': message, 'history': history},
+      wait: chatTimeout,
+    );
+    return ChatReply.fromJson(body as Map<String, dynamic>);
+  }
+
+  /// GET /chat/usage → 남은 무료 횟수
+  Future<int> getChatUsage(String token) async {
+    final body = await _chatCall('GET', '/chat/usage', token: token) as Map<String, dynamic>;
+    return (body['free_left'] as num).toInt();
+  }
+
+  /// POST /chat/key-check → 내 Gemini 키가 쓸 수 있는 키인지 (저장하기 전에 확인)
+  Future<bool> checkAiKey(String token, String aiKey) async {
+    final body = await _chatCall('POST', '/chat/key-check', token: token, aiKey: aiKey) as Map<String, dynamic>;
+    return body['valid'] == true;
+  }
+
   // ---- 내부 ----
+
+  /// 로그인이 필요한 풍덩이 주소를 부릅니다. 실패는 모두 [ChatError] 로 바꿉니다(화면이 까닭별로 다르게 보여 주려고).
+  Future<Object?> _chatCall(
+    String method,
+    String path, {
+    required String token,
+    String? aiKey,
+    Map<String, Object?>? json,
+    Duration wait = timeout,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      if (json != null) 'Content-Type': 'application/json',
+      if (aiKey != null && aiKey.isNotEmpty) 'X-Gemini-Key': aiKey,
+    };
+    final http.Response res;
+    try {
+      final request = method == 'GET'
+          ? _client.get(uri, headers: headers)
+          : _client.post(uri, headers: headers, body: json == null ? null : utf8.encode(jsonEncode(json)));
+      res = await request.timeout(wait);
+    } on TimeoutException {
+      throw const ChatError(ChatErrorCode.server, '서버 응답이 너무 늦어요');
+    } catch (_) {
+      throw const ChatError(ChatErrorCode.server, '서버가 꺼져 있거나 닿지 않아요');
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    } catch (_) {
+      decoded = null;
+    }
+    if (res.statusCode >= 400) throw chatErrorFrom(res.statusCode, decoded);
+    if (decoded == null) throw const ChatError(ChatErrorCode.server, '서버 응답을 읽지 못했어요');
+    return decoded;
+  }
 
   Future<Object?> _get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query == null || query.isEmpty ? null : query);

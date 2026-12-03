@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 실행할 때 `--dart-define-from-file=env.json` 으로 넣는 설정 값을 한곳에서 읽습니다.
-/// 값이 없으면 기본값이 됩니다. (이 앱에는 비밀 값이 없습니다)
+/// 값이 없으면 기본값이 됩니다. (비밀 키는 넣지 않습니다. Supabase 값도 공개용 anon 키만)
 class Config {
   static const String _apiUrl = String.fromEnvironment('API_URL');
 
@@ -12,6 +12,13 @@ class Config {
 
   /// 웹(Next.js) 주소. 해안 사진(`web/public/coast`)과 바당마당 3D(`/coast/3d`)를 웹에서 받아 옵니다. 규칙은 [resolveWebUrl].
   static String get webUrl => resolveWebUrl(_webUrl, isWeb: kIsWeb);
+
+  // 풍덩이 로그인(구글)에 쓰는 Supabase 의 공개 값. 비밀 키가 아니라 화면에 써도 되는 anon(공개) 키만 넣습니다.
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  /// 로그인 설정이 채워져 있는지. false 면 앱은 그대로 돌고, 풍덩이만 "로그인 설정이 아직 없어요" 를 보여 줍니다.
+  static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
 
 /// 에뮬레이터 안에서 "내 PC" 를 가리키는 특별한 주소. 에뮬레이터 밖(크롬 등)에서는 닿지 않습니다.

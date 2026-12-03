@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
 import 'coast_map_screen.dart';
 import 'home_screen.dart';
 import 'keep_screen.dart';
@@ -22,6 +23,14 @@ class HomeShell extends StatelessWidget {
     (icon: Icons.health_and_safety_outlined, selected: Icons.health_and_safety, label: '바다 지키기'),
   ];
 
+  /// 모든 탭 오른쪽 아래에 떠 있는 풍덩이 단추 (웹의 ChatBot 단추와 같음)
+  static Widget _chatButton(BuildContext context) => FloatingActionButton.extended(
+        onPressed: () => openChat(context),
+        backgroundColor: AppColors.secondary,
+        foregroundColor: Colors.white,
+        label: const Text('🐬 ${Chat.name}', style: TextStyle(fontWeight: FontWeight.w700)),
+      );
+
   @override
   Widget build(BuildContext context) {
     final shell = AppScope.of(context).shell;
@@ -37,6 +46,7 @@ class HomeShell extends StatelessWidget {
         final wide = MediaQuery.sizeOf(context).width >= 768;
         if (wide) {
           return Scaffold(
+            floatingActionButton: _chatButton(context),
             body: Row(
               children: [
                 NavigationRail(
@@ -61,6 +71,7 @@ class HomeShell extends StatelessWidget {
         }
         return Scaffold(
           body: body,
+          floatingActionButton: _chatButton(context),
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.tab.index,
             onDestinationSelected: onSelect,
