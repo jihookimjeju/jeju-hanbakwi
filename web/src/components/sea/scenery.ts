@@ -35,12 +35,109 @@ function lighthouse(color: string, height = 5) {
   return g;
 }
 
-function boat(color: string) {
+/**
+ * 제주 포구의 작은 고깃배 (트윈쉽스 예시 이미지 '포구'를 참고):
+ * 초록 아랫배 + 흰 윗배, 뾰족한 뱃머리, 창문 달린 흰 조타실, 안테나, 옆구리에 매단 폐타이어(충격 막이), 그물 바구니.
+ */
+function boat(trim: string) {
   const g = new THREE.Group();
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 3.4), mat(color));
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1.1), mat("#f8fafc"));
-  cabin.position.set(0, 0.7, -0.4);
-  g.add(hull, cabin);
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 3.2), mat(trim));
+  lower.position.y = -0.05;
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 3.2), mat("#f1ede4"));
+  upper.position.y = 0.32;
+  // 뱃머리: 앞쪽으로 좁아지는 삼각기둥
+  const bowShape = new THREE.Shape([new THREE.Vector2(-0.8, 0), new THREE.Vector2(0.8, 0), new THREE.Vector2(0, 1.1)]);
+  const bow = new THREE.Mesh(new THREE.ExtrudeGeometry(bowShape, { depth: 0.75, bevelEnabled: false }), mat("#f1ede4"));
+  bow.rotation.x = -Math.PI / 2;
+  bow.position.set(0, -0.2, 1.6);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.85, 1.0), mat("#f5f1e8"));
+  cabin.position.set(0, 0.95, -0.5);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1), mat("#9fd3c7"));
+  roof.position.set(0, 1.42, -0.5);
+  const glass = mat("#334155", { roughness: 0.3 });
+  const front = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.35, 0.02), glass);
+  front.position.set(0, 1.1, 0.01);
+  const side = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.35, 0.7), glass);
+  side.position.set(0.51, 1.1, -0.5);
+  const side2 = side.clone();
+  side2.position.x = -0.51;
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2), mat("#94a3b8"));
+  antenna.position.set(0.1, 2.0, -0.6);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), mat("#94a3b8"));
+  bar.position.set(0.1, 2.2, -0.6);
+  const tireMat = mat("#1f2937", { roughness: 1 });
+  const tires = [-0.6, 0.4].map((z) => {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.06, 6, 12), tireMat);
+    t.rotation.y = Math.PI / 2;
+    t.position.set(0.84, 0.2, z);
+    return t;
+  });
+  const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.25, 10), new THREE.MeshBasicMaterial({ color: "#3f6212", wireframe: true }));
+  basket.position.set(-0.2, 0.65, 0.8);
+  g.add(lower, upper, bow, cabin, roof, front, side, side2, antenna, bar, ...tires, basket);
+  return g;
+}
+
+/** 방파제를 지키는 테트라포드(삼발이): 가운데서 네 방향으로 뻗은 다리 */
+function tetrapod(m: THREE.Material) {
+  const g = new THREE.Group();
+  const dirs = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.94, -0.33, 0), new THREE.Vector3(-0.47, -0.33, 0.82), new THREE.Vector3(-0.47, -0.33, -0.82)];
+  for (const d of dirs) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 0.9, 6), m);
+    leg.position.copy(d.clone().multiplyScalar(0.4));
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+    g.add(leg);
+  }
+  return g;
+}
+
+/** 배를 묶어 두는 쇠말뚝(볼라드) */
+function bollard() {
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.5, 12), mat("#78716c", { flatShading: false }));
+  post.position.y = 0.25;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 12), mat("#57534e"));
+  cap.position.y = 0.52;
+  g.add(post, cap);
+  return g;
+}
+
+/**
+ * 산방산 (트윈쉽스 예시 이미지 '산방산 · 형제섬'을 참고): 평지 위에 홀로 솟은 가파른 종 모양 산,
+ * 바다 쪽(앞)으로 회색 바위 절벽이 드러나 있어요.
+ */
+function sanbangsan() {
+  const g = new THREE.Group();
+  // 종 모양 옆선 (반지름, 높이) — 아래는 넓게 퍼지고 위는 둥글게
+  const profile = [[11, 0], [9.5, 1.5], [7.5, 4], [6, 7.5], [5, 11], [3.8, 14], [2, 15.6], [0, 16]].map(([r, h]) => new THREE.Vector2(r, h));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(profile, 28), mat("#4f7a3e"));
+  // 앞쪽 바위 절벽: 같은 옆선의 앞부분만, 살짝 크게 덧씌움
+  const cliffProfile = profile.slice(2, 6);
+  // LatheGeometry 의 각도 0 은 +z(해변 · 카메라 쪽) — 바다와 해변을 보는 앞 오른쪽에 절벽
+  const cliff = new THREE.Mesh(new THREE.LatheGeometry(cliffProfile, 12, Math.PI * 0.02, Math.PI * 0.45), mat("#8a8a84", { side: THREE.DoubleSide }));
+  cliff.scale.setScalar(1.02);
+  g.add(body, cliff);
+  return g;
+}
+
+/** 형제섬: 납작하고 긴 큰 섬(검은 바위 둘레 + 초록 꼭대기)과 그 옆의 작은 바위섬 */
+function hyeongjeIslands() {
+  const g = new THREE.Group();
+  const rock = mat("#3a3530", { roughness: 1 });
+  const big = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.15, 1, 18), rock);
+  big.scale.set(5.5, 1.1, 2.6);
+  big.position.y = 0.3;
+  const grass = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat("#7aa35a"));
+  grass.scale.set(4.6, 0.7, 2.0);
+  grass.position.y = 0.8;
+  const small = new THREE.Mesh(new THREE.ConeGeometry(1.7, 2.6, 9), rock);
+  small.position.set(-6.5, 1, 2.6);
+  const pebbles = [[4.8, 2.5], [-3.5, -2.8], [6.2, -1.2]].map(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6), rock);
+    p.position.set(x, 0.1, z);
+    return p;
+  });
+  g.add(big, grass, small, ...pebbles);
   return g;
 }
 
@@ -99,11 +196,10 @@ export function makeScenery(features: Feature[]): Scenery {
         break;
       }
       case "산방산 · 형제섬": {
-        const mountain = hill(11, 16, "#6f7a5a");
-        add(mountain, -32, 0, -44);
-        // 형제섬: 바다 위 크고 작은 바위섬 둘
-        add(hill(2.6, 3.4, "#3f3f46"), 6, -0.3, -36);
-        add(hill(1.8, 2.4, "#3f3f46"), 11, -0.3, -39);
+        // 산방산: 바다 쪽 왼편에 홀로 솟은 종 모양 산 (절벽 면이 해변 · 바다 쪽을 봄)
+        add(sanbangsan(), -32, 0, -44);
+        // 형제섬: 사계 앞바다의 납작한 큰 섬과 작은 바위섬
+        add(hyeongjeIslands(), 8, -0.2, -38);
         break;
       }
       case "현무암 해안": {
@@ -199,11 +295,21 @@ export function makeScenery(features: Feature[]): Scenery {
         const wall2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 12), mat("#9ca3af"));
         add(wall2, -16, 0.4, -5);
         add(lighthouse("#f8fafc", 3.5), -16, 1.1, -11);
+        // 방파제 바깥쪽(바다 쪽)에 줄지어 쌓인 테트라포드 (예시 이미지 '포구'처럼)
+        const tetraMat = mat("#a8a29e", { roughness: 1 });
+        for (let i = 0; i < 14; i++) {
+          const t = tetrapod(tetraMat);
+          t.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+          add(t, 16.9 + (i % 2) * 0.5, 0.2 + (i % 3) * 0.15, -1 - i * 1.8);
+        }
+        // 안쪽 부두의 쇠말뚝 (배를 묶는 곳)
+        [-3, -7, -11].forEach((z) => add(bollard(), 13.6, 1.1, z));
         break;
       }
       case "고깃배": {
-        (["#2563eb", "#f8fafc", "#16a34a"] as const).forEach((c, i) => {
-          const b = add(boat(c), 10 - i * 1.9, 0, -8 - i * 3.5);
+        // 아랫배 색만 조금씩 다른 제주 고깃배 셋 (초록이 가장 흔한 모습)
+        (["#2f6b5a", "#1d4e89", "#3f7d4f"] as const).forEach((c, i) => {
+          const b = add(boat(c), 11 - i * 2.2, 0, -5 - i * 3.5);
           b.rotation.y = 0.15 * i;
           floaters.push(b);
         });

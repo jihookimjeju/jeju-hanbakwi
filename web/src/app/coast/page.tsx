@@ -3,8 +3,9 @@
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
 // 장소를 고르면 아래에 소개 · 돌고래 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
 // 장소 데이터는 서버(GET /coast/spots)에서 받고, 서버에 닿지 못하면 웹 샘플로 대신합니다. (hooks/useCoastPlaces)
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Box, Footprints } from "lucide-react";
 import { BeachInfoCard } from "@/components/BeachInfoCard";
 import { CoastMap } from "@/components/CoastMap";
@@ -17,14 +18,31 @@ import { COAST } from "@/lib/brand";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import type { Area } from "@/lib/coast-data";
 import { placeById } from "@/lib/coast-place";
+import { DOLPHIN_RULE, linksFor } from "@/lib/spot-links";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
 
 const TABS: SpotTab[] = ["전체", "플로깅", "포구", "돌고래"];
 
+// 주소의 ?spot=장소 를 읽으려면(useSearchParams) Suspense 로 감싸야 해요 (Next.js 안내)
 export default function CoastMapPage() {
+  return (
+    <Suspense>
+      <CoastMapView />
+    </Suspense>
+  );
+}
+
+function CoastMapView() {
+  // 바당마당의 '진짜 OO 찾아가기'처럼 /coast?spot=sagye 로 들어오면 그 장소를 고른 채로 엽니다
+  const initialSpot = useSearchParams().get("spot");
   const [tab, setTab] = useState<SpotTab>("전체");
   const [area, setArea] = useState<Area | "전체">("전체");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSpot);
+  const detailRef = useRef<HTMLDivElement>(null);
+  // 장소를 골라 들어왔으면 그 장소 설명이 보이게 스크롤
+  useEffect(() => {
+    if (initialSpot) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [initialSpot]);
 
   const { places, status, reason, retry } = useCoastPlaces();
 
@@ -60,7 +78,7 @@ export default function CoastMapPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* 지도: 넓은 화면에서는 오른쪽에 붙어 따라옵니다 */}
         <div className="lg:order-2">
-          <div className="space-y-4 lg:sticky lg:top-4">
+          <div ref={detailRef} className="scroll-mt-4 space-y-4 lg:sticky lg:top-4">
             <CoastMap spots={list} selectedId={selectedId} onSelect={setSelectedId} />
             {selected ? (
               <article className="space-y-3 rounded-card border border-line bg-surface p-5">
@@ -77,8 +95,29 @@ export default function CoastMapPage() {
                     <span aria-hidden="true">🐬</span>
                     <span>
                       <b>남방큰돌고래</b> {selected.dolphin}
+                      <span className="mt-1 block text-xs font-semibold text-primary">
+                        ⚠️ {DOLPHIN_RULE.text}{" "}
+                        <a href={DOLPHIN_RULE.link.url} target="_blank" rel="noopener noreferrer" className="underline">근거</a>
+                      </span>
                     </span>
                   </p>
+                )}
+                {/* 이 장소의 공식 안내 (트윈쉽스 참고자료) — 운항 · 요금 · 개방 여부는 여기서 확인 */}
+                {linksFor(selected.id).length > 0 && (
+                  <div className="space-y-1.5 rounded-card border border-line px-4 py-3 text-sm">
+                    <p className="text-xs font-semibold text-secondary">공식 안내 · 가기 전에 확인하세요</p>
+                    <ul className="space-y-1.5">
+                      {linksFor(selected.id).map((l) => (
+                        <li key={l.url + l.label}>
+                          <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-secondary underline">
+                            {l.label}
+                          </a>{" "}
+                          <span className="text-xs text-muted">({l.source})</span>
+                          {l.note && <span className="block text-xs text-muted">⚠️ {l.note}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link

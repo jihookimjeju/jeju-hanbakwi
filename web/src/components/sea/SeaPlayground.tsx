@@ -508,7 +508,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
 
       {/* 직접 와서 해 보고 싶어지도록: 다음 행동 */}
       <section aria-label="직접 가 보기" className="grid gap-3 md:grid-cols-3">
-        <Link href="/coast" className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
+        <Link href={`/coast?spot=${spot.id}`} className="rounded-card border border-line bg-surface p-4 hover:border-secondary md:p-5">
           <p className="font-bold">🗺️ 진짜 {spot.name} 찾아가기</p>
           <p className="text-sm text-muted">해안 지도에서 가까운 줍깅 해변과 화장실을 함께 보세요.</p>
         </Link>

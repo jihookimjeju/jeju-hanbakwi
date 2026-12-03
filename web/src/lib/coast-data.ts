@@ -83,11 +83,14 @@ export interface OfficialLink {
   url: string;
 }
 
+// 트윈쉽스 참고자료(R1) 1절 「공식 링크 — 바뀌는 정보는 여기서만 확인」을 따랐어요
 export const OFFICIAL_LINKS: OfficialLink[] = [
-  { label: "비짓제주 (제주관광공사)", what: "관광지 · 축제 · 섬 여객선 안내", url: "https://www.visitjeju.net" },
+  { label: "한국해양교통안전공단 제주 운항현황", what: "오늘 배가 뜨나요? (연안여객선 운항 · 통제)", url: "https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G" },
+  { label: "기상청 바다날씨", what: "풍랑 · 강풍 특보, 파고", url: "https://www.weather.go.kr/w/ocean/forecast/sea-forecast.do" },
+  { label: "비짓제주 (제주관광공사)", what: "관광지 운영 안내 · 축제", url: "https://www.visitjeju.net" },
   { label: "바다누리 해양정보 서비스", what: "물때 · 조석 예보", url: "https://www.khoa.go.kr/oceangrid/khoa/intro.do" },
-  { label: "기상청 날씨누리", what: "바다 날씨 · 풍랑 특보", url: "https://www.weather.go.kr" },
-  { label: "한국천문연구원 천문우주지식정보", what: "해 뜨는 · 지는 시각", url: "https://astro.kasi.re.kr/life/pageView/9" },
+  { label: "한국천문연구원 일출일몰시각계산", what: "해 뜨는 · 지는 시각 (날짜 · 주소로 조회)", url: "https://astro.kasi.re.kr/life/pageView/9" },
+  { label: "제주어왓 (제주어대사전, 시험 운영 중)", what: "제주어 단어 뜻 찾기", url: "https://www.jeju.go.kr/jejueo/index.htm" },
   { label: "공공데이터포털", what: "'공중화장실' 검색으로 화장실 위치 확인", url: "https://www.data.go.kr" },
 ];
 
