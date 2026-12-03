@@ -4,16 +4,25 @@
 // 화면은 답 · 답에 나온 장소(해안 지도로 이어짐) · 공식 링크만 보여 줍니다.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useAiKey } from "@/hooks/useAiKey";
 import { useChat } from "@/hooks/useChat";
 import { CHAT } from "@/lib/brand";
-import { CHAT_SUGGESTIONS, MESSAGE_MAX, spotHref } from "@/lib/chat";
+import { CHAT_SUGGESTIONS, MESSAGE_MAX, spotHref, usageLabel } from "@/lib/chat";
+import { useAuth } from "./AuthProvider";
+import { ChatKeyPanel } from "./ChatKeyPanel";
 import { btnPrimary, inputClass } from "./ui";
 
 export function ChatBot() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const { messages, loading, error, send, retry, canRetry } = useChat();
+  const [keyOpen, setKeyOpen] = useState(false);
+  const auth = useAuth();
+  const aiKey = useAiKey(auth.token);
+  const { messages, loading, error, errorCode, send, retry, canRetry, freeLeft } = useChat(auth.token, aiKey.key);
   const listRef = useRef<HTMLDivElement>(null);
+  const loggedIn = auth.token !== null;
+  // 무료를 다 썼거나 키가 틀렸으면 키 칸을 엽니다
+  const showKey = loggedIn && (keyOpen || errorCode === "free_used_up" || errorCode === "bad_key");
 
   // 새 말풍선이 오면 맨 아래로
   useEffect(() => {
@@ -46,8 +55,13 @@ export function ChatBot() {
         <span aria-hidden>🐬</span>
         <div className="flex-1">
           <h2 className="text-sm font-bold">{CHAT.name}</h2>
-          <p className="text-xs opacity-90">{CHAT.tagline}</p>
+          <p className="text-xs opacity-90">{loggedIn ? usageLabel(freeLeft, aiKey.key !== null) || CHAT.tagline : CHAT.tagline}</p>
         </div>
+        {loggedIn && (
+          <button type="button" onClick={() => setKeyOpen((v) => !v)} aria-label="내 Gemini 키" title="내 Gemini 키" className="rounded-pill px-2 py-1 text-sm hover:bg-white/20">
+            🔑
+          </button>
+        )}
         <button type="button" onClick={() => setOpen(false)} aria-label="챗봇 닫기" className="rounded-pill px-2 py-1 text-lg hover:bg-white/20">
           ×
         </button>
@@ -55,7 +69,18 @@ export function ChatBot() {
 
       <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-mist p-3 text-sm">
         <p className="rounded-card bg-surface p-3 text-ink">{CHAT.greeting}</p>
-        {messages.length === 0 && (
+        {!loggedIn && (
+          <div className="space-y-2 rounded-card border border-secondary/30 bg-surface p-3 text-ink">
+            <p>{auth.configured ? CHAT.loginNeeded : "로그인 설정이 아직 없어요. (Supabase 주소 · 공개 키)"}</p>
+            {auth.configured && (
+              <button type="button" onClick={() => void auth.signInWithGoogle()} disabled={auth.loading} className={`${btnPrimary} w-full`}>
+                구글로 로그인
+              </button>
+            )}
+          </div>
+        )}
+        {showKey && <ChatKeyPanel masked={aiKey.masked} checking={aiKey.checking} message={aiKey.message} onSave={aiKey.save} onRemove={aiKey.remove} />}
+        {loggedIn && messages.length === 0 && (
           <div className="flex flex-wrap gap-1.5">
             {CHAT_SUGGESTIONS.map((q) => (
               <button key={q} type="button" onClick={() => submit(q)} className="rounded-pill border border-line bg-surface px-3 py-1.5 text-xs text-ink hover:border-secondary">
@@ -103,7 +128,12 @@ export function ChatBot() {
         {error && (
           <div className="rounded-card border border-primary/40 bg-surface p-3 text-ink">
             <p>답을 받지 못했어요: {error}</p>
-            {canRetry && (
+            {errorCode === "login_required" && auth.configured && (
+              <button type="button" onClick={() => void auth.signInWithGoogle()} className="mt-2 text-xs font-semibold text-primary underline">
+                다시 로그인
+              </button>
+            )}
+            {canRetry && errorCode !== "login_required" && (
               <button type="button" onClick={retry} className="mt-2 text-xs font-semibold text-primary underline">
                 다시 보내기
               </button>
@@ -123,11 +153,12 @@ export function ChatBot() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={MESSAGE_MAX}
-          placeholder="예: 서쪽 바다 줍깅 코스 짜 줘"
+          placeholder={loggedIn ? "예: 서쪽 바다 줍깅 코스 짜 줘" : "로그인하면 물어볼 수 있어요"}
           aria-label="챗봇에게 물어보기"
+          disabled={!loggedIn}
           className={inputClass}
         />
-        <button type="submit" disabled={loading || !text.trim()} className={`${btnPrimary} shrink-0 px-4`}>
+        <button type="submit" disabled={!loggedIn || loading || !text.trim()} className={`${btnPrimary} shrink-0 px-4`}>
           보내기
         </button>
       </form>

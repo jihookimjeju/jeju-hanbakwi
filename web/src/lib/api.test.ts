@@ -55,17 +55,44 @@ describe("askChat", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
     vi.stubGlobal("fetch", fetchMock);
     const { askChat } = await loadApi("http://localhost:8000");
-    const out = await askChat("월정리?", [{ role: "user", text: "안녕" }]);
+    const out = await askChat("월정리?", [{ role: "user", text: "안녕" }], "tok");
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://localhost:8000/chat");
     expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer tok" }); // 내 키가 없으면 키 머리말 없음
     expect(JSON.parse(init.body)).toEqual({ message: "월정리?", history: [{ role: "user", text: "안녕" }] });
     expect(out).toEqual(reply);
   });
 
-  it("서버가 오류를 돌려주면 오류를 던진다", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 422 })));
+  it("내 키가 있으면 X-Gemini-Key 머리말로 보낸다 (주소에는 넣지 않음)", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
     const { askChat } = await loadApi("http://localhost:8000");
-    await expect(askChat("a", [])).rejects.toThrow("422");
+    await askChat("a", [], "tok", "AIzaMyKey_123456789012345");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(init.headers["X-Gemini-Key"]).toBe("AIzaMyKey_123456789012345");
+    expect(url).not.toContain("AIza");
+  });
+
+  it("무료를 다 쓰면(402) 까닭이 든 오류를 던진다", async () => {
+    const body = { detail: { code: "free_used_up", message: "무료 3번을 다 썼어요." } };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 402 })));
+    const { askChat } = await loadApi("http://localhost:8000");
+    await expect(askChat("a", [], "tok")).rejects.toMatchObject({ code: "free_used_up", message: "무료 3번을 다 썼어요." });
+  });
+});
+
+describe("fetchChatUsage · checkAiKey", () => {
+  it("남은 횟수를 묻고, 키 확인은 키를 머리말로 보낸다", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ free_limit: 3, free_used: 1, free_left: 2 })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ valid: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    const { fetchChatUsage, checkAiKey } = await loadApi("http://localhost:8000");
+    expect((await fetchChatUsage("tok")).free_left).toBe(2);
+    expect(await checkAiKey("tok", "AIzaMyKey_123456789012345")).toBe(true);
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/chat/key-check");
+    expect(fetchMock.mock.calls[1][1].headers["X-Gemini-Key"]).toBe("AIzaMyKey_123456789012345");
   });
 });

@@ -1,6 +1,6 @@
 // 서버(FastAPI)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. (AGENTS.md)
 // 서버 주소는 web/.env.local 의 NEXT_PUBLIC_API_URL (예: http://localhost:8000)
-import type { ChatReply } from "./chat";
+import { chatErrorFrom, type ChatReply, type ChatUsage } from "./chat";
 import { placeFromApi, type CoastPlace, type CoastSpotDto } from "./coast-place";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/$/, "");
@@ -23,17 +23,34 @@ export async function fetchCoastPlaces(signal?: AbortSignal): Promise<CoastPlace
 }
 
 /** POST /chat → 풍덩이 챗봇의 답. AI 는 생각할 시간이 필요해 다른 주소보다 오래 기다립니다. */
+// 로그인 토큰(필수)과 내 키(있으면)를 머리말에 넣습니다. 내 키는 이 요청에만 쓰이고 서버에 저장되지 않아요.
 const CHAT_TIMEOUT_MS = 40000;
-export async function askChat(message: string, history: { role: "user" | "bot"; text: string }[]): Promise<ChatReply> {
+function chatHeaders(token: string, aiKey?: string | null): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  if (aiKey) headers["X-Gemini-Key"] = aiKey;
+  return headers;
+}
+
+async function chatFetch<T>(path: string, init: RequestInit, timeoutMs = CHAT_TIMEOUT_MS): Promise<T> {
   if (!API_URL) throw new Error("서버 주소(NEXT_PUBLIC_API_URL)가 설정되지 않았어요.");
-  const res = await fetch(`${API_URL}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, history }),
-    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
-  return (await res.json()) as ChatReply;
+  const res = await fetch(`${API_URL}${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  if (!res.ok) throw chatErrorFrom(res.status, await res.json().catch(() => null));
+  return (await res.json()) as T;
+}
+
+export function askChat(message: string, history: { role: "user" | "bot"; text: string }[], token: string, aiKey?: string | null): Promise<ChatReply> {
+  return chatFetch<ChatReply>("/chat", { method: "POST", headers: chatHeaders(token, aiKey), body: JSON.stringify({ message, history }) });
+}
+
+/** GET /chat/usage → 남은 무료 횟수 */
+export function fetchChatUsage(token: string): Promise<ChatUsage> {
+  return chatFetch<ChatUsage>("/chat/usage", { headers: chatHeaders(token) }, TIMEOUT_MS);
+}
+
+/** POST /chat/key-check → 이 키로 Gemini 를 부를 수 있는지 */
+export async function checkAiKey(token: string, aiKey: string): Promise<boolean> {
+  const body = await chatFetch<{ valid: boolean }>("/chat/key-check", { method: "POST", headers: chatHeaders(token, aiKey) }, 15000);
+  return body.valid;
 }
 
 /** 브라우저의 영어 오류 문구를 화면에 보여 줄 쉬운 말로 바꿉니다. */
