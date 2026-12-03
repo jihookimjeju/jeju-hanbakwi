@@ -1,5 +1,6 @@
 // 서버(FastAPI)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. (AGENTS.md)
 // 서버 주소는 web/.env.local 의 NEXT_PUBLIC_API_URL (예: http://localhost:8000)
+import type { ChatReply } from "./chat";
 import { placeFromApi, type CoastPlace, type CoastSpotDto } from "./coast-place";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/$/, "");
@@ -19,6 +20,20 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 export async function fetchCoastPlaces(signal?: AbortSignal): Promise<CoastPlace[]> {
   const body = await getJson<{ items: CoastSpotDto[]; total: number }>("/coast/spots", signal);
   return body.items.map(placeFromApi);
+}
+
+/** POST /chat → 풍덩이 챗봇의 답. AI 는 생각할 시간이 필요해 다른 주소보다 오래 기다립니다. */
+const CHAT_TIMEOUT_MS = 40000;
+export async function askChat(message: string, history: { role: "user" | "bot"; text: string }[]): Promise<ChatReply> {
+  if (!API_URL) throw new Error("서버 주소(NEXT_PUBLIC_API_URL)가 설정되지 않았어요.");
+  const res = await fetch(`${API_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, history }),
+    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
+  return (await res.json()) as ChatReply;
 }
 
 /** 브라우저의 영어 오류 문구를 화면에 보여 줄 쉬운 말로 바꿉니다. */

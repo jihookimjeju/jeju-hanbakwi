@@ -48,3 +48,24 @@ describe("friendlyError", () => {
     expect(friendlyError("?")).toBe("서버에 연결하지 못했어요");
   });
 });
+
+describe("askChat", () => {
+  it("POST /chat 에 질문과 앞선 대화를 보내고 답을 돌려준다", async () => {
+    const reply = { mode: "ai", answer: "월정리해변에서 카약", spots: [{ id: "woljeong", name: "월정리해변" }], links: [] };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
+    vi.stubGlobal("fetch", fetchMock);
+    const { askChat } = await loadApi("http://localhost:8000");
+    const out = await askChat("월정리?", [{ role: "user", text: "안녕" }]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/chat");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ message: "월정리?", history: [{ role: "user", text: "안녕" }] });
+    expect(out).toEqual(reply);
+  });
+
+  it("서버가 오류를 돌려주면 오류를 던진다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 422 })));
+    const { askChat } = await loadApi("http://localhost:8000");
+    await expect(askChat("a", [])).rejects.toThrow("422");
+  });
+});

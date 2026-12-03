@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ChatBot } from "@/components/ChatBot";
 import { Header } from "@/components/Header";
 import { BRAND } from "@/lib/brand";
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <Header />
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
+        <ChatBot />
       </body>
     </html>
   );
