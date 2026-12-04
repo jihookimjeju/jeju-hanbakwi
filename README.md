@@ -43,7 +43,7 @@
 | 번호 | 무엇 | 어디 |
 |---|---|---|
 | 1 | 포트폴리오 PPT 파일 | [portfolio/jeju-badang-pungdeong.pptx](portfolio/jeju-badang-pungdeong.pptx) (33장 · 받아서 PowerPoint 로 열기) |
-| 2 | 기능 소개 영상 파일 | ⏳ 아직 없음 — 만들면 `portfolio/` 폴더에 넣고 이 표에 링크를 답니다 |
+| 2 | 기능 소개 영상 파일 | [portfolio/jeju-badang-pungdeong-intro.mp4](portfolio/jeju-badang-pungdeong-intro.mp4) (1분 32초 · 1080p · 소리 없음 · 배포 웹 화면으로 만듦) |
 | 3 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) · 서버 <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
 | 4 | 배포 주소의 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
 
