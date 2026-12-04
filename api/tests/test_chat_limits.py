@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 import main
-from auth import get_current_user
+from auth import get_current_user, get_optional_user
 from config import settings
 from schemas import User
 from services import chat, chat_limits
@@ -29,11 +29,13 @@ def setup(monkeypatch):
     yield calls
     main.app.dependency_overrides.pop(chat.get_ask, None)
     main.app.dependency_overrides.pop(get_current_user, None)
+    main.app.dependency_overrides.pop(get_optional_user, None)
     chat.reset_cache()
 
 
 def login(user_id="user-1"):
     main.app.dependency_overrides[get_current_user] = lambda: User(id=user_id)
+    main.app.dependency_overrides[get_optional_user] = lambda: User(id=user_id)
 
 
 def ask(client, key=None):
@@ -41,9 +43,7 @@ def ask(client, key=None):
     return client.post("/chat", json={"message": "함덕 어때요?"}, headers=headers)
 
 
-def test_login_is_required(client):
-    assert ask(client).status_code == 401
-    assert client.get("/chat/usage").status_code == 401
+def test_key_check_needs_login(client):
     assert client.post("/chat/key-check").status_code == 401
 
 
@@ -115,7 +115,7 @@ def test_yesterday_does_not_count_for_today(repo):
     today = chat_limits.korea_today_start(datetime.now(timezone.utc))
     for _ in range(chat_limits.PER_DAY):
         repo.add_chat_usage("user-1", "user", created_at=(today - timedelta(minutes=5)).isoformat())
-    chat_limits.check_rate(repo, "user-1")  # 오류 없음
+    chat_limits.check_rate(repo, {"user_id": "user-1"})  # 오류 없음
 
 
 def test_bad_key_shape_and_rejected_key(client, setup):
@@ -164,3 +164,92 @@ def test_key_check(client, monkeypatch):
     assert client.post("/chat/key-check", headers={"X-Gemini-Key": "AIzaWrongKey_000000000000"}).json() == {"valid": False}
     assert client.post("/chat/key-check", headers={"X-Gemini-Key": "short"}).json() == {"valid": False}
     assert len(seen) == 2  # 모양이 틀린 키는 Gemini 에 보내지도 않음
+
+
+# ---------------------------------------------------------------- 로그인 없이 무료 3번
+
+ANON_A = "anon-aaaaaaaaaaaaaaaa"
+ANON_B = "anon-bbbbbbbbbbbbbbbb"
+
+
+def anon_ask(client, anon_id=ANON_A, ip="1.2.3.4", key=None):
+    headers = {"X-Anon-Id": anon_id, "X-Forwarded-For": f"{ip}, 10.0.0.1"}
+    if key:
+        headers["X-Gemini-Key"] = key
+    return client.post("/chat", json={"message": "함덕 어때요?"}, headers=headers)
+
+
+def age_rows(repo):
+    """1분 5번에 걸리지 않게 앞선 기록을 2분 전으로 옮깁니다."""
+    for row in repo.chat_rows:
+        row["created_at"] = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
+
+
+def test_anonymous_gets_three_free_then_402(client, repo, setup):
+    lefts = [anon_ask(client).json()["free_left"] for _ in range(3)]
+    assert lefts == [2, 1, 0] and setup == ["server-test-key"] * 3
+    age_rows(repo)
+    res = anon_ask(client)
+    assert res.status_code == 402
+    detail = res.json()["detail"]
+    assert detail["code"] == "free_used_up" and "로그인" in detail["message"]
+    usage = client.get("/chat/usage", headers={"X-Anon-Id": ANON_A, "X-Forwarded-For": "1.2.3.4"}).json()
+    assert usage == {"free_limit": 3, "free_used": 3, "free_left": 0}
+
+
+def test_new_anon_id_on_same_ip_is_still_blocked(client, repo):
+    for _ in range(3):
+        anon_ask(client, ANON_A, "1.2.3.4")
+    age_rows(repo)
+    assert anon_ask(client, ANON_B, "1.2.3.4").status_code == 402
+
+
+def test_same_anon_id_on_new_ip_is_still_blocked(client, repo):
+    for _ in range(3):
+        anon_ask(client, ANON_A, "1.2.3.4")
+    age_rows(repo)
+    assert anon_ask(client, ANON_A, "5.6.7.8").status_code == 402
+
+
+def test_other_person_is_not_affected(client, repo):
+    for _ in range(3):
+        anon_ask(client, ANON_A, "1.2.3.4")
+    assert anon_ask(client, ANON_B, "5.6.7.8").json()["free_left"] == 2
+
+
+def test_anonymous_with_own_key_does_not_use_free(client, setup):
+    body = anon_ask(client, key=USER_KEY).json()
+    assert body["key_source"] == "user" and body["free_left"] == 3 and setup == [USER_KEY]
+
+
+def test_login_after_anonymous_gets_own_three(client, repo):
+    for _ in range(3):
+        anon_ask(client)
+    age_rows(repo)
+    login("user-1")
+    assert anon_ask(client).json()["free_left"] == 2  # 익명으로 쓴 3번과 합치지 않음
+
+
+def test_anonymous_rate_limit_per_ip(client, repo):
+    for i in range(chat_limits.PER_MINUTE):
+        anon_ask(client, f"anon-{i:016d}", "1.2.3.4", key=USER_KEY)
+    res = anon_ask(client, ANON_B, "1.2.3.4", key=USER_KEY)
+    assert res.status_code == 429
+
+
+def test_raw_ip_and_anon_id_are_never_stored(client, repo):
+    anon_ask(client, ANON_A, "1.2.3.4")
+    row = repo.chat_rows[0]
+    assert "user_id" not in row and len(row["ip_hash"]) == 64 and len(row["anon_hash"]) == 64
+    assert "1.2.3.4" not in str(repo.chat_rows) and ANON_A not in str(repo.chat_rows)
+
+
+def test_bad_anon_id_falls_back_to_ip_only(client, repo):
+    anon_ask(client, "short", "1.2.3.4")
+    assert "anon_hash" not in repo.chat_rows[0] and "ip_hash" in repo.chat_rows[0]
+
+
+def test_client_ip_uses_first_forwarded_value():
+    assert chat_limits.client_ip("9.9.9.9, 10.0.0.1", "127.0.0.1") == "9.9.9.9"
+    assert chat_limits.client_ip(None, "127.0.0.1") == "127.0.0.1"
+    assert chat_limits.client_ip("", None) == "unknown"

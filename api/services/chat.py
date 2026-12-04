@@ -198,10 +198,10 @@ def reset_cache():
     _busy_until.clear()
 
 
-def chat(repo, user_id: str, message: str, history: list[dict], ask, user_key: str | None = None) -> dict:
-    """로그인한 사람(user_id)의 질문에 답합니다. 횟수 · 키는 chat_limits 가 정합니다."""
-    limits.check_rate(repo, user_id)
-    api_key, source = limits.choose_key(repo, user_id, user_key)
+def chat(repo, who: dict, message: str, history: list[dict], ask, user_key: str | None = None) -> dict:
+    """who(로그인한 계정 또는 익명 id · IP 해시 — chat_limits.who_of)의 질문에 답합니다. 횟수 · 키는 chat_limits 가 정합니다."""
+    limits.check_rate(repo, who)
+    api_key, source = limits.choose_key(repo, who, user_key)
     spots = load_spots(repo)
     mode, answer = "guide", None
     if api_key:
@@ -217,9 +217,9 @@ def chat(repo, user_id: str, message: str, history: list[dict], ask, user_key: s
             print(f"[chat] Gemini 실패 → guide: {type(err).__name__}")
     if answer is None:
         answer, source = guide_answer(message, spots), "none"  # AI 를 못 썼으면 무료 횟수를 쓰지 않음
-    repo.add_chat_usage(user_id, source)
+    repo.add_chat_usage(who, source)
     found = find_spots(answer, spots) or find_spots(message, spots)
     # 주제 링크는 질문 낱말로만 고릅니다. 답의 '운항 · 요금은 공식 링크에서' 같은 문구에 끌려가지 않게.
     links = pick_links(message, [f["id"] for f in found])
-    left = limits.usage(repo, user_id)["free_left"]
+    left = limits.usage(repo, who)["free_left"]
     return {"mode": mode, "answer": answer, "spots": found, "links": links, "key_source": source, "free_left": left}

@@ -42,3 +42,13 @@ def get_current_user(authorization: str | None = Header(default=None)) -> User:
     if user is None:
         raise HTTPException(status_code=401, detail="로그인 정보가 올바르지 않거나 만료되었습니다.")
     return user
+
+
+def get_optional_user(authorization: str | None = Header(default=None)) -> User | None:
+    """로그인을 해도 되고 안 해도 되는 주소(풍덩이)에 붙입니다. 토큰이 없으면 None.
+
+    토큰을 보냈는데 틀렸으면 익명으로 슬쩍 바꾸지 않고 401 — 화면이 다시 로그인하게 하려고요.
+    """
+    if not authorization:
+        return None
+    return get_current_user(authorization)

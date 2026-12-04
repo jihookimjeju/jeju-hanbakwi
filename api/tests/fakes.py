@@ -69,16 +69,18 @@ class FakeRepo:
     def count_coast_spots(self):
         return len(COAST)
 
-    def add_chat_usage(self, user_id, key_source, created_at=None):
+    def add_chat_usage(self, who, key_source, created_at=None):
         from datetime import datetime, timezone
 
         when = created_at or datetime.now(timezone.utc).isoformat()
-        self.chat_rows.append({"user_id": user_id, "key_source": key_source, "created_at": when})
+        if isinstance(who, str):  # 테스트에서 add_chat_usage("user-1", ...) 처럼 쓰기 쉽게
+            who = {"user_id": who}
+        self.chat_rows.append({**who, "key_source": key_source, "created_at": when})
 
-    def count_chat_usage(self, user_id, since=None, key_source=None):
+    def count_chat_usage(self, column, value, since=None, key_source=None):
         from datetime import datetime
 
-        rows = [r for r in self.chat_rows if r["user_id"] == user_id]
+        rows = [r for r in self.chat_rows if r.get(column) == value]
         if since is not None:
             rows = [r for r in rows if datetime.fromisoformat(r["created_at"]) >= datetime.fromisoformat(since)]
         if key_source is not None:

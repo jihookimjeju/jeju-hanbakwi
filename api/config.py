@@ -26,6 +26,8 @@ class Settings:
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
     gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")  # 위 모델이 붐빌 때
+    # 로그인 안 한 사람의 IP · 익명 id 를 해시할 때 섞는 비밀 값. 비우면 SUPABASE_SERVICE_ROLE_KEY 를 대신 씁니다.
+    chat_hash_secret = _env("CHAT_HASH_SECRET")
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]

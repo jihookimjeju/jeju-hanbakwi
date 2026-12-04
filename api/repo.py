@@ -9,8 +9,8 @@
   list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
   count_coast_spots() → 해안 장소 수
-  add_chat_usage(user_id, key_source) → 풍덩이 답 한 번 적기
-  count_chat_usage(user_id, since, key_source) → 풍덩이 기록 수
+  add_chat_usage(who, key_source) → 풍덩이 답 한 번 적기 (who: 사용자 ID 또는 익명 id · IP 해시)
+  count_chat_usage(column, value, since, key_source) → 풍덩이 기록 수
 """
 
 from functools import lru_cache
@@ -69,14 +69,20 @@ class SupabaseRepo:
         result = self.db.table("coast_spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
 
-    # ---------- 풍덩이 챗봇 사용 기록 (005_chat_usage.sql) ----------
-    def add_chat_usage(self, user_id: str, key_source: str) -> None:
-        """답 한 번을 적습니다. 질문 글 · 키는 적지 않습니다."""
-        self.db.table("chat_usage").insert({"user_id": user_id, "key_source": key_source}).execute()
+    # ---------- 풍덩이 챗봇 사용 기록 (005_chat_usage.sql · 006_chat_anon.sql) ----------
+    # who 는 {"user_id": ...} (로그인) 또는 {"anon_hash": ..., "ip_hash": ...} (로그인 안 함).
+    CHAT_WHO_COLUMNS = ("user_id", "anon_hash", "ip_hash")
 
-    def count_chat_usage(self, user_id: str, since: str | None = None, key_source: str | None = None) -> int:
-        """이 사람의 기록 수. since(ISO 시각) 뒤의 것만, key_source 가 같은 것만 셀 수 있습니다."""
-        query = self.db.table("chat_usage").select("id", count="exact").eq("user_id", user_id)
+    def add_chat_usage(self, who: dict, key_source: str) -> None:
+        """답 한 번을 적습니다. 질문 글 · 키 · 원래 IP 는 적지 않습니다."""
+        row = {k: v for k, v in who.items() if k in self.CHAT_WHO_COLUMNS and v}
+        self.db.table("chat_usage").insert({**row, "key_source": key_source}).execute()
+
+    def count_chat_usage(self, column: str, value: str, since: str | None = None, key_source: str | None = None) -> int:
+        """column(user_id · anon_hash · ip_hash) 이 value 인 기록 수. since(ISO 시각) 뒤 · key_source 가 같은 것만 셀 수 있습니다."""
+        if column not in self.CHAT_WHO_COLUMNS:
+            raise ValueError(f"셀 수 없는 칸: {column}")
+        query = self.db.table("chat_usage").select("id", count="exact").eq(column, value)
         if since is not None:
             query = query.gte("created_at", since)
         if key_source is not None:
