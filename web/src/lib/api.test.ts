@@ -55,11 +55,11 @@ describe("askChat", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(reply)));
     vi.stubGlobal("fetch", fetchMock);
     const { askChat } = await loadApi("http://localhost:8000");
-    const out = await askChat("월정리?", [{ role: "user", text: "안녕" }], "tok");
+    const out = await askChat("월정리?", [{ role: "user", text: "안녕" }], { token: "tok", anonId: "anon-1234567890abcdef" });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://localhost:8000/chat");
     expect(init.method).toBe("POST");
-    expect(init.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer tok" }); // 내 키가 없으면 키 머리말 없음
+    expect(init.headers).toEqual({ "Content-Type": "application/json", Authorization: "Bearer tok" }); // 로그인했으면 익명 id · 키 머리말 없음
     expect(JSON.parse(init.body)).toEqual({ message: "월정리?", history: [{ role: "user", text: "안녕" }] });
     expect(out).toEqual(reply);
   });
@@ -68,7 +68,7 @@ describe("askChat", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
     vi.stubGlobal("fetch", fetchMock);
     const { askChat } = await loadApi("http://localhost:8000");
-    await askChat("a", [], "tok", "AIzaMyKey_123456789012345");
+    await askChat("a", [], { token: "tok", anonId: null }, "AIzaMyKey_123456789012345");
     const [url, init] = fetchMock.mock.calls[0];
     expect(init.headers["X-Gemini-Key"]).toBe("AIzaMyKey_123456789012345");
     expect(url).not.toContain("AIza");
@@ -78,7 +78,21 @@ describe("askChat", () => {
     const body = { detail: { code: "free_used_up", message: "무료 3번을 다 썼어요." } };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 402 })));
     const { askChat } = await loadApi("http://localhost:8000");
-    await expect(askChat("a", [], "tok")).rejects.toMatchObject({ code: "free_used_up", message: "무료 3번을 다 썼어요." });
+    await expect(askChat("a", [], { token: null, anonId: "anon-1234567890abcdef" })).rejects.toMatchObject({ code: "free_used_up", message: "무료 3번을 다 썼어요." });
+  });
+});
+
+describe("로그인 없이 묻기", () => {
+  it("토큰이 없으면 익명 id 를 X-Anon-Id 로 보낸다 (Authorization 없음)", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ free_limit: 3, free_used: 0, free_left: 3 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const { askChat, fetchChatUsage } = await loadApi("http://localhost:8000");
+    await askChat("a", [], { token: null, anonId: "anon-1234567890abcdef" });
+    await fetchChatUsage({ token: null, anonId: "anon-1234567890abcdef" });
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init.headers["X-Anon-Id"]).toBe("anon-1234567890abcdef");
+      expect(init.headers.Authorization).toBeUndefined();
+    }
   });
 });
 
@@ -90,7 +104,7 @@ describe("fetchChatUsage · checkAiKey", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ valid: true })));
     vi.stubGlobal("fetch", fetchMock);
     const { fetchChatUsage, checkAiKey } = await loadApi("http://localhost:8000");
-    expect((await fetchChatUsage("tok")).free_left).toBe(2);
+    expect((await fetchChatUsage({ token: "tok", anonId: null })).free_left).toBe(2);
     expect(await checkAiKey("tok", "AIzaMyKey_123456789012345")).toBe(true);
     expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/chat/key-check");
     expect(fetchMock.mock.calls[1][1].headers["X-Gemini-Key"]).toBe("AIzaMyKey_123456789012345");

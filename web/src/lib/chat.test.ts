@@ -52,5 +52,6 @@ describe("풍덩이 — 로그인 · 무료 횟수 · 내 키 응답 읽기", ()
     expect(usageLabel(0, false)).toContain("내 키 필요");
     expect(usageLabel(0, true)).toBe("내 키로 묻는 중");
     expect(usageLabel(null, false)).toBe("");
+    expect(usageLabel(0, false, false)).toContain("로그인");
   });
 });

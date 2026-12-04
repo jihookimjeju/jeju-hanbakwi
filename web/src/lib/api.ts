@@ -23,10 +23,18 @@ export async function fetchCoastPlaces(signal?: AbortSignal): Promise<CoastPlace
 }
 
 /** POST /chat → 풍덩이 챗봇의 답. AI 는 생각할 시간이 필요해 다른 주소보다 오래 기다립니다. */
-// 로그인 토큰(필수)과 내 키(있으면)를 머리말에 넣습니다. 내 키는 이 요청에만 쓰이고 서버에 저장되지 않아요.
+// 로그인했으면 토큰을, 안 했으면 브라우저의 익명 id(X-Anon-Id)를, 내 키가 있으면 키를 머리말에 넣습니다.
+// 내 키는 이 요청에만 쓰이고 서버에 저장되지 않아요.
 const CHAT_TIMEOUT_MS = 40000;
-function chatHeaders(token: string, aiKey?: string | null): Record<string, string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+/** 풍덩이를 누가 묻는지: 로그인 토큰 또는 익명 id (docs/api.md 의 POST /chat) */
+export interface ChatWho {
+  token: string | null;
+  anonId: string | null;
+}
+function chatHeaders(who: ChatWho, aiKey?: string | null): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (who.token) headers.Authorization = `Bearer ${who.token}`;
+  else if (who.anonId) headers["X-Anon-Id"] = who.anonId;
   if (aiKey) headers["X-Gemini-Key"] = aiKey;
   return headers;
 }
@@ -38,18 +46,18 @@ async function chatFetch<T>(path: string, init: RequestInit, timeoutMs = CHAT_TI
   return (await res.json()) as T;
 }
 
-export function askChat(message: string, history: { role: "user" | "bot"; text: string }[], token: string, aiKey?: string | null): Promise<ChatReply> {
-  return chatFetch<ChatReply>("/chat", { method: "POST", headers: chatHeaders(token, aiKey), body: JSON.stringify({ message, history }) });
+export function askChat(message: string, history: { role: "user" | "bot"; text: string }[], who: ChatWho, aiKey?: string | null): Promise<ChatReply> {
+  return chatFetch<ChatReply>("/chat", { method: "POST", headers: chatHeaders(who, aiKey), body: JSON.stringify({ message, history }) });
 }
 
 /** GET /chat/usage → 남은 무료 횟수 */
-export function fetchChatUsage(token: string): Promise<ChatUsage> {
-  return chatFetch<ChatUsage>("/chat/usage", { headers: chatHeaders(token) }, TIMEOUT_MS);
+export function fetchChatUsage(who: ChatWho): Promise<ChatUsage> {
+  return chatFetch<ChatUsage>("/chat/usage", { headers: chatHeaders(who) }, TIMEOUT_MS);
 }
 
-/** POST /chat/key-check → 이 키로 Gemini 를 부를 수 있는지 */
+/** POST /chat/key-check → 이 키로 Gemini 를 부를 수 있는지 (로그인 필요) */
 export async function checkAiKey(token: string, aiKey: string): Promise<boolean> {
-  const body = await chatFetch<{ valid: boolean }>("/chat/key-check", { method: "POST", headers: chatHeaders(token, aiKey) }, 15000);
+  const body = await chatFetch<{ valid: boolean }>("/chat/key-check", { method: "POST", headers: chatHeaders({ token, anonId: null }, aiKey) }, 15000);
   return body.valid;
 }
 

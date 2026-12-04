@@ -2,10 +2,12 @@
 
 // 모든 화면 오른쪽 아래의 '풍덩이' 챗봇 창. 답은 서버(POST /chat)가 Gemini 로 만들고,
 // 화면은 답 · 답에 나온 장소(해안 지도로 이어짐) · 공식 링크만 보여 줍니다.
+// 로그인 안 해도 처음 3번은 무료(브라우저의 익명 id 로 셈). 다 쓰면 '로그인하거나 내 키 넣기'를 안내합니다.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAiKey } from "@/hooks/useAiKey";
 import { useChat } from "@/hooks/useChat";
+import { loadOrCreateAnonId } from "@/lib/anonId";
 import { CHAT } from "@/lib/brand";
 import { CHAT_SUGGESTIONS, MESSAGE_MAX, spotHref, usageLabel } from "@/lib/chat";
 import { useAuth } from "./AuthProvider";
@@ -18,11 +20,15 @@ export function ChatBot() {
   const [keyOpen, setKeyOpen] = useState(false);
   const auth = useAuth();
   const aiKey = useAiKey(auth.token);
-  const { messages, loading, error, errorCode, send, retry, canRetry, freeLeft } = useChat(auth.token, aiKey.key);
+  // 익명 id 는 브라우저에만 있어요. 서버에서 그릴 때는 null (창을 연 뒤에만 쓰여서 어긋나지 않아요)
+  const [anonId] = useState<string | null>(() => (typeof window === "undefined" ? null : loadOrCreateAnonId(window.localStorage)));
+  const { messages, loading, error, errorCode, send, retry, canRetry, freeLeft } = useChat(auth.token, anonId, aiKey.key, open);
   const listRef = useRef<HTMLDivElement>(null);
   const loggedIn = auth.token !== null;
-  // 무료를 다 썼거나 키가 틀렸으면 키 칸을 엽니다
-  const showKey = loggedIn && (keyOpen || errorCode === "free_used_up" || errorCode === "bad_key");
+  // 무료를 다 썼거나 키가 틀렸으면 키 칸을 오류 바로 아래에 엽니다 (🔑 로 연 것은 맨 위에)
+  const keyByError = errorCode === "free_used_up" || errorCode === "bad_key";
+  const usedUpAnon = !loggedIn && errorCode === "free_used_up";
+  const keyPanel = <ChatKeyPanel masked={aiKey.masked} checking={aiKey.checking} message={aiKey.message} onSave={aiKey.save} onRemove={aiKey.remove} />;
 
   // 새 말풍선이 오면 맨 아래로
   useEffect(() => {
@@ -55,13 +61,11 @@ export function ChatBot() {
         <span aria-hidden>🐬</span>
         <div className="flex-1">
           <h2 className="text-sm font-bold">{CHAT.name}</h2>
-          <p className="text-xs opacity-90">{loggedIn ? usageLabel(freeLeft, aiKey.key !== null) || CHAT.tagline : CHAT.tagline}</p>
+          <p className="text-xs opacity-90">{usageLabel(freeLeft, aiKey.key !== null, loggedIn) || CHAT.tagline}</p>
         </div>
-        {loggedIn && (
-          <button type="button" onClick={() => setKeyOpen((v) => !v)} aria-label="내 Gemini 키" title="내 Gemini 키" className="rounded-pill px-2 py-1 text-sm hover:bg-white/20">
-            🔑
-          </button>
-        )}
+        <button type="button" onClick={() => setKeyOpen((v) => !v)} aria-label="내 Gemini 키" title="내 Gemini 키" className="rounded-pill px-2 py-1 text-sm hover:bg-white/20">
+          🔑
+        </button>
         <button type="button" onClick={() => setOpen(false)} aria-label="챗봇 닫기" className="rounded-pill px-2 py-1 text-lg hover:bg-white/20">
           ×
         </button>
@@ -69,18 +73,21 @@ export function ChatBot() {
 
       <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-mist p-3 text-sm">
         <p className="rounded-card bg-surface p-3 text-ink">{CHAT.greeting}</p>
-        {!loggedIn && (
-          <div className="space-y-2 rounded-card border border-secondary/30 bg-surface p-3 text-ink">
-            <p>{auth.configured ? CHAT.loginNeeded : "로그인 설정이 아직 없어요. (Supabase 주소 · 공개 키)"}</p>
+        {!loggedIn && !usedUpAnon && (
+          <p className="text-xs text-muted">
+            🎁 {CHAT.anonFree}
             {auth.configured && (
-              <button type="button" onClick={() => void auth.signInWithGoogle()} disabled={auth.loading} className={`${btnPrimary} w-full`}>
-                구글로 로그인
-              </button>
+              <>
+                {" · "}
+                <button type="button" onClick={() => void auth.signInWithGoogle()} disabled={auth.loading} className="font-semibold text-secondary underline">
+                  구글로 로그인
+                </button>
+              </>
             )}
-          </div>
+          </p>
         )}
-        {showKey && <ChatKeyPanel masked={aiKey.masked} checking={aiKey.checking} message={aiKey.message} onSave={aiKey.save} onRemove={aiKey.remove} />}
-        {loggedIn && messages.length === 0 && (
+        {keyOpen && !keyByError && keyPanel}
+        {messages.length === 0 && (
           <div className="flex flex-wrap gap-1.5">
             {CHAT_SUGGESTIONS.map((q) => (
               <button key={q} type="button" onClick={() => submit(q)} className="rounded-pill border border-line bg-surface px-3 py-1.5 text-xs text-ink hover:border-secondary">
@@ -125,7 +132,19 @@ export function ChatBot() {
         )}
 
         {loading && <p className="mr-4 rounded-card bg-surface p-3 text-muted">풍덩이가 생각하는 중… 🌊</p>}
-        {error && (
+        {usedUpAnon && (
+          <div className="space-y-2 rounded-card border border-secondary/30 bg-surface p-3 text-ink">
+            <p>{CHAT.usedUpAnon}</p>
+            {auth.configured ? (
+              <button type="button" onClick={() => void auth.signInWithGoogle()} disabled={auth.loading} className={`${btnPrimary} w-full`}>
+                구글로 로그인하고 3번 더
+              </button>
+            ) : (
+              <p className="text-xs text-muted">로그인 설정이 아직 없어요. (Supabase 주소 · 공개 키)</p>
+            )}
+          </div>
+        )}
+        {error && !usedUpAnon && (
           <div className="rounded-card border border-primary/40 bg-surface p-3 text-ink">
             <p>답을 받지 못했어요: {error}</p>
             {errorCode === "login_required" && auth.configured && (
@@ -140,6 +159,12 @@ export function ChatBot() {
             )}
           </div>
         )}
+        {keyByError && keyPanel}
+        {usedUpAnon && canRetry && aiKey.key && (
+          <button type="button" onClick={retry} className="text-xs font-semibold text-primary underline">
+            내 키로 다시 보내기
+          </button>
+        )}
       </div>
 
       <form
@@ -153,12 +178,11 @@ export function ChatBot() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={MESSAGE_MAX}
-          placeholder={loggedIn ? "예: 서쪽 바다 줍깅 코스 짜 줘" : "로그인하면 물어볼 수 있어요"}
+          placeholder="예: 서쪽 바다 줍깅 코스 짜 줘"
           aria-label="챗봇에게 물어보기"
-          disabled={!loggedIn}
           className={inputClass}
         />
-        <button type="submit" disabled={!loggedIn || loading || !text.trim()} className={`${btnPrimary} shrink-0 px-4`}>
+        <button type="submit" disabled={loading || !text.trim()} className={`${btnPrimary} shrink-0 px-4`}>
           보내기
         </button>
       </form>

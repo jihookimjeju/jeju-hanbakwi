@@ -19,11 +19,12 @@ export function useAiKey(token: string | null) {
         setMessage("키 모양이 맞지 않아요. 공백 없이 통째로 붙여 넣었는지 확인해 주세요.");
         return false;
       }
-      if (!token) return false;
       setChecking(true);
       setMessage(null);
       try {
-        if (!(await checkAiKey(token, value))) {
+        // 키 확인(/chat/key-check)은 로그인한 사람만 할 수 있어요. 로그인 안 했으면 모양만 보고 저장하고,
+        // 틀린 키면 첫 질문에서 서버가 bad_key 로 알려 줍니다.
+        if (token && !(await checkAiKey(token, value))) {
           setMessage("이 키로는 Gemini 를 부를 수 없어요. 키를 다시 확인해 주세요.");
           return false;
         }

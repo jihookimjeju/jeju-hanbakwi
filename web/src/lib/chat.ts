@@ -50,11 +50,12 @@ export function chatErrorFrom(status: number, body: unknown): ChatError {
   return new ChatError("server", message ?? `서버 응답 ${status}`);
 }
 
-/** 창 위에 보여 줄 한 줄: 무료 몇 번 남았는지, 내 키를 쓰는지 */
-export function usageLabel(freeLeft: number | null, hasKey: boolean): string {
+/** 창 위에 보여 줄 한 줄: 무료 몇 번 남았는지, 내 키를 쓰는지. 로그인 안 했으면 다 쓴 뒤 '로그인'도 안내 */
+export function usageLabel(freeLeft: number | null, hasKey: boolean, loggedIn = true): string {
   if (hasKey) return "내 키로 묻는 중";
   if (freeLeft === null) return "";
-  return freeLeft > 0 ? `무료 ${freeLeft}번 남음` : "무료를 다 썼어요 · 내 키 필요";
+  if (freeLeft > 0) return `무료 ${freeLeft}번 남음`;
+  return loggedIn ? "무료를 다 썼어요 · 내 키 필요" : "무료를 다 썼어요 · 로그인 또는 내 키";
 }
 
 /** 화면에 쌓이는 말풍선 하나 */
