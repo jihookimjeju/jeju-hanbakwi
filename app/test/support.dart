@@ -1,167 +1,128 @@
-import 'dart:async';
-
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
-import 'package:jeju_hanbakwi/models/itinerary.dart';
-import 'package:jeju_hanbakwi/models/spot.dart';
-import 'package:jeju_hanbakwi/models/topic.dart';
-import 'package:jeju_hanbakwi/models/trip.dart';
-import 'package:jeju_hanbakwi/models/weather.dart';
+import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
+import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/chat.dart';
+import 'package:jeju_hanbakwi/models/coast_place.dart';
 
-import 'topics_support.dart';
-
-export 'topics_support.dart';
-
-/// 테스트에서 쓰는 관광지 JSON (docs/api.md 의 Spot 모양).
-Map<String, dynamic> spotJson({int id = 1, String title = '성산일출봉', bool indoor = false, String? imageUrl}) => {
-  'id': id,
-  'title': title,
-  'category': '관광지',
-  'area': '동부',
-  'address': '제주특별자치도 서귀포시 성산읍 일출로 284-12',
-  'lat': 33.4581,
-  'lng': 126.9426,
-  'image_url': imageUrl,
-  'overview': '긴 소개 글',
-  'one_liner': '한 줄 소개',
-  'theme_tags': ['오름', '바다'],
-  'indoor': indoor,
-};
-
-Map<String, dynamic> weatherJson({bool rainy = true}) => {
-  'rainy_today': rainy,
-  'message': '오늘 제주는 비 소식이 있어요. 실내 코스를 추천해요.',
-  'areas': [
+/// 테스트에서 쓰는 해안 장소 JSON (docs/api.md 의 CoastSpot 모양).
+Map<String, dynamic> coastJson({
+  String id = 'hamdeok',
+  String name = '함덕해수욕장',
+  String kind = '해변',
+  String area = '북쪽',
+  bool plogging = true,
+  String? dolphin,
+  String? imageUrl = '/coast/free/hamdeok.jpg',
+}) =>
     {
-      'area': '제주시',
-      'days': [
-        {'date': '2026-12-01', 'label': '비', 'icon': 'rain', 'temp_min': 8.1, 'temp_max': 12.4, 'rain_prob': 80},
-      ],
-    },
-  ],
-};
+      'id': id,
+      'num': 1,
+      'name': name,
+      'kind': kind,
+      'area': area,
+      'sido_nm': '제주',
+      'gugun_nm': '제주시',
+      'beach_knd': '모래',
+      'beach_wid': null,
+      'beach_len': null,
+      'lat': 33.543,
+      'lng': 126.669,
+      'one_liner': '옥빛 얕은 바다와 서우봉이 함께 보이는 해변',
+      'plogging': plogging,
+      'view_only': null,
+      'story': null,
+      'dolphin': dolphin,
+      'link_addr': 'https://www.visitjeju.net',
+      'link_nm': '비짓제주',
+      'image_url': imageUrl,
+      'image_credit': 'Hong Da Hyeon · CC0',
+      'image_source_url': 'https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg',
+      'image_is_example': false,
+      'source': 'sample',
+    };
 
-/// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
+/// 서버 없이 화면을 시험하기 위한 가짜 ApiClient.
 class FakeApi extends ApiClient {
-  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false})
-    : super(baseUrl: 'http://fake');
+  FakeApi({List<CoastPlace>? places, this.fail = false})
+      : places = places ??
+            [
+              CoastPlace.fromJson(coastJson()),
+              CoastPlace.fromJson(coastJson(id: 'sindo', name: '신도포구', kind: '포구', area: '서쪽', plogging: false, dolphin: '돌고래가 자주 보여요')),
+            ],
+        super(baseUrl: 'http://fake');
 
-  final List<Spot> spots;
-  final int? total;
-  final bool rainy;
-  bool failSpots;
+  List<CoastPlace> places;
+  bool fail; // true 면 서버가 꺼진 것처럼
+  int calls = 0;
 
-  final List<Map<String, Object?>> spotCalls = [];
-
-  @override
-  Future<Meta> getMeta() async => const Meta(themes: ['바다', '오름'], areas: ['제주시', '동부'], categories: ['관광지']);
-
-  @override
-  Future<Weather> getWeather() async => Weather.fromJson(weatherJson(rainy: rainy));
-
-  // 기업 주제: 화면 테스트가 서버 없이 돌도록 샘플 응답을 줍니다.
-  @override
-  Future<List<Topic>> getTopics() async => [for (final j in topicsJson()) Topic.fromJson(j)];
-
-  @override
-  Future<CoastTour> getCoastTour() async => CoastTour.fromJson(coastJson());
-
-  @override
-  Future<GlobalGuide> getGlobalGuide({String lang = 'en'}) async => GlobalGuide.fromJson(globalJson(lang: lang));
+  // 풍덩이: 시험이 정해 두는 답 · 오류와, 앱이 보낸 값을 기록하는 칸
+  ChatReply chatReply = const ChatReply(mode: 'ai', answer: '월정리에서는 카약을 타 보세요', freeLeft: 2);
+  ChatError? chatError; // 있으면 askChat 이 이 오류를 냅니다
+  int usageLeft = 3;
+  bool keyValid = true;
+  int asks = 0;
+  String? lastToken;
+  String? lastAnonId;
+  String? lastKey;
+  List<Map<String, String>>? lastHistory;
 
   @override
-  Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(localJson(month: month ?? 11));
+  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String? token, {String? aiKey, String? anonId}) async {
+    asks++;
+    lastToken = token;
+    lastAnonId = anonId;
+    lastKey = aiKey;
+    lastHistory = history;
+    final e = chatError;
+    if (e != null) throw e;
+    return chatReply;
+  }
 
   @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) async {
-    spotCalls.add({'q': q, 'theme': theme, 'area': area, 'indoor': indoor, 'cursor': cursor, 'size': size});
-    if (failSpots) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    // 진짜 서버처럼: total 은 첫 묶음(cursor 없음)에서만, 아직 남았으면 next_cursor 를 줍니다.
-    final all = total ?? spots.length;
-    final received = (cursor ?? 0) + spots.length;
-    return SpotPage(
-      items: spots,
-      nextCursor: received < all ? received : null,
-      total: cursor == null ? all : null,
-      size: size,
-    );
+  Future<int> getChatUsage(String? token, {String? anonId}) async => usageLeft;
+
+  @override
+  Future<bool> checkAiKey(String token, String aiKey) async => keyValid;
+
+  @override
+  Future<List<CoastPlace>> getCoastSpots({String? area, String? kind, bool? plogging, bool? dolphin}) async {
+    calls++;
+    if (fail) throw const ApiException('서버가 꺼져 있거나 닿지 않아요');
+    return places;
   }
 }
 
-/// 응답 시점을 테스트가 정하는 API. gated 를 켜면 getSpots 가 Completer 가 풀릴 때까지 기다립니다.
-class GatedApi extends FakeApi {
-  GatedApi({super.spots, super.total});
-  bool gated = false;
-  final pending = <({String? theme, int? cursor, Completer<SpotPage> done})>[];
+/// 로그인 상태를 마음대로 정하는 가짜. token 이 null 이면 로그아웃 상태입니다. (Supabase 를 건드리지 않음)
+class FakeAuth extends AuthService {
+  FakeAuth({String? token, super.configured = true}) : _token = token;
+
+  String? _token;
+  int signIns = 0;
 
   @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) {
-    if (!gated) {
-      return super.getSpots(q: q, theme: theme, area: area, category: category, indoor: indoor, cursor: cursor, size: size);
-    }
-    final done = Completer<SpotPage>();
-    pending.add((theme: theme, cursor: cursor, done: done));
-    return done.future;
+  bool get loggedIn => _token != null;
+
+  @override
+  String? get accessToken => _token;
+
+  @override
+  Future<void> signInWithGoogle() async => signIns++;
+
+  /// 로그인 · 로그아웃이 일어난 것처럼
+  void setToken(String? token) {
+    _token = token;
+    notifyListeners();
   }
 }
 
-/// 테스트용 묶음. 첫 묶음(기본)은 total 이 숫자, 이어지는 묶음은 total 을 null 로 줍니다.
-SpotPage pageOf(List<String> titles, {int? total = 2, int? nextCursor, int startId = 100}) => SpotPage(
-  items: [for (var i = 0; i < titles.length; i++) Spot.fromJson(spotJson(id: startId + i, title: titles[i]))],
-  nextCursor: nextCursor,
-  total: total,
-  size: 20,
-);
-
-const planDay = ItineraryDay(
-  day: 1,
-  date: null,
-  weather: null,
-  items: [ItineraryItem(time: '오전', spotId: 1, title: '성산일출봉', reason: '일출')],
-);
-
-/// 일정 짜기·저장만 흉내 내는 가짜 서버. 불린 내용을 기록합니다.
-class PlanApi extends FakeApi {
-  bool failPlan = false;
-  bool failSave = false;
-
-  /// true 면 서버가 일정을 자동으로 저장해 준 것처럼 답합니다(로그인한 채로 짠 경우).
-  bool autoSaved = false;
-  final planCalls = <Map<String, Object?>>[];
-  final saveCalls = <String>[];
-
-  @override
-  Future<PlanResult> plan({required String message, int days = 2, String? companions, String? startDate}) async {
-    planCalls.add({'message': message, 'days': days, 'companions': companions, 'startDate': startDate});
-    if (failPlan) throw const ApiException('지금은 이 기능을 쓸 수 없어요.', statusCode: 503);
-    return PlanResult(
-      mode: 'ai',
-      answer: '추천이에요',
-      itinerary: const [planDay],
-      sources: const [],
-      savedTrip: autoSaved ? (id: 7, title: message) : null,
-    );
-  }
-
-  @override
-  Future<Trip> saveTrip({required String title, required List<ItineraryDay> itinerary}) async {
-    saveCalls.add(title);
-    if (failSave) throw const ApiException('로그인이 필요해요.', statusCode: 401);
-    return Trip(id: 1, title: title, itinerary: itinerary, createdAt: '');
-  }
+/// 앱 전체를 띄웁니다. 휴대폰 크기(좁은 화면 → 하단 탭)로 맞춥니다.
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {AuthService? auth, AiKeyStore? aiKey}) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.6;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(JejuApp(api: api, webUrl: 'http://web.test', auth: auth, aiKey: aiKey));
+  await tester.pumpAndSettle();
 }

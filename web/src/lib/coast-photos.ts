@@ -1,0 +1,81 @@
+// 해안 장소의 사진과 출처. 모두 위키미디어 공용 사진이고, 저작권 종류에 따라 찍은 사람 · 라이선스 · 원본 링크를
+// 사진 아래에 늘 함께 보여 줍니다. (CC BY · CC BY-SA 사진은 출처를 밝히면 쓸 수 있어요)
+// - 그 장소를 찍은 사진을 씁니다. 16곳 모두 그 장소의 실제 사진이 있어요(2026-12-02).
+//   바다가 잘 보이는 사진으로 골랐어요. 위키미디어 공용(CC) 또는 한국관광공사(공공누리) 사진입니다.
+// - 새 장소가 생겨 사진을 못 찾으면 제주 해안 '예시 사진'을 쓰고, 화면에 "예시 사진(이 장소가 아님)"이라고 밝힙니다.
+// 파일: public/coast/<장소>.jpg (2026-11-30, CC BY-SA 등) · public/coast/free/<장소>.jpg (2026-12-01, CC0 · 퍼블릭 도메인)
+import { COAST_SPOTS } from "./coast-data";
+
+export interface CoastPhoto {
+  file: string;
+  subject: string; // 사진에 찍힌 것
+  author: string;
+  license: string; // 예: CC0, 퍼블릭 도메인, CC BY-SA 4.0
+  source: string;
+  example: boolean; // true 면 그 장소가 아닌 예시 사진
+}
+
+const WIKI = "https://commons.wikimedia.org/wiki/File:";
+// 한국관광공사 사진은 개별 사진 주소가 없어 한국관광콘텐츠랩 첫 화면으로 보냅니다(거기서 장소 이름으로 검색)
+const KTO_LAB = "https://conlab.visitkorea.or.kr/TAP/#/";
+
+const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
+  hamdeok: { file: "/coast/free/hamdeok.jpg", subject: "함덕해수욕장", author: "Hong Da Hyeon", license: "CC0", source: `${WIKI}Hamdeok_Beach.jpg` },
+  woljeong: { file: "/coast/woljeong.jpg", subject: "월정리해변", author: "Sgroey", license: "CC BY-SA 4.0", source: `${WIKI}Jeju_woljeongri_beach_2.jpg` },
+  pyoseon: { file: "/coast/pyoseon.jpg", subject: "표선해수욕장의 넓고 얕은 바다", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  soesokkak: { file: "/coast/soesokkak.jpg", subject: "쇠소깍 물길이 바다와 만나는 곳", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  jungmun: { file: "/coast/jungmun.jpg", subject: "중문색달해수욕장", author: "Jisoo-U", license: "CC BY-SA 4.0", source: `${WIKI}Jungmun_Beach_2.jpg` },
+  sagye: { file: "/coast/sagye.jpg", subject: "사계해변의 파도와 산방산", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  hyeopjae: { file: "/coast/hyeopjae.jpg", subject: "협재해수욕장", author: "Lcarrion88", license: "CC BY-SA 4.0", source: `${WIKI}Hyeopjae_Beach_Scenery.jpg` },
+  gwakji: { file: "/coast/free/gwakji.jpg", subject: "곽지해수욕장", author: "Jeong seolah", license: "CC0", source: `${WIKI}Gwakji_Beach_in_Jeju_Island,_2022.jpg` },
+  iho: { file: "/coast/iho.jpg", subject: "이호테우해변", author: "Grapesurgeon", license: "CC BY-SA 4.0", source: `${WIKI}Iho_Tewoo_Beach_05.jpg` },
+  dodu: { file: "/coast/dodu.jpg", subject: "도두항 방파제의 빨간 등대와 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  // 2026-12-01 더 찾은 사진 (CC BY-SA 4.0)
+  gimnyeong: { file: "/coast/gimnyeong.jpg", subject: "김녕해수욕장의 흰 모래 · 현무암과 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  seopjikoji: { file: "/coast/seopjikoji.jpg", subject: "섭지코지 언덕과 등대", author: "Engin Cukuroglu", license: "CC BY-SA 4.0", source: `${WIKI}Jeju_Island_Seopjikoji.jpg` },
+  geumneung: { file: "/coast/geumneung.jpg", subject: "금능해수욕장에서 본 비양도", author: "Jeju Olle Foundation", license: "CC BY-SA 4.0", source: `${WIKI}Jeju_Olle_Route_14_(2).jpg` },
+  // 2026-12-02 예시 사진을 그 장소의 실제 사진으로 바꿈
+  samyang: { file: "/coast/samyang.jpg", subject: "삼양해수욕장의 검은 모래와 바다", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  // 한국관광공사 사진(한국관광콘텐츠랩 관광정보에 실린 사진). 출처 표기: ⓒ한국관광공사
+  // 공공누리 제3유형(변경 금지) 사진은 파일을 고치지 않고 받은 그대로 씁니다
+  gwangchigi: { file: "/coast/gwangchigi.jpg", subject: "광치기해변 이끼 바위와 성산일출봉", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  sindo: { file: "/coast/sindo.jpg", subject: "하늘에서 본 신도포구와 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+};
+
+export const EXAMPLE_SAND: CoastPhoto = {
+  file: "/coast/free/example-sand.jpg",
+  subject: "제주의 모래 · 현무암 해변 (예시)",
+  author: "lumoplank",
+  license: "CC0",
+  source: `${WIKI}Beaches_of_Jeju_-_JejuBeaches2458.jpg`,
+  example: true,
+};
+
+export const EXAMPLE_ROCK: CoastPhoto = {
+  file: "/coast/free/example-rock.jpg",
+  subject: "제주의 주상절리 바위 해안 (예시)",
+  author: "lumoplank",
+  license: "CC0",
+  source: `${WIKI}Jeju,_assorted_-_Jeju2570.jpg`,
+  example: true,
+};
+
+/** 장소 id → 사진. 그 장소 사진이 없으면 해변은 모래 해변 예시, 명소 · 포구는 바위 해안 예시. */
+export function photoFor(spotId: string): CoastPhoto {
+  const own = PLACE_PHOTOS[spotId];
+  if (own) return { ...own, example: false };
+  const spot = COAST_SPOTS.find((s) => s.id === spotId);
+  return spot?.kind === "해변" ? EXAMPLE_SAND : EXAMPLE_ROCK;
+}
+
+/** 장소 id → 사진 주소 (3D 장면이 바다 · 모래 색을 뽑을 때도 씀) */
+export function photoUrl(spotId: string) {
+  return photoFor(spotId).file;
+}
+
+/** 쓰는 사진 파일 전체 (테스트에서 파일이 있는지 · 출처가 있는지 확인) */
+export const ALL_PHOTOS: CoastPhoto[] = [
+  ...Object.values(PLACE_PHOTOS).map((p) => ({ ...p, example: false })),
+  EXAMPLE_SAND,
+  EXAMPLE_ROCK,
+];

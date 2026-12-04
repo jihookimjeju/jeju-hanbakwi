@@ -6,18 +6,6 @@
 - 직접 눌러 보기: `http://localhost:8000/docs`
 - 모든 응답은 JSON, 오류는 `{ "detail": "설명" }`
 - 로그인이 필요한 주소는 `Authorization: Bearer <Supabase 액세스 토큰>` 헤더가 있어야 하고, 없거나 틀리면 `401`
-- 목록을 주는 주소는 모두 **커서 방식**으로 나눠 줍니다 → 아래 "목록을 나눠 받기"
-
-## 편의 시설 분류 (2026-11-26 추가)
-
-- `GET /meta` 응답에 `place_categories`(숙소 · 게스트하우스 · 병원 · 약국 · 편의점 · 교통)가 더해졌습니다. `categories`(여행지 분류)는 그대로입니다.
-- `GET /spots` 는 `category` 를 주지 않으면 편의 시설을 **빼고** 돌려줍니다. `category=약국` 처럼 편의 시설 분류를 주면 그 분류만 돌려줍니다. 응답 모양은 여행지와 같습니다.
-- `/status` 의 `spots` 는 여행지 수입니다(편의 시설은 세지 않음). 자세한 것은 [places.md](places.md).
-
-## 추천 식당 분류와 근처 추천 식당 (2026-11-26 추가)
-
-- `GET /meta` 응답에 `food_categories`(한식 · 해산물 · 고기구이 · 국수 · 카페)가 더해졌습니다. 편의 시설처럼 `GET /spots?category=국수` 로 골랐을 때만 목록에 나옵니다.
-- `GET /spots/{id}/restaurants?size=4` — 그 장소에서 직선 거리가 가까운 추천 식당을 가까운 순으로 돌려줍니다. `size` 는 1 ~ 10(기본 5). 응답은 Spot 모양에 `distance_km`(km, 소수 한 자리)가 붙은 목록입니다. 장소가 없으면 404, 식당 데이터가 없거나 장소에 위치가 없으면 빈 목록입니다. 자세한 것은 [restaurants.md](restaurants.md).
 
 ## 자료 모양
 
@@ -47,6 +35,45 @@
 - `category`: 관광지 · 문화시설 · 축제 · 레포츠 · 쇼핑 · 음식점
 - `area`: 제주시 · 서귀포시 · 동부 · 서부
 
+### CoastSpot (해안 장소 — 제주바당풍덩)
+
+기업 과제 '제주 해안 관광, 미리 보고 즐기기'용 해안 장소 16곳. 항목 일부는 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 이름을 snake_case 로 씁니다(`gugun_nm`, `beach_knd`, `beach_wid`, `beach_len`).
+
+```json
+{
+  "id": "hamdeok",
+  "num": 1,
+  "name": "함덕해수욕장",
+  "kind": "해변",
+  "area": "북쪽",
+  "sido_nm": "제주",
+  "gugun_nm": "제주시",
+  "beach_knd": "모래",
+  "beach_wid": null,
+  "beach_len": null,
+  "lat": 33.543,
+  "lng": 126.669,
+  "one_liner": "옥빛 얕은 바다와 서우봉이 함께 보이는 해변",
+  "plogging": true,
+  "view_only": null,
+  "story": null,
+  "dolphin": null,
+  "link_addr": "https://www.visitjeju.net",
+  "link_nm": "비짓제주",
+  "image_url": "/coast/free/hamdeok.jpg",
+  "image_credit": "Hong Da Hyeon · CC0",
+  "image_source_url": "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg",
+  "image_is_example": false,
+  "source": "sample"
+}
+```
+
+- `kind`: 해변 · 명소 · 포구 / `area`: 북쪽 · 동쪽 · 남쪽 · 서쪽
+- `beach_wid` · `beach_len`(m)은 샘플이라 `null`. 공공데이터를 연결하면 채워집니다.
+- `image_url` 은 웹(`web/public`)에 있는 사진 경로입니다. `image_is_example` 이 `true` 면 그 장소가 아닌 예시 사진입니다.
+- `view_only`: 보기만 해야 하는 까닭(해녀 작업장 · 보호구역 등), 없으면 `null`
+- `dolphin`: 남방큰돌고래가 자주 보인다고 알려진 곳이면 그 안내, 없으면 `null`
+
 ### Itinerary (일정)
 
 ```json
@@ -65,29 +92,6 @@
 - `time`: 오전 · 점심 · 오후 · 저녁
 - `date`, `weather` 는 `null` 일 수 있습니다.
 
-## 목록을 나눠 받기 — 커서 페이징
-
-목록 주소(`/spots`, `/me/favorites`, `/me/trips`, `/admin/users`, `/admin/spots`)는 같은 약속을 씁니다.
-
-| 쿼리 | 뜻 |
-|---|---|
-| `size` | 한 번에 받을 개수(1~50, 기본 20) |
-| `cursor` | 앞 응답의 `next_cursor`. 처음에는 보내지 않습니다 |
-
-응답에는 `items` 와 `next_cursor` 가 있습니다. `next_cursor` 가 `null` 이면 끝입니다. 숫자면 그 값을 `cursor` 에 넣어 다시 부르면 이어지는 묶음이 옵니다.
-
-```
-GET /spots?size=20              → { "items": [1번 ~ 20번], "next_cursor": 20, "total": 68, ... }
-GET /spots?size=20&cursor=20    → { "items": [21번 ~ 40번], "next_cursor": 40, "total": null, ... }
-...
-GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": null, "total": null, ... }
-```
-
-- 커서는 "마지막으로 받은 줄의 번호"입니다. 화면은 뜻을 풀지 말고 받은 값을 그대로 돌려보냅니다.
-- 필터(`q`, `theme` 등)는 이어지는 요청에도 똑같이 붙입니다. 필터가 바뀌면 커서를 버리고 처음부터 받습니다.
-- `total`(전체 개수)은 첫 묶음에서만 옵니다. 이어지는 묶음에서는 `null` 이므로, 화면은 첫 응답의 값을 기억해 둡니다.
-- 쪽 번호(`page=3`) 방식을 쓰지 않는 이유: 쪽 번호는 "앞의 40개를 건너뛰고"로 찾기 때문에 뒤로 갈수록 느려지고, 보는 사이에 줄이 더해지거나 빠지면 같은 줄이 두 번 나오거나 한 줄을 건너뜁니다. 커서는 "20번 다음부터"로 찾으므로 그런 일이 없습니다.
-
 ## 주소 목록
 
 | 방법 | 주소 | 로그인 | 설명 |
@@ -97,42 +101,38 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
+| GET | `/coast/spots` | - | 해안 장소 목록 (`area` · `kind` · `plogging` 으로 거르기) |
+| GET | `/coast/spots/{id}` | - | 해안 장소 한 곳 (`id` 는 `hamdeok` 같은 글자, 없으면 404) |
+| POST | `/chat` | 선택 | 풍덩이 챗봇 (해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 좋은 달). 로그인 없이 무료 3번, 로그인하면 계정마다 3번, 그 뒤는 내 키 |
+| GET | `/chat/usage` | 선택 | 풍덩이 무료 횟수 (`free_limit` · `free_used` · `free_left`) |
+| POST | `/chat/key-check` | 필요 | 내 Gemini 키가 쓸 수 있는 키인지 (`X-Gemini-Key` 머리말) |
+| GET | `/consent` | 필요 | 개인정보 수집 · 이용 동의 상태 (`version` · `agreed` · `agreed_at`) |
+| POST | `/consent` | 필요 | 동의를 기록 (`version` · `privacy` · `age14`) |
+| DELETE | `/consent` | 필요 | 동의 철회 — 동의 기록과 내 풍덩이 사용 기록을 지움 |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
-| POST | `/agent/plan` | 선택 | AI 일정 짜기 (`X-Gemini-Key` 헤더로 내 AI 키를 쓸 수 있음). 로그인한 채로 부르면 "내 여행"에 자동 저장 |
-| POST | `/agent/key-check` | - | 내 AI 키가 쓸 수 있는 키인지 확인 |
+| POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
-| GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
 | POST | `/me/favorites` | 필요 | 찜 추가 |
 | DELETE | `/me/favorites/{spot_id}` | 필요 | 찜 삭제 |
-| GET | `/me/ai-usage` | 필요 | 내 AI 사용량(횟수 · 토큰 수) |
 | GET | `/me/trips` | 필요 | 저장한 일정 목록 |
 | POST | `/me/trips` | 필요 | 일정 저장 |
 | DELETE | `/me/trips/{id}` | 필요 | 일정 삭제 |
-| GET | `/admin/users` | 관리자 | 사용자 목록(찜 수 · 일정 수) |
-| PATCH | `/admin/users/{id}` | 관리자 | 이용 정지 / 해제 |
-| GET | `/admin/spots` | 관리자 | 여행지 목록(숨긴 곳 포함) |
-| POST | `/admin/spots` | 관리자 | 여행지 추가 |
-| PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
-| GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
-| GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
-| GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
-| GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
-| GET | `/topics/local` | - | 전통주 · 제철 특산품 · 양조장 — `month` = 1~12 (탐라아라길 · 로컬상품) |
 
 ### GET /status
 
 배포한 뒤 문제가 생기면 가장 먼저 여는 주소입니다. 키 값은 나오지 않고 "있다/없다"만 나옵니다.
 
+my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판의 `ai` · `login` · `photos` 는 이 서버에 없습니다)
+
 ```json
-{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "photos": 55 }
+{ "database": "ok", "coast_spots": 16, "supabase_url": true, "service_role_key": true, "error": null }
 ```
 
-- `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 테이블이 없음). `error` 면 `spots` 는 `null`.
-- `spots`: 관광지 수. `0` 이면 데이터를 아직 넣지 않은 것.
-- `ai`: `ai`(AI 키가 있어 AI 로 일정을 짬) 또는 `rule`(키가 없어 규칙으로만 짬).
-- `login`: `on` 또는 `off`(Supabase 설정이 비어 있음).
-- `photos`: 서버에 들어 있는 사진 수.
+- `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 표가 없음). `error` 면 `coast_spots` 는 `null`.
+- `coast_spots`: 해안 장소 수. `0` 이면 데이터를 아직 넣지 않은 것.
+- `supabase_url` · `service_role_key`: 환경변수가 들어 있는지(`true`/`false`)만. 값은 보여 주지 않습니다.
+- `error`: `database` 가 `error` 일 때 오류의 종류 이름(예: `RuntimeError`). 오류 내용은 키가 섞일 수 있어 보내지 않고, 자세한 것은 서버 로그에서 봅니다.
 
 ### GET /meta
 
@@ -155,16 +155,88 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | `area` | `동부` | 지역 |
 | `category` | `관광지` | 분류 |
 | `indoor` | `true` / `false` | 실내 / 실외 |
-| `cursor` | `20` | 앞 응답의 `next_cursor`(처음에는 보내지 않음) |
-| `size` | `20` | 한 번에 받을 개수(1~50, 기본 20) |
+| `page` | `1` | 쪽 번호(1부터) |
+| `size` | `20` | 한 쪽 개수(1~50, 기본 20) |
 
 응답:
 
 ```json
-{ "items": [ Spot, ... ], "next_cursor": 20, "total": 42, "size": 20 }
+{ "items": [ Spot, ... ], "total": 42, "page": 1, "size": 20 }
 ```
 
-- 번호(`id`)가 작은 순으로 옵니다. 관리자가 숨긴 곳은 목록에도 상세(`/spots/{id}` → 404)에도 나오지 않습니다.
+### GET /coast/spots
+
+| 인자 | 기본값 | 설명 |
+|---|---|---|
+| `area` | - | 북쪽 · 동쪽 · 남쪽 · 서쪽 (다른 값이면 422) |
+| `kind` | - | 해변 · 명소 · 포구 (다른 값이면 422) |
+| `plogging` | - | `true` 면 줍깅하기 좋은 곳만 |
+| `dolphin` | - | `true` 면 돌고래가 자주 보이는 곳만, `false` 면 그 밖의 곳 |
+
+응답: `{ "items": [CoastSpot, ...], "total": 16 }` — 섬 한 바퀴 순서(북 → 동 → 남 → 서), 같은 지역 안에서는 `num` 순서
+
+### POST /chat
+
+풍덩이 챗봇. 서버가 Gemini 를 부르고, 화면은 이 주소만 부릅니다. (서버 키는 `api/.env` 의 `GEMINI_API_KEY` 에만)
+
+로그인 · 횟수 · 내 키:
+
+- **로그인은 선택**: `Authorization: Bearer <구글 로그인 토큰>` 을 보내면 로그인한 사람으로, 안 보내면 로그인 안 한 사람으로 셉니다. 토큰을 보냈는데 틀리거나 만료됐으면 `401`(조용히 익명으로 바꾸지 않음 — 화면이 다시 로그인하게). 서버는 Supabase 가 확인해 준 사용자 ID 만 씁니다.
+- **로그인 안 한 사람 — 무료 3번**: 화면이 브라우저 · 기기마다 만든 임의 id 를 `X-Anon-Id` 머리말로 보냅니다(영문 · 숫자 · `-` · `_` 16~64자, 모양이 틀리면 없는 것으로 봄). 서버는 이 id 와 접속 IP(`x-forwarded-for` 의 첫 값, 없으면 연결 주소)를 **각각 해시로만** 적습니다 — 원래 IP · id 는 저장하지 않습니다. id 로 센 횟수와 IP 로 센 횟수 중 **하나라도** 3번이면 다 쓴 것입니다(브라우저를 바꿔도, 같은 브라우저로 IP 를 바꿔도 더 받지 못하게).
+- **로그인한 사람 — 계정마다 3번**: 로그인 전에 익명으로 쓴 횟수와 **합치지 않습니다**. 그래서 "무료를 다 썼어요 → 로그인하면 3번 더"가 됩니다. 로그인한 요청은 IP 를 적지 않습니다.
+- 서버 키로 AI 가 답한 횟수만 셉니다(간단 안내 · 내 키는 세지 않음).
+- **내 키**: `X-Gemini-Key: <내 Gemini 키>` 머리말을 보내면 그 키로 답하고 무료 횟수를 쓰지 않습니다. 서버는 그 요청에만 쓰고 저장 · 기록하지 않습니다. 화면은 키를 그 기기에만 둡니다(웹: 브라우저 localStorage, 앱: 기기 보안 저장소).
+- **무분별한 호출 막기**: 1분에 5번, 하루(한국 날짜)에 100번까지(내 키 · 간단 안내도 셈). 로그인했으면 계정마다, 안 했으면 익명 id 마다 · IP 마다(하나라도 넘으면). 넘으면 `429`.
+- 무료 3번을 다 쓰고 내 키도 없으면 `402` — `{"detail": {"code": "free_used_up", "message": "..."}}`. 화면은 '로그인하기(로그인 안 했을 때) · 내 키 넣기' 안내를 엽니다.
+- 내 키가 틀렸으면 `400` — `{"detail": {"code": "bad_key", "message": "..."}}`.
+
+요청:
+
+```json
+{ "message": "월정리에서 뭐 할 수 있어요?", "history": [ { "role": "user", "text": "..." }, { "role": "bot", "text": "..." } ] }
+```
+
+- `message` 필수(1~500자). `history` 는 앞선 대화(최대 10개, `role` 은 `user` 또는 `bot`, `text` 1~2000자). 화면은 최근 것만 보냅니다.
+
+응답:
+
+```json
+{
+  "mode": "ai",
+  "answer": "월정리해변에서는 ... (공식 링크에서 확인하세요)",
+  "spots": [ { "id": "woljeong", "name": "월정리해변" } ],
+  "links": [ { "label": "월정리 투명카약 · SUP", "url": "https://www.visitjeju.net/..." } ],
+  "key_source": "server",
+  "free_left": 2
+}
+```
+
+- `key_source`: `server`(무료 횟수로 답함) · `user`(내 키로 답함) · `none`(AI 를 쓰지 않은 간단 안내).
+- `free_left`: 남은 무료 횟수(0~3).
+
+- `mode`: `ai`(Gemini 가 답함) 또는 `guide`(키가 없거나 Gemini 가 응답하지 않아 정해진 안내로 답함). 화면은 `guide` 일 때 "간단 안내" 표시를 붙입니다.
+- `spots`: 답에 나온 해안 장소(DB 에 있는 곳만). 화면은 `/coast?spot={id}` 로 이어 줍니다.
+- `links`: 답에 나온 장소 · 주제의 공식 링크. 운항 시간 · 요금 · 결항 · 개방 여부는 답에 적지 않고 이 링크로 보냅니다.
+- 지키는 것(트윈쉽스 참고자료): 운항 · 요금 · 결항 · 개방 여부는 추측하지 않고 공식 링크 안내 / 안전 · 건강 · 법규는 일반 정보만, "현장 안내와 전문가 확인이 우선" / 자료에 없는 장소 · 사실은 "자료에 없어요", 해녀 작업장 · 마을어장 · 보호구역은 보기만.
+
+### GET /chat/usage
+
+로그인 선택 — `POST /chat` 과 같은 방법(토큰 또는 `X-Anon-Id` + IP)으로 셉니다. `{ "free_limit": 3, "free_used": 1, "free_left": 2 }`
+
+### 개인정보 수집 · 이용 동의 (GET · POST · DELETE /consent)
+
+구글 로그인이 곧 회원가입입니다. 화면은 **로그인 전에** 동의 창(필수 항목 2개: 개인정보 수집 · 이용 동의, 만 14세 이상 확인)을 띄우고, 둘 다 체크해야 구글로 보냅니다. 로그인하고 돌아오면 화면이 `POST /consent` 로 동의를 기록합니다. 방침의 전문은 [privacy-policy.md](privacy-policy.md), 화면의 `/privacy` 쪽.
+
+- 모두 로그인 필요(`401`). 서버는 Supabase 가 확인해 준 사용자 ID 만 씁니다(요청 본문의 ID 를 믿지 않음).
+- **방침 버전**: 서버의 `CONSENT_VERSION`(날짜 글자, 예 `2026-12-04`). 방침을 바꾸면 이 값을 올리고, 그러면 모두 다시 동의를 받습니다.
+- `GET /consent` → `{ "version": "2026-12-04", "agreed": true, "agreed_at": "2026-12-04T01:02:03+00:00" }`. `agreed` 는 **지금 버전**에 동의했는지입니다(옛 버전만 동의했으면 `false`, `agreed_at` 은 `null`).
+- `POST /consent` 요청 `{ "version": "2026-12-04", "privacy": true, "age14": true }` → 위와 같은 모양(`agreed: true`). `privacy` · `age14` 가 하나라도 `true` 가 아니면 `422`, `version` 이 서버의 지금 버전과 다르면 `409`(화면이 오래된 방침을 보여 준 것 — 새로 고쳐 다시 동의). 이미 동의한 사람이 또 보내도 오류 없이 처음 시각을 그대로 돌려줍니다.
+- `DELETE /consent` → `{ "deleted": true }`. 이 계정의 동의 기록과 **풍덩이 사용 기록**을 지웁니다. (계정 자체의 삭제는 처리방침의 문의 창구로 요청 — 서버가 로그인 계정을 지우지는 않습니다.)
+- **POST /chat 과의 관계**: 로그인한 사람이 지금 버전에 동의하지 않았으면 `403` — `{"detail": {"code": "consent_required", "message": "..."}}`. 화면은 동의 창을 다시 엽니다. 로그인하지 않은 사람은 동의 대상이 아니며(익명 id · IP 는 해시로만 기록 — 방침에 알림), 막지 않습니다.
+
+### POST /chat/key-check
+
+로그인 필요. 머리말 `X-Gemini-Key` 의 키로 Gemini 모델 목록을 한 줄 받아 봅니다(글을 만들지 않아 요금 없음). `{ "valid": true }`. 키 모양이 틀리면 `{ "valid": false }`. Gemini 에 닿지 못하면 `503`.
 
 ### GET /weather
 
@@ -196,9 +268,6 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 ```
 
 - `message` 필수(1~500자). `days` 1~3(기본 2). `companions`, `start_date` 는 선택.
-- 헤더 `X-Gemini-Key`(선택): 사용자가 설정 화면에 넣은 자기 Gemini 키. 있으면 이 요청은 그 키로 AI 를 부릅니다. 영문 · 숫자 · `_` · `-` · `.` 20~200자가 아니면 `422`.
-  - 서버는 이 키를 **그 요청에만 쓰고 저장하지도, 로그에 남기지도 않습니다.** 키는 사용자의 기기(웹: 브라우저 저장소, 앱: 기기 보안 저장소)에만 있습니다.
-  - 헤더가 없으면 지금까지처럼 서버의 키(없으면 규칙)로 짭니다.
 
 응답:
 
@@ -207,209 +276,29 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
   "mode": "ai",
   "answer": "짧은 설명 글",
   "itinerary": [ ... Itinerary ... ],
-  "sources": [ Spot, ... ],
-  "notice": null,
-  "saved_trip": { "id": 12, "title": "부모님과 2박 3일, 많이 걷지 않는 코스" }
+  "sources": [ Spot, ... ]
 }
 ```
 
-- `saved_trip`: 로그인 토큰(`Authorization: Bearer …`)을 함께 보냈으면 서버가 만든 일정을 그 사람의 "내 여행"에 바로 저장하고, 저장한 일정의 번호와 제목을 돌려줍니다. 로그인하지 않았으면 `null`.
-  - 제목은 `message` 의 앞 30자입니다. 지우려면 `DELETE /me/trips/{id}`.
-  - 토큰이 틀렸거나 만료됐으면 `401` 을 내지 않고 로그인하지 않은 것으로 봅니다(일정은 그대로 짜 줍니다). 이용 정지된 계정과 저장에 실패한 경우에도 `null` 이고 일정은 그대로 옵니다.
-  - 화면은 `saved_trip` 이 있으면 "자동으로 저장했어요"를 보여 주고, `null` 이면 지금까지처럼 "내 여행에 저장" 단추를 보여 줍니다.
-
-- `notice`: 보통 `null`. 보낸 내 키로 일정을 받지 못해 다른 방식(서버 키 또는 규칙)으로 대신했을 때만 안내 글이 옵니다. 화면은 이 글을 결과 위에 보여 줍니다.
 - `mode`: `ai`(AI 가 짠 일정) 또는 `rule`(AI 를 쓸 수 없을 때 규칙으로 짠 일정). 화면은 `rule` 일 때 "간단 추천" 표시를 붙입니다.
 - `sources` 는 일정에 나온 관광지입니다. 일정의 `spot_id` 는 항상 `sources` 안에 있습니다.
 - 하루 안의 항목은 오전 → 점심 → 오후 → 저녁 순으로 옵니다.
 - 글에서 말한 관광지는 먼저 넣습니다(규칙 방식은 하루 3곳까지). 다 넣지 못하면 `answer` 에 넣지 못한 곳을 적어 줍니다.
 
-### AI 사용량 — GET /me/ai-usage · GET /admin/ai-usage
-
-`POST /agent/plan` 이 한 번 불릴 때마다 서버가 사용량 한 줄을 적습니다(로그인하지 않은 요청도 적고, 그때는 사용자 없음).
-적는 것: 방식(`ai` · `rule`), 쓴 키(`user` 내 키 · `server` 서버 키 · `none` AI 를 쓰지 않음), 며칠 일정인지, 걸린 시간, AI 를 부른 횟수, 토큰 수. **요청 글 · 일정 내용 · 키는 적지 않습니다.**
-토큰 수는 AI 가 도구를 부르며 오간 모든 왕복의 합입니다. 적는 데 실패해도 일정은 그대로 돌려줍니다.
-
-두 주소 모두 `days`(1 ~ 90, 기본 30)를 받습니다. 날짜는 한국 시간 기준입니다.
-
-```json
-{
-  "days": 30,
-  "total": { "requests": 12, "ai_requests": 10, "rule_requests": 2, "user_key_requests": 3, "server_key_requests": 7,
-             "tokens_in": 41200, "tokens_out": 5300, "tokens_total": 46500, "server_tokens_total": 31000 },
-  "today": { ... 같은 모양 ... },
-  "by_day": [ { "date": "2026-12-01", ... 같은 모양 ... } ],
-  "by_user": [ { "user_id": "…", "email": "a@example.com", ... 같은 모양 ... } ],
-  "truncated": false
-}
-```
-
-- `server_tokens_total`: 서버 키로 쓴 토큰만 더한 값(서비스가 내는 몫). 내 키로 쓴 것은 그 사람의 몫입니다.
-- `by_day`: 사용이 있던 날만, 최근 날짜가 먼저.
-- `by_user`: `/admin/ai-usage` 에만 있습니다. 토큰을 많이 쓴 순으로 50명까지. 로그인하지 않은 요청은 `user_id` · `email` 이 `null` 인 한 줄로 묶입니다.
-- `/me/ai-usage` 는 로그인한 본인의 것만 셉니다(이용 정지된 계정도 자기 사용량은 볼 수 있음).
-- `truncated`: 기간 안의 기록이 1000줄 이상이라 최근 1000줄만 센 경우 `true`.
-- 사용량 표가 아직 없으면(SQL `004_ai_usage.sql` 을 실행하지 않음) `503`.
-
-### POST /agent/key-check
-
-설정 화면의 "확인" 단추가 부릅니다. 본문은 없고 헤더 `X-Gemini-Key`(필수, 형식은 위와 같음)만 보냅니다.
-
-```json
-{ "ok": true, "message": "쓸 수 있는 키예요." }
-```
-
-- `ok` 가 `false` 면 `message` 에 까닭이 옵니다(키가 틀렸거나, AI 서비스에 닿지 못함).
-- 헤더가 없거나 형식이 틀리면 `422`. 키는 저장하지 않습니다.
-
 ### GET /me
 
 ```json
-{ "id": "사용자 UUID", "email": "user@example.com", "is_admin": false, "suspended": false }
+{ "id": "사용자 UUID", "email": "user@example.com" }
 ```
-
-- `is_admin`: 관리자면 `true`. 화면은 이 값으로 관리자 메뉴를 보일지 정합니다(막는 일은 서버가 합니다).
-- `suspended`: 이용 정지된 계정이면 `true`. 정지된 계정은 찜 · 일정 주소가 모두 `403` 입니다. `/me` 와 누구나 보는 주소는 그대로 됩니다.
 
 ### 찜
 
-- `GET /me/favorites?size=20&cursor=` → `{ "items": [ Spot, ... ], "next_cursor": 31 }` (최근에 찜한 순. 숨긴 곳은 빠짐)
-- `GET /me/favorites/12` → `{ "spot_id": 12, "favorite": true }` (이 한 곳을 찜했는지. 상세 화면의 하트가 씁니다 — 목록이 나뉘어 오므로 목록에서 찾지 않습니다)
+- `GET /me/favorites` → `[ Spot, ... ]` (최근에 찜한 순)
 - `POST /me/favorites` 요청 `{ "spot_id": 12 }` → `201` `{ "spot_id": 12 }` (이미 찜했어도 201, 없는 관광지면 404)
 - `DELETE /me/favorites/12` → `204` (본문 없음)
 
 ### 저장한 일정
 
-- `GET /me/trips?size=20&cursor=` → `{ "items": [ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ], "next_cursor": null }` (최근에 저장한 순)
+- `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
-
-## 관리자 주소
-
-서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 지우는 주소는 없습니다 — 사용자는 정지하고 여행지는 숨깁니다(둘 다 되돌릴 수 있음).
-
-### 사용자
-
-- `GET /admin/users?q=&size=20&cursor=` → 최근에 가입한 순. `q` 는 이메일 일부.
-
-```json
-{
-  "items": [
-    { "id": "사용자 UUID", "email": "user@example.com", "suspended": false, "created_at": "2026-12-01T03:00:00+00:00", "favorite_count": 4, "trip_count": 1 }
-  ],
-  "next_cursor": null
-}
-```
-
-- `PATCH /admin/users/{id}` 요청 `{ "suspended": true }` → 고친 뒤의 사용자. 없는 사용자면 `404`, 자기 자신을 정지하려 하면 `400`.
-
-### 여행지
-
-- `GET /admin/spots?q=&hidden=&size=20&cursor=` → `{ "items": [ AdminSpot, ... ], "next_cursor": 20, "total": 68 }`. 숨긴 곳도 함께 옵니다. `hidden=true` 면 숨긴 곳만, `hidden=false` 면 보이는 곳만.
-- AdminSpot 은 Spot 에 `hidden`(숨김 여부)과 `source`(`sample` · `tourapi` · `admin`)가 더해진 모양입니다.
-- `POST /admin/spots` → `201` AdminSpot. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`, `one_liner`, `overview`, `theme_tags`(5개까지), `indoor`, `lat`, `lng`, `image_url`(`https://` 로 시작하거나 서버 사진 폴더의 `/photos/파일.jpg`), `image_credit`(200자까지, 저작자 · 라이선스), `image_source_url`(`https://`).
-- `PATCH /admin/spots/{id}` → 고친 뒤의 AdminSpot. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 다시 보이려면 `{ "hidden": false }`. 사진도 `image_url` · `image_credit` · `image_source_url` 로 바꿉니다(받는 모양은 추가와 같음, 엉뚱한 주소는 `422`). 출처 두 칸(`image_credit` · `image_source_url`)은 빈 글자 `""` 로 보내면 지워집니다 — 사진을 바꿀 때 옛 사진의 출처가 남지 않게 하려는 것입니다. 없는 번호면 `404`, 보낸 칸이 없으면 `400`.
-- `category` · `area` · `theme_tags` 는 `/meta` 의 선택지 안에서만 받습니다. 밖의 값이면 `422`.
-
-## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
-
-기업이 낸 질문 세 가지를 지금 있는 데이터로 푼 샘플 기능입니다. 로그인 없이 볼 수 있습니다. 계산은 `api/services/topics.py`, 글과 샘플 자료는 `api/data/topic_coast.json` · `topic_global.json` · `topic_local.json` 에 있습니다.
-
-### GET /topics
-
-```json
-[ { "id": "coast", "company": "트윈쉽스", "field": "관광",
-    "question": "여행자가 제주 해안의 관광지 · 명소 · 포구를 미리 보고 즐길 수 있게 하려면?",
-    "title": "미리 보는 제주 해안", "summary": "...",
-    "brief": { "scope": "제주 해안의 관광지 · 명소 · 포구", "target": "여행자", "format": "자유 — ...",
-               "story": "해녀와 제주어 — 해안에서 만나는 바다 낱말",
-               "rules": ["운항 시간 · 요금 · 개방 여부는 지어내지 않고 공식 링크로 안내합니다.", "..."],
-               "present": ["누구를 위한 것인지 한 문장으로 말하기", "..."],
-               "notice": "학습용 결과물입니다. 공식 안내가 아닙니다." } } ]
-```
-
-- `id` 는 `coast` · `global` · `local` 세 가지이고, 이 순서로 옵니다.
-- `brief` 는 기업이 과제 소개 영상에서 내건 조건입니다 — 범위(`scope`) · 대상(`target`) · 형식(`format`), 만들 때 지킬 것(`rules`), 발표에서 보여 줄 것(`present`). `story` 는 이 샘플이 고른 제주 이야기입니다.
-- 화면은 `brief.notice`(학습용 표시)를 주제 화면 맨 위에 늘 보여 줍니다.
-
-### GET /topics/coast
-
-바다 테마의 실외 여행지(위치가 있는 곳)를, 섬 가운데에서 본 방향으로 줄 세워 돌려줍니다. 북쪽(제주공항 쪽)에서 시작해 시계 방향으로 한 바퀴입니다.
-
-```json
-{
-  "sections": [ { "id": "north", "label": "북쪽 해안", "count": 3 } ],
-  "kinds": ["포구 · 항", "해변", "해안 명소"],
-  "items": [ { "...Spot 의 모든 값": "", "kind": "해변", "section": "north" } ],
-  "story": { "title": "해녀의 바다 낱말", "intro": "...", "words": [ { "word": "바당", "meaning": "바다" } ] },
-  "manners": ["해녀 작업장(불턱 · 탈의장)과 마을어장은 일터입니다. ... 보기만 합니다."],
-  "official": { "note": "운항 시간 · 요금 · 개방 여부는 이 화면에 적지 않았습니다. ...",
-                "links": [ { "label": "비짓제주 (제주관광공사)", "what": "관광지 개방 · 요금 · 섬 여객선 안내", "url": "https://www.visitjeju.net" } ] }
-}
-```
-
-- `sections` 는 늘 `north` · `east` · `south` · `west` 네 개입니다. `count` 는 그 구간의 곳 수.
-- `items[].kind` 는 이름으로 가립니다 — "포구 · 등대 · ○○항"이면 `포구 · 항`, "해수욕장 · 해변"이면 `해변`, 나머지는 `해안 명소`.
-- 한 번에 모두 옵니다(나눠 받지 않음). 구간 · 종류로 거르는 일은 화면이 합니다.
-- `story`(제주 이야기) · `manners`(보기만 할 곳) · `official`(공식 링크)는 기업의 조건이라 늘 함께 옵니다. 운항 시간 · 요금 · 개방 여부는 응답 어디에도 넣지 않습니다.
-
-### GET /topics/global
-
-| 쿼리 | 뜻 |
-|---|---|
-| `lang` | `en`(기본) · `zh-TW`(번체) · `zh`(간체) · `ja`. 모르는 값이면 영어로 돌려줍니다 |
-
-```json
-{
-  "lang": "en",
-  "langs": [ { "code": "en", "label": "English" } ],
-  "labels": { "why": "Why Jeju", "quiz": "Find your Jeju", "quiz_hint": "...", "result": "Your Jeju is",
-              "retry": "Start over", "picks": "Places to start with", "tips": "Good to know",
-              "detail": "See details", "more": "See more places like this", "korean_note": "...",
-              "menu": "Read the menu", "menu_hint": "...", "wrong": "Apps say", "map": "Open in Google Maps",
-              "korean": "Korean name", "seogwipo": "Seogwipo", "links": "Official sites", "learning": "Student project. ..." },
-  "hero": { "title": "...", "body": "..." },
-  "reasons": [ { "title": "...", "body": "..." } ],
-  "tips": [ { "title": "...", "body": "..." } ],
-  "themes": { "바다": "Sea" },
-  "picks": [ { "theme": "바다", "name": "Udo Island", "blurb": "...", "korean": "우도", "seogwipo": false,
-               "maps_url": "https://www.google.com/maps/search/?api=1&query=33.5,126.95", "spot": { "...Spot": "" } } ],
-  "menu": [ { "korean": "몸국", "roman": "Momguk", "wrong": "Body Soup", "name": "Gulfweed and pork soup", "what": "..." } ],
-  "links": [ { "label": "Visit Jeju (official tourism site)", "url": "https://www.visitjeju.net/en" } ],
-  "quiz": [ { "id": "q1", "text": "...", "options": [ { "theme": "바다", "label": "..." } ] } ]
-}
-```
-
-- `picks[].spot` 은 DB 에서 같은 이름으로 찾은 여행지입니다. 못 찾았거나 숨긴 곳이면 `null` 이고, 화면은 글만 보여 줍니다.
-- `picks[].korean` 은 우리말 이름(택시 · 식당에서 보여 주는 용도), `seogwipo` 는 서귀포시에 있는 곳인지, `maps_url` 은 좌표로 여는 구글 지도 주소입니다. 위치를 모르면 `maps_url` 은 `null` 이고 화면은 링크를 그리지 않습니다.
-- `menu` 는 번역 앱이 틀리는 제주 음식입니다. `wrong` 은 앱이 내놓는 틀린 이름(없으면 `null`), `name` · `what` 은 고른 말로 된 알맞은 이름과 설명입니다.
-- `links` 는 공식 사이트입니다(말에 따라 주소가 다릅니다). 입국 규정 · 버스 노선처럼 바뀌는 정보는 본문에 적지 않고 여기로 보냅니다.
-- `picks[].theme` 과 `quiz[].options[].theme` 은 우리말 테마 이름입니다. 화면은 가장 많이 고른 테마(같으면 먼저 고른 것)를 결과로 삼고, 그 테마의 `picks` 를 보여 줍니다. 보여 줄 이름은 `themes` 에서 찾습니다.
-
-### GET /topics/local
-
-| 쿼리 | 뜻 |
-|---|---|
-| `month` | 1~12. 없으면 한국 시각의 이번 달. 범위를 벗어나면 422 |
-
-```json
-{
-  "month": 11,
-  "notice": "학습용 결과물입니다(공식 안내가 아닙니다). ...",
-  "company": { "name": "탐라아라길 양조장", "where": "제주시 구좌읍", "name_story": "...", "history": ["..."],
-               "lineup": [ { "group": "꽃술 3종", "items": ["동백꽃", "유채꽃", "메밀꽃"] } ],
-               "source": "탐라아라길 양조장의 과제 소개 영상 (2026년 11월)", "confirm": "도수 · 원료 · ... 회사에 확인한 정보만 쓰세요." },
-  "flowers": [ { "id": "camellia", "name": "동백", "months": [12, 1, 2, 3], "story": "...", "in_bloom": false } ],
-  "drinks": [ { "id": "omegi", "name": "오메기술", "kind": "맑은 술(약주)", "strength": "13~16도 안팎 (만드는 곳마다 다름)",
-                "story": "...", "taste": "...", "pairing": ["옥돔구이", "빙떡"] } ],
-  "products": [ { "id": "bangeo", "name": "방어", "kind": "수산물", "area": "모슬포", "months": [11, 12, 1, 2],
-                  "note": "...", "in_season": true } ],
-  "breweries": [ { "id": "jeju-saemju", "name": "제주샘주", "area": "제주시", "town": "애월읍",
-                   "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "note": "..." } ]
-}
-```
-
-- `company` 는 주제를 낸 양조장의 소개입니다. 과제 소개 영상에 나온 것만 담았고, 도수 · 원료 · 판매처는 넣지 않았습니다(`confirm` 이 그 안내).
-- `flowers` 는 꽃술의 꽃 세 가지입니다. `in_bloom` 은 `month` 에 피는지. 순서는 바뀌지 않습니다.
-- `products` 는 `month` 에 제철인 것(`in_season` = true)이 앞에 옵니다.
-- `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.

@@ -1,39 +1,35 @@
-"""운영 확인용 주소 /status. 배포한 뒤 "무엇이 연결됐고 무엇이 빠졌는지"를 한눈에 봅니다."""
+"""운영 확인 /status: DB 에 닿는지 알려 주고, 키 값이나 오류 내용은 내보내지 않는지 확인합니다."""
 
-from config import settings
+import main
+from routers.system import repo_maker
 
 
-def test_status_reports_what_is_connected(client, monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+def test_status_ok_counts_coast_spots(client, repo):
+    main.app.dependency_overrides[repo_maker] = lambda: (lambda: repo)
     body = client.get("/status").json()
     assert body["database"] == "ok"
-    assert body["spots"] == 68
-    assert body["ai"] == "ai"
-    assert body["login"] == "off"  # 테스트에서는 Supabase 주소가 비어 있음
-    assert body["photos"] == 55
+    assert body["coast_spots"] == 6
+    assert body["error"] is None
+    # 테스트에서는 키를 비워 두므로 '없음'으로 나옴 (conftest.no_real_keys)
+    assert body["supabase_url"] is False and body["service_role_key"] is False
 
 
-def test_status_without_ai_key_says_rule(client):
-    assert client.get("/status").json()["ai"] == "rule"
+def test_status_reports_error_kind_without_message(client):
+    def broken():
+        raise RuntimeError("secret-looking-value-should-not-leak")
+
+    main.app.dependency_overrides[repo_maker] = lambda: broken
+    res = client.get("/status")
+    assert res.status_code == 200  # 서버는 죽지 않고 알려 줌
+    body = res.json()
+    assert body == {"database": "error", "coast_spots": None, "supabase_url": False, "service_role_key": False, "error": "RuntimeError"}
+    assert "secret" not in res.text
 
 
-def test_status_never_shows_secret_values(client, monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key", "super-secret-key")
-    monkeypatch.setattr(settings, "supabase_service_role_key", "another-secret")
-    text = client.get("/status").text
-    assert "super-secret-key" not in text and "another-secret" not in text
+def test_status_without_keys_is_error_not_500():
+    """키가 없으면 진짜 repo 를 만들다 실패 → 500 이 아니라 database: error"""
+    from fastapi.testclient import TestClient
 
-
-def test_status_survives_a_broken_database(client):
-    import main
-    from repo import get_repo
-
-    class BrokenRepo:
-        def list_spots(self, **kwargs):
-            raise RuntimeError("connection refused")
-
-    main.app.dependency_overrides[get_repo] = lambda: BrokenRepo()
-    response = client.get("/status")
-    assert response.status_code == 200  # 고장 났을 때 보려고 만든 주소라, 스스로는 죽지 않아야 합니다
-    assert response.json()["database"] == "error"
-    assert response.json()["spots"] is None
+    res = TestClient(main.app).get("/status")
+    assert res.status_code == 200
+    assert res.json()["database"] == "error"

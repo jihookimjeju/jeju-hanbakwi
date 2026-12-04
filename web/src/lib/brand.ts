@@ -1,23 +1,34 @@
 // 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
 export const BRAND = {
-  name: "제주 한 바퀴",
-  tagline: "AI와 함께 짜는 나만의 제주 여행",
+  name: "제주바당풍덩",
+  tagline: "가기 전에 미리 풍덩, 제주 해안 미리 보기",
   description:
-    "날씨와 취향에 맞는 제주 관광지를 찾고, AI가 일자별 여행 일정을 짜 드려요.",
-  greeting: "어디로 한 바퀴 돌까요?",
+    "제주 해변과 포구를 사진과 3D 로 먼저 둘러보고, 직접 와서 풍덩 빠져 보세요.",
+  greeting: "어느 바당에 풍덩할까요?",
 };
 
-// 기업 주제 화면 맨 위에 늘 보이는 표시. 서버(brief.notice)가 같은 글을 주지만, 서버를 못 불러와도 보여야 해서 여기에도 둡니다.
-export const LEARNING_NOTICE = "학습용 결과물입니다. 공식 안내가 아닙니다.";
+// 기업 과제(트윈쉽스) '제주 해안 관광, 미리 보고 즐기기' 화면의 문구
+export const COAST = {
+  title: "바당 미리 보기",
+  tagline: "가기 전에 먼저 걷고, 줍고, 떠 보는 제주 바다",
+  description:
+    "제주 해안을 3D 로 미리 둘러보고, 아바타로 줍깅 · 물질 · 서핑 · 요트를 해 보세요. 마음에 들면 직접 와서 해 보는 거예요.",
+  learningNote: "학습용 결과물입니다 — 트윈쉽스 과제 '제주 해안 관광, 미리 보고 즐기기'를 위해 만든 교육용 화면이에요.",
+  storyNote: "이 화면이 담은 제주 이야기: 해녀와 제주어",
+};
 
-// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
-export const NAV_ITEMS = [
-  { href: "/", label: "홈", icon: "home" },
-  { href: "/explore", label: "탐색", icon: "compass" },
-  { href: "/planner", label: "AI 플래너", icon: "sparkles" },
-  { href: "/topics", label: "기업 주제", icon: "building" },
-  { href: "/my", label: "내 여행", icon: "heart" },
-] as const;
 
-// 관리자(/me 의 is_admin)에게만 메뉴 끝에 더해 보이는 항목. 숨기는 것은 편의일 뿐, 막는 일은 서버가 합니다.
-export const ADMIN_NAV_ITEM = { href: "/admin", label: "관리자", icon: "shield" } as const;
+// 풍덩이 챗봇 문구 (components/ChatBot.tsx)
+export const CHAT = {
+  name: "풍덩이",
+  tagline: "제주 바다라면 뭐든지 물어보세요",
+  greeting: "안녕하세요, 풍덩이예요! 🐬 바다, 레저, 줍깅, 해녀, 추천 장소… 제주 바다라면 뭐든지 물어봐 주세요. 원하면 하루 코스도 짜 드릴게요!",
+  note: "학습용 AI 안내예요. 운항 · 요금 · 개방 여부는 공식 링크에서, 안전은 현장 안내와 전문가 확인이 우선이에요.",
+  anonFree: "처음 3번은 로그인 없이 무료예요",
+  privacyNote: "무료 횟수를 세려고 기기 번호 · IP 를 해시로만 기록해요.",
+  privacyLink: "개인정보 처리방침",
+  withdraw: "동의 철회",
+  withdrawAsk: "동의를 철회하면 동의 기록과 내 풍덩이 이용 기록이 지워지고 로그아웃돼요. 계속할까요?",
+  usedUpAnon: "무료 3번을 다 썼어요. 구글로 로그인하면 3번 더, 아래에 내 Gemini 키를 넣으면 계속 물어볼 수 있어요.",
+  keyNote: "무료 3번을 다 쓰면 내 키로 계속 물어볼 수 있어요. 키는 이 브라우저에만 저장되고, 서버는 답할 때만 쓰고 저장하지 않아요.",
+};

@@ -1,0 +1,592 @@
+{
+ "source": "© OpenStreetMap 기여자 (ODbL)",
+ "radiusMeters": 1000,
+ "fetched": "2026-11-30",
+ "toilets": [
+  {
+   "id": "n10694705383",
+   "lat": 33.509283,
+   "lon": 126.474633,
+   "name": "도두대경(2층 포함)",
+   "spot": "dodu",
+   "meters": 261,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705280",
+   "lat": 33.50961,
+   "lon": 126.47776,
+   "name": "신사수항",
+   "spot": "dodu",
+   "meters": 454,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705382",
+   "lat": 33.506056,
+   "lon": 126.469044,
+   "name": "도두봉 섬머리",
+   "spot": "dodu",
+   "meters": 471,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705381",
+   "lat": 33.506834,
+   "lon": 126.467231,
+   "name": "도두봉공원",
+   "spot": "dodu",
+   "meters": 628,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705384",
+   "lat": 33.504376,
+   "lon": 126.466796,
+   "name": "도두 오래물",
+   "spot": "dodu",
+   "meters": 729,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705363",
+   "lat": 33.502809,
+   "lon": 126.466941,
+   "name": "마트클럽",
+   "spot": "dodu",
+   "meters": 804,
+   "wheelchair": false
+  },
+  {
+   "id": "n11443316835",
+   "lat": 33.390026,
+   "lon": 126.235681,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 63,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705434",
+   "lat": 33.390023,
+   "lon": 126.236042,
+   "name": "금능해수욕장",
+   "spot": "geumneung",
+   "meters": 97,
+   "wheelchair": true
+  },
+  {
+   "id": "n6177975885",
+   "lat": 33.390062,
+   "lon": 126.237478,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 230,
+   "wheelchair": true
+  },
+  {
+   "id": "n6177929885",
+   "lat": 33.389045,
+   "lon": 126.240505,
+   "name": "공중화장실",
+   "spot": "geumneung",
+   "meters": 522,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705435",
+   "lat": 33.38961,
+   "lon": 126.228909,
+   "name": "금능리포구(도시계획과)",
+   "spot": "geumneung",
+   "meters": 567,
+   "wheelchair": true
+  },
+  {
+   "id": "n6172492485",
+   "lat": 33.556782,
+   "lon": 126.760425,
+   "name": "공중화장실",
+   "spot": "gimnyeong",
+   "meters": 134,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705423",
+   "lat": 33.556894,
+   "lon": 126.760453,
+   "name": "김녕해수욕장",
+   "spot": "gimnyeong",
+   "meters": 135,
+   "wheelchair": true
+  },
+  {
+   "id": "n3788452192",
+   "lat": 33.557618,
+   "lon": 126.760269,
+   "name": "공중화장실",
+   "spot": "gimnyeong",
+   "meters": 136,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705424",
+   "lat": 33.554191,
+   "lon": 126.762718,
+   "name": "김녕119지역센터",
+   "spot": "gimnyeong",
+   "meters": 465,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694695991",
+   "lat": 33.558695,
+   "lon": 126.754226,
+   "name": "해녀작업장",
+   "spot": "gimnyeong",
+   "meters": 481,
+   "wheelchair": true
+  },
+  {
+   "id": "n12642190622",
+   "lat": 33.449811,
+   "lon": 126.304922,
+   "name": "공중화장실",
+   "spot": "gwakji",
+   "meters": 132,
+   "wheelchair": false
+  },
+  {
+   "id": "w375204188",
+   "lat": 33.449808,
+   "lon": 126.304904,
+   "name": "공중화장실",
+   "spot": "gwakji",
+   "meters": 133,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705457",
+   "lat": 33.451744,
+   "lon": 126.307074,
+   "name": "곽지과물해변통시",
+   "spot": "gwakji",
+   "meters": 209,
+   "wheelchair": true
+  },
+  {
+   "id": "n6179999086",
+   "lat": 33.451783,
+   "lon": 126.30709,
+   "name": "공중화장실",
+   "spot": "gwakji",
+   "meters": 213,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705455",
+   "lat": 33.448519,
+   "lon": 126.303088,
+   "name": "곽지해수욕장서측(관광진흥과)",
+   "spot": "gwakji",
+   "meters": 328,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705456",
+   "lat": 33.455961,
+   "lon": 126.306503,
+   "name": "곽지해수욕장",
+   "spot": "gwakji",
+   "meters": 569,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694695995",
+   "lat": 33.542853,
+   "lon": 126.670059,
+   "name": "함덕해수욕장 관리센터 (관리사무소앞)",
+   "spot": "hamdeok",
+   "meters": 100,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694695996",
+   "lat": 33.542412,
+   "lon": 126.670022,
+   "name": "함덕해수욕장 관리센터 (관리사무소)",
+   "spot": "hamdeok",
+   "meters": 115,
+   "wheelchair": true
+  },
+  {
+   "id": "n2141984002",
+   "lat": 33.542839,
+   "lon": 126.670587,
+   "name": "공중화장실",
+   "spot": "hamdeok",
+   "meters": 148,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694695997",
+   "lat": 33.54285,
+   "lon": 126.671859,
+   "name": "함덕해수욕장 관리센터 (관리사무소 동쪽)",
+   "spot": "hamdeok",
+   "meters": 265,
+   "wheelchair": true
+  },
+  {
+   "id": "w596749957",
+   "lat": 33.540203,
+   "lon": 126.668139,
+   "name": "공중화장실",
+   "spot": "hamdeok",
+   "meters": 321,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694695998",
+   "lat": 33.5402,
+   "lon": 126.66808,
+   "name": "함덕오일시장",
+   "spot": "hamdeok",
+   "meters": 323,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705389",
+   "lat": 33.539896,
+   "lon": 126.670501,
+   "name": "대명홈마트",
+   "spot": "hamdeok",
+   "meters": 372,
+   "wheelchair": false
+  },
+  {
+   "id": "n2141984004",
+   "lat": 33.544511,
+   "lon": 126.674149,
+   "name": "공중화장실",
+   "spot": "hamdeok",
+   "meters": 506,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705302",
+   "lat": 33.544339,
+   "lon": 126.674238,
+   "name": "서우봉해변 야영장",
+   "spot": "hamdeok",
+   "meters": 508,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694695999",
+   "lat": 33.545864,
+   "lon": 126.661504,
+   "name": "함덕어촌정주어항",
+   "spot": "hamdeok",
+   "meters": 764,
+   "wheelchair": true
+  },
+  {
+   "id": "w375201003",
+   "lat": 33.393913,
+   "lon": 126.239843,
+   "name": "공중화장실",
+   "spot": "hyeopjae",
+   "meters": 17,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694695987",
+   "lat": 33.393295,
+   "lon": 126.238943,
+   "name": "협재해수욕장",
+   "spot": "hyeopjae",
+   "meters": 126,
+   "wheelchair": true
+  },
+  {
+   "id": "n6177900485",
+   "lat": 33.393202,
+   "lon": 126.238904,
+   "name": "공중화장실",
+   "spot": "hyeopjae",
+   "meters": 135,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705209",
+   "lat": 33.497518,
+   "lon": 126.452945,
+   "name": "이호테우해변(상황실1층)",
+   "spot": "iho",
+   "meters": 103,
+   "wheelchair": true
+  },
+  {
+   "id": "n3786969145",
+   "lat": 33.497908,
+   "lon": 126.453395,
+   "name": "공중화장실",
+   "spot": "iho",
+   "meters": 130,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694695988",
+   "lat": 33.497479,
+   "lon": 126.449703,
+   "name": "현사어촌정주어항",
+   "spot": "iho",
+   "meters": 221,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705211",
+   "lat": 33.50009,
+   "lon": 126.45497,
+   "name": "이호비치",
+   "spot": "iho",
+   "meters": 360,
+   "wheelchair": false
+  },
+  {
+   "id": "n7106473485",
+   "lat": 33.500077,
+   "lon": 126.455065,
+   "name": "공중화장실",
+   "spot": "iho",
+   "meters": 366,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705175",
+   "lat": 33.498407,
+   "lon": 126.458412,
+   "name": "제주시농협 서부지점",
+   "spot": "iho",
+   "meters": 596,
+   "wheelchair": false
+  },
+  {
+   "id": "n6185439185",
+   "lat": 33.496693,
+   "lon": 126.441761,
+   "name": "공중화장실",
+   "spot": "iho",
+   "meters": 961,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705409",
+   "lat": 33.496809,
+   "lon": 126.441601,
+   "name": "내도운동장",
+   "spot": "iho",
+   "meters": 973,
+   "wheelchair": true
+  },
+  {
+   "id": "w373872310",
+   "lat": 33.244707,
+   "lon": 126.41359,
+   "name": "공중화장실",
+   "spot": "jungmun",
+   "meters": 243,
+   "wheelchair": false
+  },
+  {
+   "id": "w242445984",
+   "lat": 33.245009,
+   "lon": 126.414283,
+   "name": "공중화장실",
+   "spot": "jungmun",
+   "meters": 305,
+   "wheelchair": false
+  },
+  {
+   "id": "n5808717694",
+   "lat": 33.251046,
+   "lon": 126.413308,
+   "name": "공중화장실",
+   "spot": "jungmun",
+   "meters": 706,
+   "wheelchair": false
+  },
+  {
+   "id": "w242444684",
+   "lat": 33.24471,
+   "lon": 126.419511,
+   "name": "공중화장실",
+   "spot": "jungmun",
+   "meters": 792,
+   "wheelchair": false
+  },
+  {
+   "id": "n4258567660",
+   "lat": 33.325807,
+   "lon": 126.842442,
+   "name": "공중화장실",
+   "spot": "pyoseon",
+   "meters": 599,
+   "wheelchair": false
+  },
+  {
+   "id": "w1292590660",
+   "lat": 33.323699,
+   "lon": 126.842358,
+   "name": "공중화장실",
+   "spot": "pyoseon",
+   "meters": 644,
+   "wheelchair": true
+  },
+  {
+   "id": "w1292606388",
+   "lat": 33.32172,
+   "lon": 126.843091,
+   "name": "공중화장실",
+   "spot": "pyoseon",
+   "meters": 813,
+   "wheelchair": true
+  },
+  {
+   "id": "w1292596111",
+   "lat": 33.321015,
+   "lon": 126.842817,
+   "name": "공중화장실",
+   "spot": "pyoseon",
+   "meters": 842,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705468",
+   "lat": 33.52559,
+   "lon": 126.584226,
+   "name": "감수탕",
+   "spot": "samyang",
+   "meters": 85,
+   "wheelchair": false
+  },
+  {
+   "id": "n3788704029",
+   "lat": 33.525572,
+   "lon": 126.584171,
+   "name": "공중화장실",
+   "spot": "samyang",
+   "meters": 90,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705311",
+   "lat": 33.525714,
+   "lon": 126.586899,
+   "name": "삼양해수욕장",
+   "spot": "samyang",
+   "meters": 179,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705317",
+   "lat": 33.523183,
+   "lon": 126.587869,
+   "name": "삼양동 유적지",
+   "spot": "samyang",
+   "meters": 411,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705318",
+   "lat": 33.522833,
+   "lon": 126.588235,
+   "name": "삼양동 유적관리사무소",
+   "spot": "samyang",
+   "meters": 463,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705313",
+   "lat": 33.521736,
+   "lon": 126.58751,
+   "name": "삼양파출소",
+   "spot": "samyang",
+   "meters": 528,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705306",
+   "lat": 33.529406,
+   "lon": 126.589066,
+   "name": "샛도리물",
+   "spot": "samyang",
+   "meters": 534,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705315",
+   "lat": 33.527281,
+   "lon": 126.576329,
+   "name": "삼양3동공중화장실",
+   "spot": "samyang",
+   "meters": 816,
+   "wheelchair": true
+  },
+  {
+   "id": "n10694705316",
+   "lat": 33.529477,
+   "lon": 126.593703,
+   "name": "삼양동버스회차지",
+   "spot": "samyang",
+   "meters": 895,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705312",
+   "lat": 33.532026,
+   "lon": 126.591556,
+   "name": "삼양포구",
+   "spot": "samyang",
+   "meters": 905,
+   "wheelchair": true
+  },
+  {
+   "id": "w1495685519",
+   "lat": 33.42364,
+   "lon": 126.929701,
+   "name": "공중화장실",
+   "spot": "seopjikoji",
+   "meters": 127,
+   "wheelchair": false
+  },
+  {
+   "id": "n9810751700",
+   "lat": 33.252391,
+   "lon": 126.62283,
+   "name": "공중화장실",
+   "spot": "soesokkak",
+   "meters": 46,
+   "wheelchair": false
+  },
+  {
+   "id": "n10694705218",
+   "lat": 33.556751,
+   "lon": 126.795093,
+   "name": "공중화장실",
+   "spot": "woljeong",
+   "meters": 84,
+   "wheelchair": true
+  },
+  {
+   "id": "n13823010516",
+   "lat": 33.555048,
+   "lon": 126.798213,
+   "name": "공중화장실",
+   "spot": "woljeong",
+   "meters": 316,
+   "wheelchair": true
+  }
+ ]
+}

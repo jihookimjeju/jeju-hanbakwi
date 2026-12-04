@@ -1,63 +1,117 @@
-# 제주 한 바퀴
+# 제주바당풍덩
 
-날씨와 취향에 맞춰 제주 여행 일정을 짜 주는 AI 여행 플래너.
-웹과 앱이 **같은 서버, 같은 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 수업용 샘플입니다.
+제주 해변과 포구를 **사진 · 지도 · 3D** 로 먼저 둘러보고, 직접 와서 풍덩 빠져 보게 돕는 여행 서비스입니다. (교재 '제주 한 바퀴'를 내 주제로 바꾼 `my-jeju` 브랜치)
+화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들며 완성했습니다.
+
+## 목차
+
+1. [무엇을 만들었나](#무엇을-만들었나)
+2. [제출물 — 영상 · 포트폴리오 · 배포 주소 · QR](#제출물--영상--포트폴리오--배포-주소--qr)
+3. [다시 열었을 때 — 빠른 시작](#다시-열었을-때--빠른-시작)
+4. [문서](#문서) · [일차별 브랜치](#일차별-브랜치) · [지키는 규칙](#지키는-규칙)
+5. [처음 실행하기 (자세히)](#처음-실행하기) · [VS Code 에서 작업하기](#vs-code-에서-작업하기)
+6. [내 주제로 바꾸기](#내-주제로-바꾸기--두-가지만) · [쓰는 외부 서비스](#쓰는-외부-서비스-모두-무료-등급)
+
+## 무엇을 만들었나
+
+| 화면 (웹 · 앱 같은 구성) | 하는 일 |
+|---|---|
+| 홈 | 서비스 소개와 어디로 갈지 고르기 |
+| 해안 지도 | 해변 · 포구 16곳을 지도와 사진으로 보기, 줍깅 좋은 곳 · 돌고래 보이는 곳 걸러 보기 |
+| 바당마당 | 3D 바다에서 줍깅 · 물질 · 서핑 · 요트 · 스노쿨을 미리 해 보기 (웹은 '함께 보기'로 접속자끼리 위치 공유) |
+| 바다 이야기 | 해녀 문화 · 제주 바다 이야기 · 축제 |
+| 바다 지키기 | 안전 · 매너, 해변별 줍깅 코스와 쓰레기 버리는 곳 |
+| 🐬 풍덩이 (챗봇) | 해양레저 · 줍깅 · 해녀 · 좋은 달을 물으면 Gemini 가 답함. **로그인 없이 처음 3번 무료**, 그 뒤는 로그인(3번 더) 또는 내 Gemini 키 |
 
 ```
-[web  Next.js] ─┐                     ┌─ Supabase (PostgreSQL · 구글 로그인)
-                ├─→ [api  FastAPI] ───┼─ Gemini (AI 일정)
-[app  Flutter] ─┘                     └─ Open-Meteo (날씨)
-
-[api/tools/sync_spots.py]  한국관광공사 TourAPI → 우리 기준으로 고치기 → DB 에 넣기
+[web  Next.js] ─┐
+                ├─→ [api  FastAPI] ──→ Supabase (PostgreSQL · 구글 로그인)
+[app  Flutter] ─┘            └──────→ Gemini (풍덩이 답)
 ```
 
 | 폴더 | 내용 |
 |---|---|
 | `web/` | 웹 화면 (Next.js, Tailwind) |
-| `app/` | 앱 화면 (Flutter — 안드로이드 · 웹) |
-| `api/` | 서버 (FastAPI) · 데이터 가져오기 도구 · 테스트 |
+| `app/` | 앱 화면 (Flutter) — 웹의 다섯 메뉴를 옮긴 것. 실행법은 [app/README.md](app/README.md) |
+| `api/` | 서버 (FastAPI) · 테스트 |
 | `supabase/` | DB 테이블 정의 (SQL) |
 | `docs/` | 문서 (아래 "문서" 표) |
 | `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
 
-## 제출물 — 영상 · 포트폴리오 · 배포 주소
-
-최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다.
+## 제출물 — 영상 · 포트폴리오 · 배포 주소 · QR
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | 기능 구현 · 소개 영상 (1분 47초, 음성 해설 · 자막) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
-| 2 | 포트폴리오 (PDF 31쪽) | [portfolio/jeju_portfolio.pdf](portfolio/jeju_portfolio.pdf) |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-web.vercel.app> · 서버 <https://jeju-hanbakwi-api.vercel.app/docs> · [QR 그림](portfolio/qr_web.png) |
-| 4 | 포트폴리오 pptx (38장) | [portfolio/jeju_portfolio.pptx](portfolio/jeju_portfolio.pptx) |
+| 1 | 포트폴리오 PPT 파일 | ⏳ 아직 없음 — 만들면 `portfolio/` 폴더에 넣고 이 표에 링크를 답니다 |
+| 2 | 기능 소개 영상 파일 | ⏳ 아직 없음 — 만들면 `portfolio/` 폴더에 넣고 이 표에 링크를 답니다 |
+| 3 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) · 서버 <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
+| 4 | 배포 주소의 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
 
-<img src="portfolio/qr_web.png" alt="웹으로 가는 QR 코드" width="180">
+<img src="portfolio/qr_web.png" alt="배포한 웹으로 가는 QR 코드" width="180">
+
+- 주소 확인: 2026-12-04 에 웹 · 서버 `/health` 가 모두 응답(200)했습니다. 미리 보기 배포 주소는 브랜치마다 달라서, 정식 주소로 바꾸면 QR 도 다시 만들어야 합니다.
+- QR 그림은 주소를 다시 읽어 맞는지까지만 확인했고, ⏳ 휴대폰으로 찍어 보는 확인은 아직 못 했습니다.
+
+## 다시 열었을 때 — 빠른 시작
+
+처음이 아니라 **이미 설치해 둔 PC 에서 다시 켜는 순서**입니다. (설치가 안 되어 있으면 아래 [처음 실행하기](#처음-실행하기))
+
+**방법 A. 배포된 것 바로 보기** — 설치 없이 위 웹 주소(또는 QR)를 엽니다. 서버가 한동안 잠들어 있으면 첫 화면이 몇 초 늦을 수 있습니다.
+
+**방법 B-1. 한 줄로 켜고 끄기** — 저장소 폴더에서 PowerShell 로:
+
+```powershell
+.\start.ps1    # 서버(8000) + 웹(3000)을 뒤에서 켜고 브라우저를 엽니다 (처음이면 설치도 해 줌)
+.\stop.ps1     # 끄기
+```
+
+**방법 B-2. 직접 켜기** — 터미널(PowerShell) 두 개를 엽니다.
+
+```powershell
+# 터미널 1: 서버 (http://localhost:8000/docs)
+cd C:\work\jeju\jeju-hanbakwi\api
+.venv\Scripts\activate
+uvicorn main:app --reload
+```
+
+```powershell
+# 터미널 2: 웹 (http://localhost:3000)
+cd C:\work\jeju\jeju-hanbakwi\web
+npm run dev
+```
+
+1. 서버를 먼저, 웹을 나중에 켭니다. 서버가 꺼져 있어도 웹은 샘플 데이터로 열리고, 풍덩이는 '서버가 꺼져 있어요'를 보여 줍니다.
+2. 브라우저에서 `http://localhost:3000` → 오른쪽 아래 🐬 풍덩이를 눌러 물어봅니다.
+3. 앱은 서버를 켠 뒤 `cd app` → `flutter run -d chrome --dart-define-from-file=env.json` (자세한 것은 [app/README.md](app/README.md)).
+4. 고친 뒤 확인: `api` 에서 `pytest`, `web` 에서 `npm run lint` · `npx tsc --noEmit` · `npm test` · `npm run build`, `app` 에서 `flutter analyze` · `flutter test`.
+
+막힐 때:
+
+| 증상 | 확인할 것 |
+|---|---|
+| `uvicorn` 을 못 찾음 | `.venv\Scripts\activate` 를 했는지 (프롬프트 앞에 `(.venv)`) |
+| 웹 3000 이 이미 사용 중 | 다른 `npm run dev` 가 켜져 있는지 → 끄거나 그 주소를 그대로 씀 |
+| 풍덩이가 '서버가 꺼져 있거나 닿지 않아요' | 서버(8000)가 켜져 있는지, `web/.env.local` 의 `NEXT_PUBLIC_API_URL=http://localhost:8000` |
+| 풍덩이가 '간단 안내'만 함 | `api/.env` 의 `GEMINI_API_KEY` 가 비어 있음 (없어도 정해진 안내로 답함) |
+| 풍덩이가 '사용 기록을 확인하지 못했어요'(503) | DB 에 `supabase/migrations/005`, `006` 을 실행했는지, Supabase 에 닿는지 |
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
-| [시작하는 방법](docs/start.md) | 배포된 웹 · 앱 써 보기, 로컬에서 전부 켜기, 매일 다시 켜는 순서 |
-| [앱 실행하기](docs/app-run.md) | 크롬 · 에뮬레이터(Android Studio 로 만들기) · 실제 폰으로 앱 켜기, 막힐 때 |
 | [구조와 설계](docs/architecture.md) | 층 나누기, 쓰인 설계 패턴, 자료가 흐르는 길, 테스트 전략 |
 | [API 명세](docs/api.md) | 서버 주소와 응답 모양 (웹·앱이 함께 쓰는 약속) |
 | [화면·디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
-| [3D 지도와 판타지 지도](docs/3d-map.md) | 한라산 지형에 블렌더 모델을 올린 3D 지도, 제주도 전체를 블렌더 모델로 만든 판타지 지도 — 화면 캡처, 만든 방법, 앱에 띄우기 |
 | [배포 안내](docs/deploy.md) | Supabase + Vercel 무료 등급에 올리는 순서 |
 | [운영과 수정](docs/operations.md) | 올린 뒤 살펴보기, 데이터 바꾸기, "이걸 바꾸려면 어디를", 사고 대응 |
-| [일차별 브랜치](docs/steps.md) | `step-1` ~ `step-7` 쓰는 방법 |
-| [실측 테스트](docs/live-test.md) | 배포 서버 · 배포 웹 · 앱(에뮬레이터)을 실제로 돌려 본 결과와 화면 캡처 (2026-11-26, 11-27 다시 실측) |
+| [일차별 브랜치](docs/steps.md) | `step-1` ~ `step-6` 쓰는 방법 |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고 무엇이 남았는지 |
 | [코드 분석 기록](docs/code-analysis-2026-11-20.md) | 고친 것, 보류·기각한 것과 이유 |
-| [편의 시설 데이터](docs/places.md) | 숙소 · 게스트하우스 · 병원 · 약국 · 편의점 · 교통 120곳 — 넣는 방법, 지켜지는 규칙, 출처와 한계 |
-| [추천 식당 데이터](docs/restaurants.md) | 한식 · 해산물 · 고기구이 · 국수 · 카페 100곳과 상세 화면의 "근처 추천 식당" — 중복을 빼는 방법, 넣는 방법, 출처와 한계 |
-| [기업 주제 샘플](docs/topics.md) | 기업이 낸 질문 세 가지(해안 미리 보기 · 외국인용 소개 · 술과 특산품)를 지금 데이터로 풀어 본 샘플 — 좁힌 방법, 코드 위치, 한계 |
 | [사진 출처](docs/photo-credits.md) | 샘플 사진의 저작자와 라이선스 |
-| [관리자 화면에서 사진 바꾸기](docs/CHECKLIST.md#관리자-웹-화면에서-사진-바꾸기-2026-11-26) | 여행지 수정 창에서 지금 사진을 다른 사진으로 — 미리 보기, 출처 함께 교체, 화면 그림 |
 
 ## 일차별 브랜치
 
-`step-1` ~ `step-6` 은 각 일차 수업이 끝났을 때의 상태이고, `step-7`(= `main`)은 심화(커서 페이징과 관리자 화면)까지 넣은 완성본입니다. 전날 다 못 끝냈으면 그날 브랜치에서 다시 시작할 수 있습니다. 쓰는 방법은 [docs/steps.md](docs/steps.md).
+`main` 은 완성본이고, `step-1` ~ `step-6` 은 각 일차 수업이 끝났을 때의 상태입니다. 전날 다 못 끝냈으면 그날 브랜치에서 다시 시작할 수 있습니다. 쓰는 방법은 [docs/steps.md](docs/steps.md).
 
 | 브랜치 | 그날까지 있는 것 |
 |---|---|
@@ -66,25 +120,22 @@
 | `step-3` | 외부 데이터 가공·적재, 날씨, 웹과 서버 연결 |
 | `step-4` | 구글 로그인, 찜 |
 | `step-5` | AI 일정, 일정 저장, 앱 홈·탐색·상세 |
-| `step-6` | 앱 로그인·찜·AI 플래너 |
-| `step-7` | 심화: 모든 목록의 커서 페이징, 관리자 화면 (= `main`) |
+| `step-6` | 앱 로그인·찜·AI 플래너 (= `main`) |
 
 ## 지키는 규칙
 
-1. 화면(web, app)은 DB·AI·외부 API 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.**
-2. **로그인만 예외**입니다. 화면이 Supabase 로 구글 로그인을 하고, 받은 토큰을 서버에 보내 확인받습니다.
-3. **비밀 키는 `api/.env` 에만** 둡니다. `.env` 파일은 git 에 올라가지 않습니다.
-   - 사용자가 설정 화면에 넣는 **자기 AI 키**는 그 사람의 기기에만 두고(웹: 브라우저 저장소, 앱: 기기 보안 저장소), 일정 요청 때만 서버로 보냅니다. 서버는 저장하지도 로그에 남기지도 않습니다.
-4. 외부 데이터는 미리 받아 **우리 기준으로 고쳐 DB 에** 둡니다.
+1. 화면(web, app)은 DB · AI · 외부 API 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.** 예외는 구글 로그인과, 웹 바당마당 '함께 보기'의 실시간 접속자 표시(Supabase Presence)뿐입니다.
+2. **비밀 키는 `api/.env` 에만** 둡니다. `.env` 파일은 git 에 올라가지 않습니다. 풍덩이에서 사용자가 넣는 **자기 Gemini 키**는 그 사람 기기에만 두고, 물을 때만 서버로 보냅니다(서버는 저장하지 않음).
+3. 풍덩이 무료 3번은 **로그인 없이도** 셉니다. 접속 IP 와 기기 임의 id 는 원본이 아니라 **해시로만** 기록합니다.
 
 ## 처음 실행하기
 
-준비물: Node.js 22 이상 · Python 3.12 이상 · Flutter 3.35 이상 · Supabase 프로젝트
+준비물: Node.js 22 이상 · Python 3.12 이상 · Supabase 프로젝트
 폴더는 `C:\work\jeju-hanbakwi` 처럼 **영문 경로**에 두세요.
 
 ### 1. DB 만들기
 
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 002) 붙여 넣고 실행합니다.
+Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 006) 붙여 넣고 실행합니다. (005 는 풍덩이 사용 기록, 006 은 로그인 없는 무료 3번) 이어서 [`supabase/seed_step2.sql`](supabase/seed_step2.sql)(임시 관광지 12건)과 [`supabase/seed_coast.sql`](supabase/seed_coast.sql)(해안 장소 16곳)을 실행합니다.
 
 ### 2. 서버 (api)
 
@@ -94,45 +145,42 @@ python -m venv .venv
 .venv\Scripts\activate            # macOS·Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
 copy .env.example .env            # 그다음 .env 를 열어 값을 채웁니다
-python -m tools.sync_spots --sample   # 샘플 관광지 68건 넣기 (사진 포함)
 uvicorn main:app --reload
 ```
 
 `http://localhost:8000/docs` 에서 주소를 직접 눌러 볼 수 있습니다. 테스트는 `pytest`.
+
+### 2-1. 로컬 도커 DB 로 해 보기 (Supabase 없이, 제주바당풍덩 해안 장소 16곳 포함)
+
+Docker Desktop 을 켠 뒤, 저장소 맨 위 폴더에서:
+
+```powershell
+docker compose -f dev/docker-compose.yml up -d
+```
+
+처음 만들 때 001 → 002 → 003(해안 장소 표) → 004(돌고래 안내 칸)가 자동으로 실행됩니다. 이어서 데이터를 넣습니다.
+
+```powershell
+Get-Content supabase/seed_step2.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres
+Get-Content supabase/seed_coast.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres
+```
+
+`api/.env` 에는 `SUPABASE_URL=http://localhost:54321`, `SUPABASE_SERVICE_ROLE_KEY=local.dev.key` 를 넣고 서버를 켭니다.
+확인: `http://localhost:8000/coast/spots` (해안 장소 16곳), `?dolphin=true` 면 돌고래 보이는 곳만. 끌 때는 `docker compose -f dev/docker-compose.yml down`(데이터는 남음).
+
+해안 장소 데이터를 고쳤다면(웹의 `src/lib/coast-data.ts` 등) `web` 폴더에서 `node scripts/export-coast-seed.mjs` 로 `supabase/seed_coast.sql` 을 다시 만들고 위 명령으로 다시 넣습니다.
+이미 만들어 둔 도커 DB 에 003 · 004 가 없으면 `Get-Content supabase/migrations/003_coast.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres` 처럼 003 · 004 를 차례로 한 번씩 실행합니다.
 
 ### 3. 웹 (web)
 
 ```bash
 cd web
 npm install
-copy .env.local.example .env.local
+copy .env.local.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:8000 을 채웁니다
 npm run dev
 ```
 
 `http://localhost:3000`
-
-### 4. 앱 (app)
-
-**서버(2번)를 먼저 켜 둡니다.** 앱은 서버가 없으면 "서버에 연결할 수 없어요"만 보여 줍니다.
-
-```bash
-cd app
-flutter pub get
-copy env.example.json env.json
-
-# 크롬으로 (가장 빠름)
-flutter run -d chrome --dart-define-from-file=env.json
-
-# 에뮬레이터로 (에뮬레이터를 먼저 켜 둠)
-flutter emulators                      # 만들어 둔 에뮬레이터 이름 보기
-flutter emulators --launch <이름>      # 켜기
-flutter devices                        # emulator-5554 같은 줄이 보이면 켜진 것
-flutter run --dart-define-from-file=env.json
-```
-
-- `env.json` 은 그대로 두면 됩니다. `API_URL` 이 `http://10.0.2.2:8000` 이면 에뮬레이터는 그 주소(에뮬레이터 안에서 본 내 PC)를, 크롬은 알아서 `http://localhost:8000` 을 부릅니다.
-- 코드는 VS Code 에서 작성하고, 에뮬레이터는 Android Studio 의 Device Manager 로 한 번만 만들어 둡니다.
-- **Android Studio 설치 · 에뮬레이터 만들기 · VS Code 와 명령어로 켜기 · 실제 폰 연결 · 막힐 때**는 [앱 실행하기](docs/app-run.md)에 화면 순서대로 적어 두었습니다.
 
 ## VS Code 에서 작업하기
 
@@ -142,82 +190,19 @@ flutter run --dart-define-from-file=env.json
 | 작업 | 하는 일 |
 |---|---|
 | 서버 + 웹 함께 실행 | 터미널 두 개에 서버(8000)와 웹(3000)을 띄움 |
-| 3. 앱 실행 - 크롬 / 에뮬레이터 | Flutter 앱 실행 (에뮬레이터는 먼저 켜 두기) |
-| 검사: 서버 테스트 / 웹 / 앱 | 고친 뒤 깨진 곳이 없는지 확인 |
-| 데이터: 샘플 관광지 넣기 | DB 에 샘플 68건 넣기 |
+| 검사: 서버 테스트 / 웹 | 고친 뒤 깨진 곳이 없는지 확인 |
 
 3. 로컬에서 확인하는 주소: 웹 `http://localhost:3000` · 서버 `http://localhost:8000/docs`
-4. 앱은 `F5`(실행 및 디버그 > "앱 실행 (Flutter)")로도 실행할 수 있고, 저장하면 화면이 바로 바뀝니다.
 
-### 에뮬레이터가 바로 꺼질 때
-
-에뮬레이터 창이 떴다가 사라지면(로그에 `WHPX: Unexpected VP exit` 등), 저장된 상태를 쓰지 않고 새로 부팅합니다.
-
-```bash
-emulator -avd Pixel_4 -no-snapshot -gpu swiftshader_indirect
-```
-
-`emulator` 명령은 Android SDK 의 `emulator` 폴더에 있습니다(경로를 붙여 실행하는 방법은 [앱 실행하기](docs/app-run.md#방법-c-에뮬레이터를-직접-켜기-잘-안-켜질-때)). 그래도 안 되면 자기 안드로이드 폰을 USB 로 연결하거나 크롬으로 실행합니다.
-
-## 실측 점검 — 서버와 DB 가 정말 연결됐는지
-
-단위 테스트(`pytest`)는 가짜 DB 로 논리를 보고, 실측 점검은 **켜져 있는 서버를 실제로 불러** DB 와 외부 서비스까지 다녀온 결과를 봅니다.
-
-```bash
-cd api
-python -m tools.check_live                           # 로그인 없이 볼 수 있는 것
-python -m tools.check_live --token local-dev-token   # 로컬 Docker DB: 찜·일정 저장까지
-python -m tools.check_live --api https://내서버.vercel.app --skip-ai   # 배포한 서버
-```
-
-진짜 Supabase 를 쓸 때는 웹에서 구글 로그인한 뒤의 액세스 토큰을 `--token` 에 넣습니다. 찜·일정 점검은 만든 것을 스스로 지웁니다.
-
-## 데이터 가져오기
-
-```bash
-cd api
-python -m tools.sync_spots --sample        # 샘플 (키 없이 가능)
-python -m tools.sync_spots --dry-run       # TourAPI 에서 받아 결과만 보기 (TOUR_API_KEY 필요)
-python -m tools.sync_spots --types 12,14   # 관광지·문화시설만 받아 DB 에 넣기
-```
-
-원본에 **테마 태그 · 실내/실외 · 지역 · 한 줄 소개**를 붙이는 규칙은 [`api/transform.py`](api/transform.py) 에 있습니다.
-
-> 샘플 데이터(`api/data/sample_spots.json`)의 글은 수업용으로 직접 쓴 것이며 좌표와 주소는 대략값입니다. 실제 서비스에는 TourAPI 데이터를 쓰세요.
-> 샘플 사진(`api/static/photos/`)은 위키미디어 공용의 공개 라이선스 사진이며, 사진별 저작자와 라이선스는 [docs/photo-credits.md](docs/photo-credits.md) 에 있습니다. 사진은 우리 서버가 `/photos/...` 주소로 직접 내줍니다.
-
-### 예시 찜·일정 넣기
-
-"내 여행" 화면이 비어 있으면 만들거나 시연하기 어렵습니다. 로그인한 내 계정에 찜 6개와 일정 2개를 넣어 줍니다.
-
-```bash
-cd api
-python -m tools.seed_demo --token local-dev-token     # 로컬 Docker DB
-python -m tools.seed_demo --token <액세스 토큰>        # 진짜 Supabase
-python -m tools.seed_demo --token ... --clear         # 내 찜과 일정 모두 지우기
-```
-
-## 구글 로그인 켜기
-
-화면별 자세한 순서는 [docs/deploy.md](docs/deploy.md) 4단계에 있습니다.
-
-1. Google Cloud Console 의 "Google 인증 플랫폼"에서 동의 화면을 만들고 테스트 사용자에 내 계정을 넣은 뒤, OAuth 클라이언트(웹 애플리케이션)를 만들고 승인된 리디렉션 URI 에 `https://<프로젝트>.supabase.co/auth/v1/callback` 을 넣습니다.
-2. Supabase > Authentication > Sign In / Providers > Google 을 켜고 클라이언트 ID 와 비밀을 넣습니다.
-3. Supabase > Authentication > URL Configuration 의 Redirect URLs 에 추가합니다.
-   - 웹: `http://localhost:3000/my`, `http://localhost:3000/planner` (배포 후에는 배포 주소의 두 화면도)
-   - 앱: `com.goldmagnet.jejuhanbakwi://login-callback`
-4. `web/.env.local` 과 `app/env.json` 에 Supabase URL 과 공개 키(anon)를 넣습니다.
-
-## 내 주제로 바꾸기 — 세 가지만
+## 내 주제로 바꾸기 — 두 가지만
 
 | 바꾸는 것 | 고치는 파일 |
 |---|---|
-| ① 데이터 | `api/constants.py`(테마 목록) · `api/transform.py`(태그 규칙) · `sync_spots --types` |
-| ② 브랜드 | `web/src/lib/brand.ts` · `web/src/app/globals.css`(색) · `app/lib/brand.dart` · `app/lib/theme.dart` |
-| ③ AI 역할 | `api/services/plan_ai.py` 의 `SYSTEM_PROMPT` 와 도구 |
+| ① 데이터 | `api/constants.py`(테마 목록) · `web/src/lib/sample-spots.json`(임시 관광지) · `supabase/seed_step2.sql` |
+| ② 브랜드 | `web/src/lib/brand.ts` · `web/src/app/globals.css`(색) |
 
 더 많은 "이걸 바꾸려면 어디를"은 [운영과 수정](docs/operations.md)에, 올리는 방법은 [배포 안내](docs/deploy.md)에 있습니다.
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
-한국관광공사 TourAPI(공공데이터포털) · Open-Meteo · OpenStreetMap(지도, 편의 시설의 위치 자료) · AWS Terrain Tiles(3D 지도의 높이 자료) · Google Gemini · Supabase · Vercel
+Supabase · Vercel · Google Gemini(풍덩이) · Open-Meteo

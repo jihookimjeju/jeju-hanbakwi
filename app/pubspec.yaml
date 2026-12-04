@@ -1,5 +1,5 @@
 name: jeju_hanbakwi
-description: "A new Flutter project."
+description: "제주바당풍덩 — 제주 해안 미리 보기 앱 (my-jeju 웹을 옮긴 것)"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -35,15 +35,15 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.6.0
-  supabase_flutter: ^2.18.3
-  flutter_map: ^8.3.2
-  # 내 AI 키를 기기 보안 저장소(안드로이드 Keystore · iOS Keychain)에 두는 데 씁니다.
-  flutter_secure_storage: ^9.2.4
-  latlong2: ^0.10.1
-  # 기업 주제 화면의 공식 안내 · 구글 지도 링크를 바깥 브라우저로 여는 데 씁니다.
+  # 공식 안내 · 사진 원본 · 화장실 지도 링크를 바깥 브라우저로 여는 데 씁니다.
   url_launcher: ^6.3.2
+  # 바당마당 3D(웹의 /coast/3d)를 앱 안에 띄우는 데 씁니다. 크롬 실행에서는 _web 쪽이 iframe 으로 띄웁니다.
   webview_flutter: ^4.13.1
   webview_flutter_web: ^0.2.3+4
+  # 풍덩이 챗봇은 로그인한 사람만 쓰므로, 구글 로그인(Supabase)에만 씁니다. 데이터는 전부 API 서버를 거칩니다.
+  supabase_flutter: ^2.18.3
+  # 내 Gemini 키를 기기 보안 저장소(안드로이드 Keystore · iOS Keychain)에 두는 데 씁니다.
+  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:

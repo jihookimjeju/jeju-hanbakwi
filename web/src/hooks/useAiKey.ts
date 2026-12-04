@@ -1,61 +1,55 @@
 "use client";
 
-// 이 파일이 하는 일: 이 브라우저에 보관한 내 AI 키를 읽고 · 저장하고 · 지우고 · 서버에 확인하는 훅.
-// 보관 규칙은 lib/aiKey.ts, 서버 호출은 lib/api.ts 에 있습니다.
-// 다른 탭이나 다른 컴포넌트에서 키가 바뀌어도 따라가도록 useSyncExternalStore 로 localStorage 를 구독합니다.
-import { useCallback, useState, useSyncExternalStore } from "react";
-import { checkAiKey, errorMessage } from "@/lib/api";
-import { clearKey, loadKey, maskKey, saveKey, type SaveResult } from "@/lib/aiKey";
+// 내 Gemini 키: 이 브라우저에 두고(localStorage), 저장 전에 서버에 '쓸 수 있는 키인지' 확인합니다.
+// 키 전체를 다시 화면에 그리지 않고 앞뒤 4자만 보여 줍니다(maskKey).
+import { useCallback, useState } from "react";
+import { checkAiKey, friendlyError } from "@/lib/api";
+import { clearKey, isKeyShape, loadKey, maskKey, saveKey } from "@/lib/aiKey";
 
-const CHANGED = "jeju-hanbakwi:ai-key-changed"; // 같은 탭 안에서 바뀐 것을 알리는 신호
+export function useAiKey(token: string | null) {
+  // localStorage 는 브라우저에만 있어요. 서버에서 그릴 때는 null (키 칸은 창을 연 뒤에만 보여서 어긋나지 않아요)
+  const [key, setKey] = useState<string | null>(() => (typeof window === "undefined" ? null : loadKey(window.localStorage)));
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange); // 다른 탭에서 바뀜
-  window.addEventListener(CHANGED, onChange); // 이 탭에서 바뀜
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(CHANGED, onChange);
-  };
-}
-
-export type KeyCheckState = { state: "idle" } | { state: "checking" } | { state: "done"; ok: boolean; message: string };
-
-export function useAiKey() {
-  // 서버가 만든 첫 화면에서는 null(키 없음)로 그립니다. 브라우저에서 이어 붙은 뒤 실제 값으로 바뀝니다.
-  const key = useSyncExternalStore(
-    subscribe,
-    () => loadKey(window.localStorage),
-    () => null,
+  const save = useCallback(
+    async (raw: string) => {
+      const value = raw.trim();
+      if (!isKeyShape(value)) {
+        setMessage("키 모양이 맞지 않아요. 공백 없이 통째로 붙여 넣었는지 확인해 주세요.");
+        return false;
+      }
+      setChecking(true);
+      setMessage(null);
+      try {
+        // 키 확인(/chat/key-check)은 로그인한 사람만 할 수 있어요. 로그인 안 했으면 모양만 보고 저장하고,
+        // 틀린 키면 첫 질문에서 서버가 bad_key 로 알려 줍니다.
+        if (token && !(await checkAiKey(token, value))) {
+          setMessage("이 키로는 Gemini 를 부를 수 없어요. 키를 다시 확인해 주세요.");
+          return false;
+        }
+        const result = saveKey(window.localStorage, value);
+        if (!result.ok) {
+          setMessage(result.message);
+          return false;
+        }
+        setKey(value);
+        return true;
+      } catch (err) {
+        setMessage(friendlyError(err));
+        return false;
+      } finally {
+        setChecking(false);
+      }
+    },
+    [token],
   );
-  const [check, setCheck] = useState<KeyCheckState>({ state: "idle" });
 
-  const save = useCallback((raw: string): SaveResult => {
-    const result = saveKey(window.localStorage, raw);
-    if (result.ok) {
-      setCheck({ state: "idle" });
-      window.dispatchEvent(new Event(CHANGED));
-    }
-    return result;
-  }, []);
-
-  const clear = useCallback(() => {
+  const remove = useCallback(() => {
     clearKey(window.localStorage);
-    setCheck({ state: "idle" });
-    window.dispatchEvent(new Event(CHANGED));
+    setKey(null);
+    setMessage(null);
   }, []);
 
-  /** 보관한 키가 쓸 수 있는 키인지 서버에 묻습니다. */
-  const runCheck = useCallback(async () => {
-    const current = loadKey(window.localStorage);
-    if (!current) return;
-    setCheck({ state: "checking" });
-    try {
-      const result = await checkAiKey(current);
-      setCheck({ state: "done", ok: result.ok, message: result.message });
-    } catch (e) {
-      setCheck({ state: "done", ok: false, message: errorMessage(e) });
-    }
-  }, []);
-
-  return { hasKey: key !== null, masked: key ? maskKey(key) : null, save, clear, check, runCheck };
+  return { key, masked: key ? maskKey(key) : null, checking, message, save, remove };
 }

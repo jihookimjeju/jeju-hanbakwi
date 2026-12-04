@@ -6,6 +6,7 @@
 
 - `web/`(Next.js) 와 `app/`(Flutter) 은 화면만 담당합니다. 데이터는 **반드시 `api/`(FastAPI)의 주소를 불러서** 얻습니다.
 - 화면 코드에서 Supabase 테이블을 직접 읽거나 쓰지 않습니다. Supabase 는 화면에서 **구글 로그인에만** 씁니다.
+  - 예외 하나: 웹 바당마당의 '함께 보기'는 Supabase Realtime **Presence** 로 접속자끼리 위치를 주고받습니다(`web/src/hooks/usePresence.ts`). 표는 쓰지 않고, 임의 id · 별명 · 동작 · 위치만 보내며, 받은 값은 `lib/presence.ts` 의 `cleanVisitor` 로 검사합니다. anon 키만 씁니다.
 - 화면 코드에서 AI(Gemini)나 외부 API(TourAPI, Open-Meteo)를 직접 부르지 않습니다.
 - 서버의 주소·응답 모양을 바꾸면 `docs/api.md` 를 먼저 고치고, 웹과 앱을 함께 맞춥니다.
 

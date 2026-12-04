@@ -28,7 +28,7 @@ void main() {
     });
   });
 
-  group('resolveWebUrl (3D 지도를 띄울 웹 주소)', () {
+  group('resolveWebUrl (사진 · 바당마당 3D 를 받아 올 웹 주소)', () {
     test('비어 있으면 웹(크롬)은 localhost:3000, 에뮬레이터는 10.0.2.2:3000', () {
       expect(resolveWebUrl('', isWeb: true), 'http://localhost:3000');
       expect(resolveWebUrl('', isWeb: false), 'http://10.0.2.2:3000');

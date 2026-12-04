@@ -1,0 +1,104 @@
+// 해안 화면에서 쓰는 임시 데이터입니다. (학습용 샘플)
+// 왜 여기 있나: 이 브랜치에는 아직 서버(api)가 없어서 화면을 먼저 만들기 위해 둡니다.
+// 서버를 만들면 이 내용을 api 로 옮기고, 화면은 lib/api.ts 로 불러오도록 바꿉니다. (AGENTS.md 규칙)
+// 지키는 것: 운항 시간 · 요금 · 개방 여부 · 축제 날짜는 지어내지 않고 공식 링크로 안내합니다.
+
+export type SpotKind = "해변" | "명소" | "포구";
+export type Area = "북쪽" | "동쪽" | "남쪽" | "서쪽";
+
+export interface CoastSpot {
+  id: string;
+  name: string;
+  kind: SpotKind;
+  area: Area;
+  lon: number; // 지도 모식도에 핀을 찍기 위한 대략적인 위치
+  lat: number;
+  oneLine: string;
+  plogging: boolean; // 모래사장이 넓어 줍깅(플로깅)하며 걷기 좋은 곳
+  viewOnly?: string; // 보기만 해야 하는 까닭 (해녀 작업장 · 마을어장 · 보호구역)
+  story?: string; // 이 장소와 엮은 제주 이야기(해녀 · 제주어)
+  dolphin?: string; // 남방큰돌고래가 자주 보인다고 알려진 곳이면 그 안내
+}
+
+export const COAST_SPOTS: CoastSpot[] = [
+  { id: "hamdeok", name: "함덕해수욕장", kind: "해변", area: "북쪽", lon: 126.669, lat: 33.543, oneLine: "옥빛 얕은 바다와 서우봉이 함께 보이는 해변", plogging: true },
+  { id: "gimnyeong", name: "김녕 성세기해변", kind: "해변", area: "북쪽", lon: 126.759, lat: 33.557, oneLine: "검은 현무암과 흰 모래가 맞닿은 해변", plogging: true, dolphin: "김녕리 앞바다도 남방큰돌고래가 자주 보여, 신도리 앞바다와 함께 보호구역 지정이 추진된 곳이에요. 멀리서 바라봐요." },
+  { id: "woljeong", name: "월정리해변", kind: "해변", area: "동쪽", lon: 126.795, lat: 33.556, oneLine: "카페 거리 앞으로 펼쳐진 투명한 바다", plogging: true },
+  { id: "gwangchigi", name: "광치기해변", kind: "해변", area: "동쪽", lon: 126.931, lat: 33.452, oneLine: "물이 빠지면 초록 이끼 바위가 드러나는 해변", plogging: true },
+  { id: "pyoseon", name: "표선해수욕장", kind: "해변", area: "남쪽", lon: 126.836, lat: 33.326, oneLine: "둥글고 넓은 백사장", plogging: true },
+  { id: "soesokkak", name: "쇠소깍", kind: "명소", area: "남쪽", lon: 126.623, lat: 33.252, oneLine: "민물과 바다가 만나는 깊은 계곡 물길", plogging: false },
+  { id: "jungmun", name: "중문색달해변", kind: "해변", area: "남쪽", lon: 126.411, lat: 33.245, oneLine: "파도가 좋아 서핑하는 사람이 많은 해변", plogging: true },
+  { id: "sagye", name: "사계 해안 (형제섬)", kind: "명소", area: "남쪽", lon: 126.3, lat: 33.222, oneLine: "형제섬 사이로 해가 뜨고 산방산이 보이는 해안", plogging: true, story: "제주어로 바다는 '바당'. 사계 바당에서 형제섬 일출을 기다려 보세요." },
+  { id: "sindo", name: "신도포구 · 노을해안로", kind: "포구", area: "서쪽", lon: 126.168, lat: 33.272, oneLine: "대정읍 바닷가를 따라 이어진 길, 육지에서 돌고래를 볼 수 있는 곳으로 알려져 있어요", plogging: false, dolphin: "남방큰돌고래가 자주 나타나는 곳으로 알려져 있어요. 배로 다가가지 말고 해안에서 조용히 바라봐요. 바다가 잔잔한 날 보일 때가 많지만, 야생이라 못 볼 수도 있어요." },
+  { id: "hyeopjae", name: "협재해수욕장", kind: "해변", area: "서쪽", lon: 126.24, lat: 33.394, oneLine: "비양도가 마주 보이는 에메랄드빛 해변", plogging: true },
+  { id: "gwakji", name: "곽지해수욕장", kind: "해변", area: "서쪽", lon: 126.305, lat: 33.451, oneLine: "노천 용천수 목욕탕이 있는 해변", plogging: true },
+  { id: "iho", name: "이호테우해변", kind: "해변", area: "북쪽", lon: 126.452, lat: 33.498, oneLine: "말 모양 등대 두 개가 서 있는 해변", plogging: true, story: "'테우'는 통나무를 엮어 만든 제주의 옛 뗏목이에요." },
+  { id: "dodu", name: "도두항", kind: "포구", area: "북쪽", lon: 126.474, lat: 33.507, oneLine: "도두봉 아래 무지개 해안도로 옆 포구", plogging: false },
+  { id: "samyang", name: "삼양해수욕장", kind: "해변", area: "북쪽", lon: 126.585, lat: 33.526, oneLine: "검은 모래로 알려진 제주시 동쪽 해변", plogging: true },
+  { id: "seopjikoji", name: "섭지코지", kind: "명소", area: "동쪽", lon: 126.931, lat: 33.424, oneLine: "바다로 길게 뻗은 언덕과 등대가 있는 곶", plogging: false },
+  { id: "geumneung", name: "금능해수욕장", kind: "해변", area: "서쪽", lon: 126.235, lat: 33.39, oneLine: "협재 옆, 얕고 잔잔한 물빛의 해변", plogging: true },
+];
+
+export interface Festival {
+  name: string;
+  place: string;
+  usually: string; // 예년에 열린 무렵(정확한 날짜 아님)
+  what: string;
+  inSea?: boolean; // 바다 · 해변에서 직접 즐기는 축제(물놀이 · 레저)
+}
+
+// 날짜는 매해 바뀌므로 적지 않습니다. "예년 무렵"만 적고 공식 안내로 확인하게 합니다.
+// 바다에서 하는 축제는 2026-12-01 에 언론 보도로 열린 적이 있는 것을 확인한 것만 실었어요.
+export const FESTIVALS: Festival[] = [
+  { name: "제주레저힐링축제", place: "함덕해수욕장 일대", usually: "늦여름 ~ 가을 무렵", what: "투명 카약 · 패들보드 같은 바다 레저 체험과 쉼(웰니스) 프로그램, 밤 공연", inSea: true },
+  { name: "이호 필터 페스티벌", place: "이호테우해수욕장", usually: "한여름 밤 무렵", what: "해변에서 요가 · 훌라 · 플로깅을 함께하는 친환경 야간 해변 축제", inSea: true },
+  { name: "삼양검은모래축제", place: "삼양해수욕장", usually: "여름 무렵", what: "검은 모래 해변에서 여는 마을 바다 축제", inSea: true },
+  { name: "표선해변 하얀모래축제", place: "표선해수욕장", usually: "여름 무렵", what: "넓은 백사장에서 즐기는 해변 놀이 축제", inSea: true },
+  { name: "성산일출축제", place: "성산일출봉 일대", usually: "한 해의 마지막 날 ~ 새해 첫날 무렵", what: "새해 첫 해돋이를 함께 맞는 축제" },
+  { name: "보목자리돔축제", place: "서귀포 보목포구", usually: "늦봄 ~ 초여름 무렵", what: "제철 자리돔과 포구 마을 이야기" },
+  { name: "이호테우축제", place: "이호테우해변", usually: "여름 무렵", what: "옛 뗏목 '테우'와 바다 놀이" },
+  { name: "제주해녀축제", place: "해녀박물관 일대(구좌)", usually: "가을 무렵", what: "해녀 문화와 물질 이야기를 나누는 축제" },
+  { name: "최남단 방어축제", place: "모슬포항", usually: "늦가을 무렵", what: "겨울 제철 방어와 항구 체험" },
+];
+
+export interface Notice {
+  icon: "jellyfish" | "recycle" | "fireworks" | "eye" | "wave" | "toilet";
+  title: string;
+  titleEn: string; // 해외 여행자를 위한 한 줄 영어
+  body: string;
+}
+
+export const NOTICES: Notice[] = [
+  { icon: "eye", title: "해녀 작업장 · 마을어장 · 보호구역은 보기만", titleEn: "Haenyeo work areas and village fishing grounds: look only", body: "불턱 · 탈의장은 해녀의 일터입니다. 들어가거나 해산물을 따지 말고, 사진은 허락을 받고 찍습니다." },
+  { icon: "jellyfish", title: "해파리를 만나면", titleEn: "If you see a jellyfish", body: "맨손으로 만지지 말고 물 밖으로 나와 안전요원에게 알립니다. 쏘였다면 바닷물로 씻고 의료진의 도움을 받으세요. 출현 소식은 공식 안내로 확인합니다." },
+  { icon: "recycle", title: "쓰레기는 나눠서 버리기", titleEn: "Sort your trash: plastic · cans · glass · general", body: "플라스틱 · 캔 · 유리 · 일반 쓰레기로 나눕니다. 수거함이 없으면 가져가서 숙소에서 버립니다." },
+  { icon: "fireworks", title: "폭죽 · 불꽃놀이는 금지된 곳이 많아요", titleEn: "Fireworks are banned on many beaches", body: "현장 안내판과 안전요원의 안내를 따릅니다. 불씨는 마른 풀숲과 사람에게 위험합니다." },
+  { icon: "wave", title: "파도 높은 날은 갯바위 · 방파제 멀리", titleEn: "Stay off rocks and breakwaters in high waves", body: "물때와 바다 날씨를 미리 확인합니다. 물놀이는 정해진 구역과 시간 안에서만 합니다." },
+  { icon: "toilet", title: "화장실 · 샤워장", titleEn: "Restrooms and showers", body: "해변 가까이 공중화장실이 있는 곳이 많지만, 샤워장 등은 개장 기간에만 여는 곳도 있습니다. 해안 지도에서 장소를 고르면 근처 화장실(OpenStreetMap 자료)을 볼 수 있어요. 개방 여부는 현장과 공식 자료에서 확인하세요." },
+];
+
+export interface OfficialLink {
+  label: string;
+  what: string;
+  url: string;
+}
+
+// 트윈쉽스 참고자료(R1) 1절 「공식 링크 — 바뀌는 정보는 여기서만 확인」을 따랐어요
+export const OFFICIAL_LINKS: OfficialLink[] = [
+  { label: "한국해양교통안전공단 제주 운항현황", what: "오늘 배가 뜨나요? (연안여객선 운항 · 통제)", url: "https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G" },
+  { label: "기상청 바다날씨", what: "풍랑 · 강풍 특보, 파고", url: "https://www.weather.go.kr/w/ocean/forecast/sea-forecast.do" },
+  { label: "비짓제주 (제주관광공사)", what: "관광지 운영 안내 · 축제", url: "https://www.visitjeju.net" },
+  { label: "바다누리 해양정보 서비스", what: "물때 · 조석 예보", url: "https://www.khoa.go.kr/oceangrid/khoa/intro.do" },
+  { label: "한국천문연구원 일출일몰시각계산", what: "해 뜨는 · 지는 시각 (날짜 · 주소로 조회)", url: "https://astro.kasi.re.kr/life/pageView/9" },
+  { label: "제주어왓 (제주어대사전, 시험 운영 중)", what: "제주어 단어 뜻 찾기", url: "https://www.jeju.go.kr/jejueo/index.htm" },
+  { label: "공공데이터포털", what: "'공중화장실' 검색으로 화장실 위치 확인", url: "https://www.data.go.kr" },
+];
+
+// 이 화면이 담은 제주 이야기: 해녀와 제주어
+export const HAENYEO_WORDS = [
+  { word: "바당", meaning: "바다" },
+  { word: "물질", meaning: "해녀가 바다에 들어가 해산물을 따는 일" },
+  { word: "숨비소리", meaning: "물 위로 올라와 참았던 숨을 내쉴 때 나는 휘파람 같은 소리" },
+  { word: "테왁", meaning: "물 위에서 몸을 기대어 쉬는 둥근 뜸" },
+  { word: "불턱", meaning: "물질 앞뒤로 불을 쬐며 쉬던, 돌담을 두른 자리" },
+];

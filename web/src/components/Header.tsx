@@ -1,119 +1,47 @@
 "use client";
 
-// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 5개 (관리자면 "관리자"가 하나 더 붙어 6개)
+// 맨 위 메뉴. 지금 보고 있는 메뉴를 초록색으로 표시합니다.
+// 메뉴가 너무 많으면 휴대폰에서 읽기 어려워 다섯 개로 묶었습니다. (줍깅 방법은 '바다 지키기' 안, 축제는 '바다 이야기' 안)
+// 좁은 화면에서는 메뉴가 가로로 밀려서(스크롤) 보입니다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Building2,
-  Compass,
-  Heart,
-  Home,
-  Settings,
-  Shield,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
-import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS } from "@/lib/brand";
-import { useAuth } from "./AuthProvider";
+import { BRAND } from "@/lib/brand";
 
-type NavItem = (typeof NAV_ITEMS)[number] | typeof ADMIN_NAV_ITEM;
-
-const ICONS: Record<NavItem["icon"], LucideIcon> = {
-  home: Home,
-  compass: Compass,
-  sparkles: Sparkles,
-  building: Building2,
-  heart: Heart,
-  shield: Shield,
-};
-
-// 지금 주소가 메뉴의 href 에 해당하는지("/" 는 정확히 같을 때만)
-function isActive(pathname: string, href: string) {
-  return href === "/"
-    ? pathname === "/"
-    : pathname === href || pathname.startsWith(href + "/");
-}
+const MENUS = [
+  { href: "/", label: "홈", also: [] as string[] },
+  { href: "/coast", label: "해안 지도", also: [] },
+  { href: "/coast/3d", label: "바당마당", also: [] },
+  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals"] },
+  { href: "/coast/guide", label: "바다 지키기", also: ["/coast/cleanup"] },
+];
 
 export function Header() {
-  const pathname = usePathname();
-  const { me } = useAuth();
-  // /me 가 관리자라고 알려 줄 때만 "관리자" 메뉴를 더합니다(로그인 전·확인 전에는 보이지 않음).
-  const items: readonly NavItem[] = me?.is_admin
-    ? [...NAV_ITEMS, ADMIN_NAV_ITEM]
-    : NAV_ITEMS;
+  const path = usePathname();
 
   return (
-    <>
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="text-lg font-extrabold text-primary">
-            {BRAND.name}
-          </Link>
-          <div className="flex items-center gap-1">
-            {/* 넓은 화면에서만 보이는 상단 메뉴 */}
-            <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
-              {items.map((item) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-                      active
-                        ? "bg-primary text-white"
-                        : "text-ink hover:bg-sand"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-            {/* 설정은 모든 폭에서 오른쪽 위 톱니바퀴로 엽니다(아래 탭의 칸 수를 늘리지 않으려고). */}
-            <Link
-              href="/settings"
-              aria-label="설정"
-              aria-current={
-                isActive(pathname, "/settings") ? "page" : undefined
-              }
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-pill transition-colors ${
-                isActive(pathname, "/settings")
-                  ? "bg-primary text-white"
-                  : "text-ink hover:bg-sand"
-              }`}
-            >
-              <Settings size={20} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* 좁은 화면에서만 보이는 하단 탭. Tailwind 는 글자 그대로 적힌 클래스만 만들므로 grid-cols-6 / grid-cols-5 를 통째로 고릅니다. */}
-      <nav
-        aria-label="하단 메뉴"
-        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-surface md:hidden ${
-          items.length === 6 ? "grid-cols-6" : "grid-cols-5"
-        }`}
-      >
-        {items.map((item) => {
-          const Icon = ICONS[item.icon];
-          const active = isActive(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 whitespace-nowrap py-2 text-[11px] font-semibold ${
-                active ? "text-primary" : "text-muted"
-              }`}
-            >
-              <Icon size={22} aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-    </>
+    <header className="border-b-4 border-secondary/20 bg-surface">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+        <Link href="/" className="shrink-0 text-lg font-extrabold text-leaf">
+          {BRAND.name}
+        </Link>
+        <nav aria-label="주 메뉴" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
+          {MENUS.map((m) => {
+            const active = path === m.href || m.also.includes(path);
+            return (
+              <Link
+                key={m.href}
+                href={m.href}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-pill px-2.5 py-1.5 text-sm font-semibold md:px-3 ${
+                  active ? "bg-leaf text-white" : "text-ink hover:bg-mist"
+                }`}
+              >
+                {m.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
   );
 }

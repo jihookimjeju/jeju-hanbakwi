@@ -7,6 +7,15 @@
 
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+  errors:
+    # Flutter 3.47 부터 `package:flutter/material.dart` 를 `material_ui` 패키지로 옮기라는 안내(info)가 모든 화면 파일에 나옵니다.
+    # 수강생 PC 의 Flutter 버전이 제각각이라(옛 버전에는 material_ui 가 없음) 당분간 material.dart 를 그대로 씁니다.
+    deprecated_member_use: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:
