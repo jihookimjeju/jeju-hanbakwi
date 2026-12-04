@@ -93,6 +93,10 @@ export const CREATURES: Creature[] = [
   { id: "turtle", name: "바다거북", what: "가끔 제주 바다를 지나가는 해양보호생물이에요." },
   { id: "jellyfish", name: "해파리", what: "물에 둥둥 떠다녀요. 쏘이면 아프니 가까이 가지 않아요." },
   { id: "okdom", name: "옥돔", what: "모래 바닥 가까이 사는 분홍빛 물고기예요." },
+  { id: "wrasse", name: "용치놀래기", what: "길쭉하고 알록달록한 물고기. 얕은 바위 바다에서 흔히 보여요." },
+  { id: "bluedamsel", name: "파랑돔", what: "파란 몸에 노란 배를 가진 작은 물고기. 따뜻한 남쪽 바다에서 자주 보여요." },
+  { id: "starfish", name: "불가사리", what: "팔 다섯 개로 바닥을 천천히 기어 다녀요." },
+  { id: "seacucumber", name: "해삼", what: "모래 바닥을 기며 모래 속 찌꺼기를 먹어요." },
 ];
 
 export function creatureById(id: string) {

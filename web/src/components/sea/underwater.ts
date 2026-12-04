@@ -1,12 +1,13 @@
-// 스노쿨 모드의 제주 바다속: 모래 바닥 · 현무암 · 감태 숲 · 연산호 · 자리돔 떼 · 성게 · 전복 · 소라
-// · 문어 · 바다거북 · 해파리 · 옥돔.
+// 스노쿨 모드의 제주 바다속. 고른 바다의 맵(lib/snorkel-map.ts)에 따라 수심 · 바닥 · 물빛 · 지형 · 생물이 달라요.
+// (얕은 흰 모래 · 현무암 골짜기 · 용암 너럭바위 · 주상절리 기둥 · 민물 물길 / 자리돔 · 용치놀래기 · 파랑돔 · 연산호 …)
 // 생물마다 userData.creature 에 id 를 붙여 두어, 누르면 이름표(lib/haenyeo.ts 의 CREATURES)를 보여 줍니다.
 // 잘 보이게: 처음 들어간 곳 바로 앞에 '바다속 정원'(생물이 모인 바위)을 두고,
 // 가까이 헤엄쳐 가면 생물 머리 위에 이름표가 떠오릅니다.
 import * as THREE from "three";
+import { DEFAULT_SNORKEL, floorYFor, type SnorkelMap } from "@/lib/snorkel-map";
 import { makeLabel } from "./avatar";
+import { addLandmarkAndLife } from "./underwaterExtras";
 
-export const FLOOR_Y = -9; // 바다 바닥 높이
 export const SWIM_Y = -3.5; // 스노쿨러가 떠 있는 높이
 export const AREA = { minX: -26, maxX: 26, minZ: -58, maxZ: -12 }; // 헤엄칠 수 있는 범위
 
@@ -27,25 +28,38 @@ function tag<T extends THREE.Object3D>(obj: T, creature: string) {
   return obj;
 }
 
-export function makeUnderwater() {
+export function makeUnderwater(map: SnorkelMap = DEFAULT_SNORKEL) {
   const rand = seeded(42);
   const group = new THREE.Group();
+  const FLOOR_Y = floorYFor(map.depth); // 바다 바닥 높이: 얕은 바다일수록 수면 가까이
+  const has = new Set(map.life);
+  // 이 바다에 사는 생물만 장면에 붙입니다(붙이지 않은 것은 보이지도, 눌리지도 않아요)
+  const put = <T extends THREE.Object3D>(obj: T, id: string) => {
+    if (has.has(id)) group.add(tag(obj, id));
+    return obj;
+  };
   const at = (x: number, z: number) => new THREE.Vector3(x, FLOOR_Y, z);
   const randomSpot = () => at(AREA.minX + rand() * (AREA.maxX - AREA.minX), AREA.minZ + rand() * (AREA.maxZ - AREA.minZ));
 
   // 모래 바닥: 꼭짓점 높이를 조금씩 달리해 울퉁불퉁하게
   const floorGeo = new THREE.PlaneGeometry(90, 70, 45, 35).rotateX(-Math.PI / 2);
   const pos = floorGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) pos.setY(i, Math.sin(pos.getX(i) * 0.3) * 0.4 + Math.cos(pos.getZ(i) * 0.25) * 0.5);
+  // 모래 물결 바다는 잔물결을 촘촘하고 또렷하게, 바위 바다는 크게 울퉁불퉁하게
+  const ripple = map.landmark === "모래 물결";
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    pos.setY(i, ripple ? Math.sin(z * 1.1 + Math.sin(x * 0.2)) * 0.18 + Math.cos(x * 0.15) * 0.3 : Math.sin(x * 0.3) * 0.4 + Math.cos(z * 0.25) * 0.5);
+  }
   floorGeo.computeVertexNormals();
-  const floor = new THREE.Mesh(floorGeo, mat("#e8dab2"));
+  const floor = new THREE.Mesh(floorGeo, mat(map.floor));
   floor.position.set(0, FLOOR_Y, -35);
   group.add(floor);
 
   // 현무암 바위 (생물들이 붙어 사는 곳)
-  const rockMat = mat("#2f3138", { roughness: 1 });
-  const rocks: THREE.Vector3[] = [];
-  for (let i = 0; i < 14; i++) {
+  const rockMat = mat(map.rock, { roughness: 1 });
+  const rocks: THREE.Vector3[] = [at(1, -25).setY(FLOOR_Y + 2)]; // 첫 자리는 '바다속 정원' 바위(바위가 적은 바다에서도 생물 자리가 있게)
+  for (let i = 0; i < map.rocks; i++) {
     const r = 1 + rand() * 2.2;
     const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r), rockMat);
     rock.position.copy(randomSpot()).setY(FLOOR_Y + r * 0.4);
@@ -56,29 +70,29 @@ export function makeUnderwater() {
 
   // 감태 숲: 가늘고 긴 잎이 물결에 흔들립니다
   const kelp: THREE.Mesh[] = [];
-  const kelpMats = [mat("#6b7f2a", { side: THREE.DoubleSide }), mat("#4d6b1f", { side: THREE.DoubleSide })];
-  for (let i = 0; i < 70; i++) {
+  const kelpMats = [mat(map.kelp, { side: THREE.DoubleSide }), mat(`#${new THREE.Color(map.kelp).multiplyScalar(0.75).getHexString()}`, { side: THREE.DoubleSide })];
+  const kelpN = has.has("seaweed") ? map.kelpCount : 0;
+  for (let i = 0; i < kelpN; i++) {
     const h = 2 + rand() * 3;
     const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.45, h, 1, 4).translate(0, h / 2, 0), kelpMats[i % 2]);
-    const cluster = i < 40 ? at(-14 + rand() * 9, -26 - rand() * 12) : at(10 + rand() * 10, -46 - rand() * 8);
+    const cluster = i < kelpN * 0.6 ? at(-14 + rand() * 9, -26 - rand() * 12) : at(10 + rand() * 10, -46 - rand() * 8);
     leaf.position.copy(cluster);
     leaf.rotation.y = rand() * Math.PI;
-    kelp.push(tag(leaf, "seaweed"));
-    group.add(leaf);
+    kelp.push(put(leaf, "seaweed"));
   }
 
   // 연산호: 분홍 · 주황 · 보라 작은 가지들을 바위 둘레에 모아 둡니다
   const coralColors = ["#f472b6", "#fb923c", "#c084fc", "#f43f5e"];
-  for (let i = 0; i < 26; i++) {
-    const base = rocks[i % 5];
+  for (let i = 0; i < (has.has("coral") ? map.coralCount : 0); i++) {
+    const base = rocks[i % Math.min(5, rocks.length)];
     const c = new THREE.Mesh(new THREE.ConeGeometry(0.18 + rand() * 0.2, 0.8 + rand() * 1.2, 6), mat(coralColors[i % 4], { emissive: coralColors[i % 4], emissiveIntensity: 0.15 }));
     c.position.set(base.x + (rand() - 0.5) * 3, base.y - 0.3, base.z + (rand() - 0.5) * 3);
     c.rotation.z = (rand() - 0.5) * 0.8;
-    group.add(tag(c, "coral"));
+    put(c, "coral");
   }
 
   // 성게(구살): 검은 공에 가시
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < (has.has("urchin") ? 7 : 0); i++) {
     const urchin = new THREE.Group();
     urchin.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), mat("#1c1917")));
     for (let k = 0; k < 14; k++) {
@@ -90,30 +104,30 @@ export function makeUnderwater() {
     }
     urchin.position.copy(rocks[(i + 3) % rocks.length]);
     urchin.position.x += 0.6;
-    group.add(tag(urchin, "urchin"));
+    put(urchin, "urchin");
   }
 
   // 전복(점복): 납작한 타원
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < (has.has("abalone") ? 5 : 0); i++) {
     const ab = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), mat("#7c6a4f"));
     ab.scale.set(1, 0.3, 0.7);
     ab.position.copy(rocks[(i + 6) % rocks.length]).add(new THREE.Vector3(-0.5, -0.2, 0.4));
-    group.add(tag(ab, "abalone"));
+    put(ab, "abalone");
   }
 
   // 소라(구쟁기): 뿔 달린 원뿔
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < (has.has("conch") ? 6 : 0); i++) {
     const conch = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 7), mat("#a16207"));
     conch.position.copy(randomSpot()).setY(FLOOR_Y + 0.5);
     conch.rotation.z = Math.PI / 2.5;
-    group.add(tag(conch, "conch"));
+    put(conch, "conch");
   }
 
   // 자리돔 떼: 몸통(원뿔) + 꼬리(작은 원뿔). 큰 원을 그리며 함께 헤엄칩니다
   const fishMat = mat("#5b6f9a", { emissive: "#334155", emissiveIntensity: 0.35 }); // 물속에서도 잘 보이게 조금 밝게
   const school = new THREE.Group();
   const fishes: { mesh: THREE.Group; angle: number; radius: number; y: number }[] = [];
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < (has.has("jari") ? 36 : 0); i++) {
     const fish = new THREE.Group();
     const body = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 6), fishMat);
     body.rotation.x = Math.PI / 2;
@@ -122,7 +136,7 @@ export function makeUnderwater() {
     tail.position.z = -0.35;
     fish.add(body, tail);
     tag(fish, "jari");
-    fishes.push({ mesh: fish, angle: rand() * Math.PI * 2, radius: 4 + rand() * 4, y: -6 + rand() * 2.5 });
+    fishes.push({ mesh: fish, angle: rand() * Math.PI * 2, radius: 4 + rand() * 4, y: Math.min(FLOOR_Y + 2.5 + rand() * 2.5, -2.8) });
     school.add(fish);
   }
   school.position.set(2, 0, -32);
@@ -135,6 +149,7 @@ export function makeUnderwater() {
     const ray = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 12), rayMat);
     ray.position.set(-20 + i * 6, -3, -20 - (i % 3) * 12);
     ray.rotation.set(0, rand() * Math.PI, 0.2);
+    ray.raycast = () => {}; // 투명한 햇살이 생물 누르기를 가로막지 않게
     rays.push(ray);
     group.add(ray);
   }
@@ -159,20 +174,20 @@ export function makeUnderwater() {
     bigUrchin.add(spike);
   }
   bigUrchin.position.copy(onReef(-1.6, 0.8));
-  group.add(tag(bigUrchin, "urchin"));
-  gardenTags.push({ obj: bigUrchin, name: "성게" });
+  put(bigUrchin, "urchin");
+  if (has.has("urchin")) gardenTags.push({ obj: bigUrchin, name: "성게" });
 
   const bigAbalone = new THREE.Mesh(new THREE.SphereGeometry(0.7, 14, 10), mat("#8b7355", { emissive: "#4a3b28", emissiveIntensity: 0.3 }));
   bigAbalone.scale.set(1, 0.32, 0.72);
   bigAbalone.position.copy(onReef(1.4, 1, 1.75));
-  group.add(tag(bigAbalone, "abalone"));
-  gardenTags.push({ obj: bigAbalone, name: "전복" });
+  put(bigAbalone, "abalone");
+  if (has.has("abalone")) gardenTags.push({ obj: bigAbalone, name: "전복" });
 
   const bigConch = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.85, 7), mat("#b45309", { emissive: "#78350f", emissiveIntensity: 0.3 }));
   bigConch.rotation.z = Math.PI / 2.5;
   bigConch.position.copy(onReef(2.8, -0.6, 0.5));
-  group.add(tag(bigConch, "conch"));
-  gardenTags.push({ obj: bigConch, name: "소라" });
+  put(bigConch, "conch");
+  if (has.has("conch")) gardenTags.push({ obj: bigConch, name: "소라" });
 
   // 문어: 둥근 머리 + 다리 여덟. 몸 색이 천천히 바뀌어요(위장)
   const octoMat = mat("#c2410c", { emissive: "#7c2d12", emissiveIntensity: 0.35 });
@@ -191,8 +206,8 @@ export function makeUnderwater() {
     octopus.add(arm);
   }
   octopus.position.copy(onReef(-3.4, -1.2, 0.3));
-  group.add(tag(octopus, "octopus"));
-  gardenTags.push({ obj: octopus, name: "문어" });
+  put(octopus, "octopus");
+  if (has.has("octopus")) gardenTags.push({ obj: octopus, name: "문어" });
 
   // 옥돔: 바닥 가까이 천천히 오가는 분홍 물고기 셋
   const okdomMat = mat("#fb7185", { emissive: "#be123c", emissiveIntensity: 0.25 });
@@ -205,10 +220,10 @@ export function makeUnderwater() {
     tail.position.z = -0.7;
     f.add(body, tail);
     f.userData.phase = k * 2.1;
-    group.add(tag(f, "okdom"));
+    put(f, "okdom");
     return f;
   });
-  gardenTags.push({ obj: okdoms[0], name: "옥돔" });
+  if (has.has("okdom")) gardenTags.push({ obj: okdoms[0], name: "옥돔" });
 
   // 바다거북: 등껍데기 + 머리 + 지느러미 넷. 정원 둘레를 크게 돌아요
   const shellMat = mat("#4d7c0f", { emissive: "#365314", emissiveIntensity: 0.3 });
@@ -225,8 +240,8 @@ export function makeUnderwater() {
     turtle.add(fl);
     return fl;
   });
-  group.add(tag(turtle, "turtle"));
-  gardenTags.push({ obj: turtle, name: "바다거북" });
+  put(turtle, "turtle");
+  if (has.has("turtle")) gardenTags.push({ obj: turtle, name: "바다거북" });
 
   // 해파리: 반투명 우산 + 늘어진 촉수. 위아래로 둥실둥실
   const jellyMat = new THREE.MeshStandardMaterial({ color: "#f0abfc", emissive: "#e879f9", emissiveIntensity: 0.5, transparent: true, opacity: 0.6, side: THREE.DoubleSide });
@@ -241,18 +256,21 @@ export function makeUnderwater() {
     }
     j.position.set(x, -4.5, z);
     j.userData.phase = k * 1.7;
-    group.add(tag(j, "jellyfish"));
+    put(j, "jellyfish");
     return j;
   });
-  gardenTags.push({ obj: jellies[0], name: "해파리" });
+  if (has.has("jellyfish")) gardenTags.push({ obj: jellies[0], name: "해파리" });
 
   // 연산호 · 감태 숲 · 자리돔 떼에도 이름표
   const coralNear = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6, 6), mat("#f472b6", { emissive: "#f472b6", emissiveIntensity: 0.3 }));
   coralNear.position.copy(onReef(0.2, -1.4, 2.2));
-  group.add(tag(coralNear, "coral"));
-  gardenTags.push({ obj: coralNear, name: "연산호" });
-  gardenTags.push({ obj: kelp[0], name: "감태 숲" });
-  gardenTags.push({ obj: fishes[0].mesh, name: "자리돔 떼" });
+  put(coralNear, "coral");
+  if (has.has("coral")) gardenTags.push({ obj: coralNear, name: "연산호" });
+  if (kelp.length) gardenTags.push({ obj: kelp[0], name: "해조류 숲" });
+  if (fishes.length) gardenTags.push({ obj: fishes[0].mesh, name: "자리돔 떼" });
+
+  // 바다마다 다른 지형(주상절리 · 너럭바위 · 골짜기 · 민물 물길 · 자갈)과 더 만나는 생물
+  const extra = addLandmarkAndLife({ group, map, FLOOR_Y, rand, at, put, rockMat, garden, gardenTags });
 
   // 이름표 스프라이트: 생물 위에 붙어 다니고, 가까이 갔을 때만 보입니다
   const labels = gardenTags.map(({ obj, name }) => {
@@ -269,7 +287,7 @@ export function makeUnderwater() {
   function update(t: number, me?: THREE.Vector3) {
     // 거북: 정원 둘레를 크게 돌며 지느러미를 저어요
     const ta = t * 0.18;
-    turtle.position.set(garden.x + Math.cos(ta) * 7, -5.6 + Math.sin(t * 0.7) * 0.4, garden.z + Math.sin(ta) * 5);
+    turtle.position.set(garden.x + Math.cos(ta) * 7, Math.min(FLOOR_Y + 3.4, -4.2) + Math.sin(t * 0.7) * 0.4, garden.z + Math.sin(ta) * 5);
     turtle.rotation.y = -ta + Math.PI;
     flippers.forEach((fl, i) => (fl.rotation.z = Math.sin(t * 2 + (i % 2) * Math.PI) * 0.45));
     // 문어 다리 꼼지락 + 색 바꾸기
@@ -299,9 +317,17 @@ export function makeUnderwater() {
       f.mesh.rotation.y = -a; // 도는 방향을 바라보게
     }
     rayMat.opacity = 0.06 + Math.sin(t * 0.8) * 0.03;
+    extra.update(t);
   }
 
-  return { group, floor, update };
+  /** 다른 바다로 바꿀 때 도형 메모리 돌려주기 */
+  function dispose() {
+    group.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
+    });
+  }
+
+  return { group, floor, update, dispose };
 }
 
 /** 누른 물체에서 위로 올라가며 creature 표시를 찾습니다(성게처럼 여러 조각으로 된 것 때문에). */

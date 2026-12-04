@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { depthMix, type BeachLook } from "@/lib/beach-look";
+import { fogRangeFor, type SnorkelMap } from "@/lib/snorkel-map";
 import { pickTrashRound, type TrashKind } from "@/lib/coast";
 import { materialFromTrash } from "@/lib/upcycle";
 import type { Visitor } from "@/lib/presence";
@@ -38,8 +39,6 @@ const START: Record<Mode, THREE.Vector3> = {
   요트: new THREE.Vector3(-6, 0, -16),
   스노쿨: new THREE.Vector3(0, SWIM_Y, -18),
 };
-// 물속 색: 너무 어두우면 생물이 안 보여서, 맑은 제주 바다처럼 밝은 청록으로
-const UNDERWATER = { bg: "#13809f", fog: "#1c94b5" };
 // 동작마다 너울 크기: 서핑은 크게, 요트는 중간, 나머지는 잔잔하게
 const SWELL_AMP: Partial<Record<Mode, number>> = { 서핑: 2.2, 요트: 1.0 };
 
@@ -47,6 +46,7 @@ interface Props {
   mode: Mode;
   sky: Sky;
   look: BeachLook; // 고른 해변의 물빛 · 모래색 · 풍경 요소 (lib/beach-look.ts)
+  snorkel: SnorkelMap; // 고른 바다의 스노쿨 물속 맵: 수심 · 바닥 · 지형 · 생물 (lib/snorkel-map.ts)
   trashRound: number; // 이 값이 바뀌면 쓰레기를 새로 뿌립니다
   onPickTrash: (kind: TrashKind) => void;
   onSumbi: () => void; // 물질하다 물 위로 올라와 숨비소리를 낼 때
@@ -75,6 +75,7 @@ export function SeaScene(props: Props) {
     setMode: (m: Mode) => void;
     setSky: (s: Sky) => void;
     setLook: (look: BeachLook) => void;
+    setReef: (map: SnorkelMap) => void;
     spreadTrash: () => void;
     setOthers: (list: Visitor[]) => void;
     standUp: () => void;
@@ -167,8 +168,9 @@ export function SeaScene(props: Props) {
     const dolphins = makeDolphins();
     scene.add(nightSea.group, dolphins.group);
 
-    // 스노쿨 모드의 바다속 (평소에는 숨김)
-    const underwater = makeUnderwater();
+    // 스노쿨 모드의 바다속 (평소에는 숨김). 바다를 고르면 setReef 에서 통째로 다시 짓습니다
+    let reef: SnorkelMap = live.current.snorkel;
+    let underwater = makeUnderwater(reef);
     underwater.group.visible = false;
     scene.add(underwater.group);
 
@@ -366,10 +368,9 @@ export function SeaScene(props: Props) {
       nightSea.group.visible = s === "밤" && mode !== "스노쿨";
       dolphins.group.visible = mode !== "스노쿨";
       if (mode === "스노쿨") {
-        // 물속: 짙은 바다색 배경과 가까운 안개로 '물속 시야'를 흉내 냅니다
-        scene.background = new THREE.Color(UNDERWATER.bg);
-        // 안개를 멀리 밀어 정원 생물이 또렷하게 보이게 (먼 곳만 흐릿하게)
-        scene.fog = new THREE.Fog(UNDERWATER.fog, 12, 70);
+        // 물속: 그 바다의 물빛 배경과 안개로 '물속 시야'를 흉내 냅니다(얕고 맑은 바다일수록 멀리 보여요)
+        scene.background = new THREE.Color(reef.water);
+        scene.fog = new THREE.Fog(reef.fog, ...fogRangeFor(reef.depth));
         sun.intensity = 1.6;
         hemi.intensity = 1.5;
         applyLook();
@@ -393,6 +394,18 @@ export function SeaScene(props: Props) {
       land.add(scenery.group);
       placeWorkshop(); // 새 풍경과 겹치지 않게 공방 좌판 자리 다시 고르기
       applyLook();
+    };
+    // 바다를 고르면: 물속 맵(지형 · 생물 · 물빛)을 새로 짓습니다
+    const setReef = (next: SnorkelMap) => {
+      if (next === reef) return;
+      reef = next;
+      const visible = underwater.group.visible;
+      scene.remove(underwater.group);
+      underwater.dispose();
+      underwater = makeUnderwater(reef);
+      underwater.group.visible = visible;
+      scene.add(underwater.group);
+      setSky(sky);
     };
     // 다른 방문자: id 마다 아바타 하나. 받은 위치로 부드럽게 따라 움직입니다
     const visitors = new Map<string, { avatar: ReturnType<typeof makeAvatar>; mode: Mode; target: THREE.Vector3 }>();
@@ -440,7 +453,7 @@ export function SeaScene(props: Props) {
     const setWearing = (on: boolean) => {
       wornNecklace.visible = on;
     };
-    api.current = { setMode, setSky, setLook, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts, setWearing };
+    api.current = { setMode, setSky, setLook, setReef, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts, setWearing };
     setWearing(live.current.wearingNecklace);
     setFinds(live.current.eventFind, live.current.leftFinds);
     workshop.setCrafts(live.current.crafts);
@@ -751,6 +764,7 @@ export function SeaScene(props: Props) {
   useEffect(() => api.current?.setMode(props.mode), [props.mode]);
   useEffect(() => api.current?.setSky(props.sky), [props.sky]);
   useEffect(() => api.current?.setLook(props.look), [props.look]);
+  useEffect(() => api.current?.setReef(props.snorkel), [props.snorkel]);
   useEffect(() => api.current?.setOthers(props.others), [props.others]);
   useEffect(() => {
     if (props.trashRound > 0) api.current?.spreadTrash();

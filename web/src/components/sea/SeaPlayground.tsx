@@ -20,7 +20,8 @@ import { MATERIAL_EMOJI, materialFromTrash, MATERIALS } from "@/lib/upcycle";
 import { CraftViewer } from "./CraftViewer";
 import { WorkshopPanel } from "./WorkshopPanel";
 import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
-import { CREATURES, haenyeoThingById } from "@/lib/haenyeo";
+import { creatureById, haenyeoThingById } from "@/lib/haenyeo";
+import { snorkelMapFor } from "@/lib/snorkel-map";
 import { lifeById } from "@/lib/sea-life";
 import { BUOYS } from "@/lib/waves";
 import { NpcTalk } from "./NpcTalk";
@@ -51,13 +52,14 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const [bigPhoto, setBigPhoto] = useState(false);
   const credit = photoOrExample(spot); // 서버가 준 사진과 출처 (없으면 예시 사진)
   const look = lookFor(spot.id); // 이 해변의 물빛 · 모래색 · 풍경 요소
+  const snorkel = snorkelMapFor(spot.id); // 이 바다의 물속 맵(수심 · 바닥 · 생물 · 볼거리)
   const photo = credit.url;
   const presence = usePresence(spot.id, play.mode);
   const stageRef = useRef<HTMLDivElement>(null);
   const calm = play.mode === "물멍";
   const breath = breathAt(play.calmSeconds);
   const SkyIcon = play.sky === "낮" ? Sun : play.sky === "노을" ? Sunset : Moon;
-  const foundCount = play.found.filter((id) => CREATURES.some((c) => c.id === id)).length; // 돌고래는 스노쿨 미션에서 빼고 셉니다
+  const foundCount = play.found.filter((id) => snorkel.life.includes(id)).length; // 이 바다에 사는 생물만 셉니다(돌고래 · 다른 바다 생물 빼고)
   // 누른 것: 바다 생물 도감에 없으면 해녀의 물건 · 자리(테왁 · 불턱)에서 찾습니다
   // 해변 풍경(섬 · 오름 · 등대 …)이면 풍경 설명에서 찾습니다
   const seen = play.creature
@@ -132,7 +134,22 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
       )}
       {play.mode === "스노쿨" && (
         <>
-          <p>찾은 바다 생물 <b>{foundCount}</b> / {CREATURES.length}</p>
+          <p className="text-xs">
+            🌊 수심 <b>{snorkel.depth}</b> · 바닥 <b>{snorkel.bottom}</b> · {snorkel.note}
+          </p>
+          <p>찾은 바다 생물 <b>{foundCount}</b> / {snorkel.life.length}</p>
+          <ul aria-label="이 바다에서 만나는 생물" className="flex flex-wrap gap-1">
+            {snorkel.life.map((id) => {
+              const got = play.found.includes(id);
+              return (
+                <li key={id} className={`rounded-pill px-2 py-0.5 text-xs ${got ? "bg-secondary text-white" : "bg-mist text-muted"}`}>
+                  {got ? "✓ " : ""}{creatureById(id)?.name}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-secondary">👀 {snorkel.sights.join(" · ")}</p>
+          <p className="text-xs text-primary">⚠️ {snorkel.cautions.join(" · ")}</p>
           <p className="text-xs text-muted">
             만지거나 따지 않고 보기만! 실제 스노쿨링은 구명조끼를 입고, 혼자 말고, 정해진 구역에서만 해요.{" "}
             <Link href="/coast/guide#dive" className="font-semibold text-secondary">안전 안내</Link>
@@ -183,6 +200,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             mode={play.mode}
             sky={play.sky}
             look={look}
+            snorkel={snorkel}
             trashRound={play.trashRound}
             onPickTrash={play.pickTrash}
             onSumbi={play.surfaced}
