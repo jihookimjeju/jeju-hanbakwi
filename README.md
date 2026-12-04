@@ -49,7 +49,8 @@
 |---|---|
 | 웹 (Vercel) | <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) |
 | 서버 API (Vercel) | <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
-| 소개 영상 (2분 15초 · 배포 웹 실제 화면 녹화 · 1080p · 소리 없음 · 36MB) | [portfolio/jeju-badang-pungdeong-intro.mp4](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong-intro.mp4) — 디스코드 첨부 한도(20MB)보다 커서 이 링크로 봅니다 |
+| 기능 소개 영상 ① 화면 녹화 (2분 15초 · 배포 웹 실제 화면 · 1080p · 소리 없음 · 36MB) | [portfolio/jeju-badang-pungdeong-intro.mp4](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong-intro.mp4) — 디스코드 첨부 한도(20MB)보다 커서 이 링크로 봅니다 |
+| 기능 소개 영상 ② 장면 요약 — 바당풍덩 소개영상 (1분 32초 · 1080p · 소리 없음 · 30MB) | [portfolio/jeju-badang-pungdeong-summary.mp4](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong-summary.mp4) — 화면 사진과 3D 움직임을 자막과 함께 이어 붙인 짧은 판 |
 | 포트폴리오 PPT (17장) | [portfolio/jeju-badang-pungdeong.pptx](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong.pptx) — 받아서 PowerPoint 로 열기 |
 | 웹 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
 
