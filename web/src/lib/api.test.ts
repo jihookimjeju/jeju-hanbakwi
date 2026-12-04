@@ -110,3 +110,32 @@ describe("fetchChatUsage · checkAiKey", () => {
     expect(fetchMock.mock.calls[1][1].headers["X-Gemini-Key"]).toBe("AIzaMyKey_123456789012345");
   });
 });
+
+describe("동의 (fetchConsent · postConsent · deleteConsent)", () => {
+  it("토큰을 보내 상태를 묻고, 동의는 필수 둘 + 버전, 철회는 DELETE", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ version: "v1", agreed: false, agreed_at: null })))
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ version: "v1", agreed: true, agreed_at: "t" })))
+      .mockImplementationOnce(async () => new Response(JSON.stringify({ deleted: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    const { fetchConsent, postConsent, deleteConsent } = await loadApi("http://localhost:8000");
+    expect((await fetchConsent("tok")).agreed).toBe(false);
+    expect((await postConsent("tok", "v1")).agreed).toBe(true);
+    await deleteConsent("tok");
+    const [[u1, i1], [, i2], [u3, i3]] = fetchMock.mock.calls;
+    expect(u1).toBe("http://localhost:8000/consent");
+    expect(i1.headers.Authorization).toBe("Bearer tok");
+    expect(i2.method).toBe("POST");
+    expect(JSON.parse(i2.body)).toEqual({ version: "v1", privacy: true, age14: true });
+    expect(u3).toBe("http://localhost:8000/consent");
+    expect(i3.method).toBe("DELETE");
+  });
+
+  it("방침이 바뀌었으면(409) 서버의 까닭을 그대로 던진다", async () => {
+    const body = { detail: "방침이 바뀌었어요." };
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(JSON.stringify(body), { status: 409 })));
+    const { postConsent } = await loadApi("http://localhost:8000");
+    await expect(postConsent("tok", "old")).rejects.toThrow("방침이 바뀌었어요.");
+  });
+});

@@ -52,6 +52,7 @@ describe("풍덩이 — 로그인 · 무료 횟수 · 내 키 응답 읽기", ()
     expect(usageLabel(0, false)).toContain("내 키 필요");
     expect(usageLabel(0, true)).toBe("내 키로 묻는 중");
     expect(usageLabel(null, false)).toBe("");
+    expect(chatErrorFrom(403, { detail: { code: "consent_required", message: "동의가 필요해요" } })).toMatchObject({ code: "consent_required", message: "동의가 필요해요" });
     expect(usageLabel(0, false, false)).toContain("로그인");
   });
 });

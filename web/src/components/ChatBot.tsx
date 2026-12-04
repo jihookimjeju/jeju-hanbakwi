@@ -18,6 +18,7 @@ export function ChatBot() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [keyOpen, setKeyOpen] = useState(false);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const auth = useAuth();
   const aiKey = useAiKey(auth.token);
   // 익명 id 는 브라우저에만 있어요. 서버에서 그릴 때는 null (창을 연 뒤에만 쓰여서 어긋나지 않아요)
@@ -147,12 +148,17 @@ export function ChatBot() {
         {error && !usedUpAnon && (
           <div className="rounded-card border border-primary/40 bg-surface p-3 text-ink">
             <p>답을 받지 못했어요: {error}</p>
+            {errorCode === "consent_required" && (
+              <button type="button" onClick={auth.requireConsent} className="mt-2 text-xs font-semibold text-primary underline">
+                동의하기
+              </button>
+            )}
             {errorCode === "login_required" && auth.configured && (
               <button type="button" onClick={() => void auth.signInWithGoogle()} className="mt-2 text-xs font-semibold text-primary underline">
                 다시 로그인
               </button>
             )}
-            {canRetry && errorCode !== "login_required" && (
+            {canRetry && errorCode !== "login_required" && errorCode !== "consent_required" && (
               <button type="button" onClick={retry} className="mt-2 text-xs font-semibold text-primary underline">
                 다시 보내기
               </button>
@@ -186,7 +192,33 @@ export function ChatBot() {
           보내기
         </button>
       </form>
-      <p className="px-3 pb-2 text-[11px] text-muted">{CHAT.note}</p>
+      <p className="px-3 pb-1 text-[11px] text-muted">{CHAT.note}</p>
+      <p className="px-3 pb-2 text-[11px] text-muted">
+        {!loggedIn && <>{CHAT.privacyNote} </>}
+        <Link href="/privacy" onClick={() => setOpen(false)} className="font-semibold text-secondary underline">
+          {CHAT.privacyLink}
+        </Link>
+        {loggedIn && (
+          <>
+            {" · "}
+            <button type="button" onClick={() => void auth.signOut()} className="underline">
+              로그아웃
+            </button>
+            {" · "}
+            <button
+              type="button"
+              onClick={async () => {
+                if (!window.confirm(CHAT.withdrawAsk)) return;
+                setWithdrawError(await auth.withdrawConsent());
+              }}
+              className="underline"
+            >
+              {CHAT.withdraw}
+            </button>
+          </>
+        )}
+        {withdrawError && <span className="block text-primary">철회하지 못했어요: {withdrawError}</span>}
+      </p>
     </section>
   );
 }

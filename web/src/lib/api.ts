@@ -1,6 +1,7 @@
 // 서버(FastAPI)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. (AGENTS.md)
 // 서버 주소는 web/.env.local 의 NEXT_PUBLIC_API_URL (예: http://localhost:8000)
 import { chatErrorFrom, type ChatReply, type ChatUsage } from "./chat";
+import type { ConsentStatus } from "./consent";
 import { placeFromApi, type CoastPlace, type CoastSpotDto } from "./coast-place";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/$/, "");
@@ -59,6 +60,25 @@ export function fetchChatUsage(who: ChatWho): Promise<ChatUsage> {
 export async function checkAiKey(token: string, aiKey: string): Promise<boolean> {
   const body = await chatFetch<{ valid: boolean }>("/chat/key-check", { method: "POST", headers: chatHeaders({ token, anonId: null }, aiKey) }, 15000);
   return body.valid;
+}
+
+/** GET /consent → 지금 방침에 동의했는지 (로그인 필요) */
+export function fetchConsent(token: string): Promise<ConsentStatus> {
+  return chatFetch<ConsentStatus>("/consent", { headers: chatHeaders({ token, anonId: null }) }, TIMEOUT_MS);
+}
+
+/** POST /consent → 동의를 기록 (필수 항목 둘 + 화면이 본 방침 버전) */
+export function postConsent(token: string, version: string): Promise<ConsentStatus> {
+  return chatFetch<ConsentStatus>(
+    "/consent",
+    { method: "POST", headers: chatHeaders({ token, anonId: null }), body: JSON.stringify({ version, privacy: true, age14: true }) },
+    TIMEOUT_MS,
+  );
+}
+
+/** DELETE /consent → 동의 철회: 동의 기록과 내 풍덩이 사용 기록을 지움 */
+export async function deleteConsent(token: string): Promise<void> {
+  await chatFetch<{ deleted: boolean }>("/consent", { method: "DELETE", headers: chatHeaders({ token, anonId: null }) }, TIMEOUT_MS);
 }
 
 /** 브라우저의 영어 오류 문구를 화면에 보여 줄 쉬운 말로 바꿉니다. */

@@ -27,7 +27,7 @@ export interface ChatUsage {
 }
 
 /** 서버가 막은 까닭. 화면은 code 를 보고 로그인 버튼 · 키 입력 칸을 엽니다. */
-export type ChatErrorCode = "login_required" | "free_used_up" | "bad_key" | "too_many" | "server";
+export type ChatErrorCode = "login_required" | "consent_required" | "free_used_up" | "bad_key" | "too_many" | "server";
 
 export class ChatError extends Error {
   constructor(
@@ -43,6 +43,7 @@ export function chatErrorFrom(status: number, body: unknown): ChatError {
   const detail = (body as { detail?: unknown } | null)?.detail;
   const message = typeof detail === "string" ? detail : (detail as { message?: string } | undefined)?.message;
   const code = (detail as { code?: string } | undefined)?.code;
+  if (code === "consent_required") return new ChatError("consent_required", message ?? "개인정보 수집 · 이용에 동의하면 쓸 수 있어요.");
   if (status === 401) return new ChatError("login_required", "로그인이 필요해요. 다시 로그인해 주세요.");
   if (status === 402 || code === "free_used_up") return new ChatError("free_used_up", message ?? "무료 횟수를 다 썼어요. 내 Gemini 키를 넣어 주세요.");
   if (code === "bad_key") return new ChatError("bad_key", message ?? "내 키를 다시 확인해 주세요.");
