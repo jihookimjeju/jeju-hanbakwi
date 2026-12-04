@@ -42,6 +42,7 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.chat_rows = []  # 풍덩이 사용 기록 — 진짜 DB 처럼 시각(created_at)을 붙여 둡니다
+        self.consents = []  # 동의 기록 {user_id, policy_version, agreed_at}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -68,6 +69,19 @@ class FakeRepo:
 
     def count_coast_spots(self):
         return len(COAST)
+
+    def get_consent(self, user_id, version):
+        return next((dict(c) for c in self.consents if c["user_id"] == user_id and c["policy_version"] == version), None)
+
+    def add_consent(self, user_id, version):
+        from datetime import datetime, timezone
+
+        if self.get_consent(user_id, version) is None:  # 이미 있으면 처음 시각을 그대로
+            self.consents.append({"user_id": user_id, "policy_version": version, "agreed_at": datetime.now(timezone.utc).isoformat()})
+
+    def delete_user_data(self, user_id):
+        self.consents = [c for c in self.consents if c["user_id"] != user_id]
+        self.chat_rows = [r for r in self.chat_rows if r.get("user_id") != user_id]
 
     def add_chat_usage(self, who, key_source, created_at=None):
         from datetime import datetime, timezone

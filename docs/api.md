@@ -106,6 +106,9 @@
 | POST | `/chat` | 선택 | 풍덩이 챗봇 (해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 좋은 달). 로그인 없이 무료 3번, 로그인하면 계정마다 3번, 그 뒤는 내 키 |
 | GET | `/chat/usage` | 선택 | 풍덩이 무료 횟수 (`free_limit` · `free_used` · `free_left`) |
 | POST | `/chat/key-check` | 필요 | 내 Gemini 키가 쓸 수 있는 키인지 (`X-Gemini-Key` 머리말) |
+| GET | `/consent` | 필요 | 개인정보 수집 · 이용 동의 상태 (`version` · `agreed` · `agreed_at`) |
+| POST | `/consent` | 필요 | 동의를 기록 (`version` · `privacy` · `age14`) |
+| DELETE | `/consent` | 필요 | 동의 철회 — 동의 기록과 내 풍덩이 사용 기록을 지움 |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -219,6 +222,17 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 ### GET /chat/usage
 
 로그인 선택 — `POST /chat` 과 같은 방법(토큰 또는 `X-Anon-Id` + IP)으로 셉니다. `{ "free_limit": 3, "free_used": 1, "free_left": 2 }`
+
+### 개인정보 수집 · 이용 동의 (GET · POST · DELETE /consent)
+
+구글 로그인이 곧 회원가입입니다. 화면은 **로그인 전에** 동의 창(필수 항목 2개: 개인정보 수집 · 이용 동의, 만 14세 이상 확인)을 띄우고, 둘 다 체크해야 구글로 보냅니다. 로그인하고 돌아오면 화면이 `POST /consent` 로 동의를 기록합니다. 방침의 전문은 [privacy-policy.md](privacy-policy.md), 화면의 `/privacy` 쪽.
+
+- 모두 로그인 필요(`401`). 서버는 Supabase 가 확인해 준 사용자 ID 만 씁니다(요청 본문의 ID 를 믿지 않음).
+- **방침 버전**: 서버의 `CONSENT_VERSION`(날짜 글자, 예 `2026-12-04`). 방침을 바꾸면 이 값을 올리고, 그러면 모두 다시 동의를 받습니다.
+- `GET /consent` → `{ "version": "2026-12-04", "agreed": true, "agreed_at": "2026-12-04T01:02:03+00:00" }`. `agreed` 는 **지금 버전**에 동의했는지입니다(옛 버전만 동의했으면 `false`, `agreed_at` 은 `null`).
+- `POST /consent` 요청 `{ "version": "2026-12-04", "privacy": true, "age14": true }` → 위와 같은 모양(`agreed: true`). `privacy` · `age14` 가 하나라도 `true` 가 아니면 `422`, `version` 이 서버의 지금 버전과 다르면 `409`(화면이 오래된 방침을 보여 준 것 — 새로 고쳐 다시 동의). 이미 동의한 사람이 또 보내도 오류 없이 처음 시각을 그대로 돌려줍니다.
+- `DELETE /consent` → `{ "deleted": true }`. 이 계정의 동의 기록과 **풍덩이 사용 기록**을 지웁니다. (계정 자체의 삭제는 처리방침의 문의 창구로 요청 — 서버가 로그인 계정을 지우지는 않습니다.)
+- **POST /chat 과의 관계**: 로그인한 사람이 지금 버전에 동의하지 않았으면 `403` — `{"detail": {"code": "consent_required", "message": "..."}}`. 화면은 동의 창을 다시 엽니다. 로그인하지 않은 사람은 동의 대상이 아니며(익명 id · IP 는 해시로만 기록 — 방침에 알림), 막지 않습니다.
 
 ### POST /chat/key-check
 

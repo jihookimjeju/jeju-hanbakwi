@@ -11,6 +11,9 @@
   count_coast_spots() → 해안 장소 수
   add_chat_usage(who, key_source) → 풍덩이 답 한 번 적기 (who: 사용자 ID 또는 익명 id · IP 해시)
   count_chat_usage(column, value, since, key_source) → 풍덩이 기록 수
+  get_consent(user_id, version) → 동의 한 줄 또는 None
+  add_consent(user_id, version) → 동의 적기 (이미 있으면 그대로)
+  delete_user_data(user_id) → 동의 기록과 풍덩이 사용 기록 지우기 (동의 철회)
 """
 
 from functools import lru_cache
@@ -88,6 +91,23 @@ class SupabaseRepo:
         if key_source is not None:
             query = query.eq("key_source", key_source)
         return query.limit(1).execute().count or 0
+
+    # ---------- 개인정보 수집 · 이용 동의 (007_consents.sql) ----------
+    def get_consent(self, user_id: str, version: str):
+        """이 사람이 이 방침 버전에 동의한 기록. 없으면 None."""
+        result = self.db.table("consents").select("*").eq("user_id", user_id).eq("policy_version", version).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def add_consent(self, user_id: str, version: str) -> None:
+        """동의를 적습니다. 이미 있으면 처음 시각을 그대로 둡니다(unique 제약 + ignore_duplicates)."""
+        self.db.table("consents").upsert(
+            {"user_id": user_id, "policy_version": version}, on_conflict="user_id,policy_version", ignore_duplicates=True
+        ).execute()
+
+    def delete_user_data(self, user_id: str) -> None:
+        """동의 철회: 이 사람의 동의 기록과 풍덩이 사용 기록을 지웁니다. user_id 조건은 꼭 붙입니다."""
+        self.db.table("consents").delete().eq("user_id", user_id).execute()
+        self.db.table("chat_usage").delete().eq("user_id", user_id).execute()
 
 
 def get_repo() -> SupabaseRepo:

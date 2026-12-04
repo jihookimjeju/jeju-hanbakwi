@@ -80,6 +80,18 @@ class ChatUsage(BaseModel):
     free_left: int
 
 
+class ConsentIn(BaseModel):
+    version: str = Field(min_length=1, max_length=40)
+    privacy: bool   # 개인정보 수집 · 이용 동의 (필수)
+    age14: bool     # 만 14세 이상 확인 (필수)
+
+
+class ConsentOut(BaseModel):
+    version: str            # 서버의 지금 방침 버전
+    agreed: bool            # 지금 버전에 동의했는지
+    agreed_at: str | None = None
+
+
 class KeyCheck(BaseModel):
     valid: bool
 

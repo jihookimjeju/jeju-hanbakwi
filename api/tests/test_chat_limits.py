@@ -9,7 +9,8 @@ import main
 from auth import get_current_user, get_optional_user
 from config import settings
 from schemas import User
-from services import chat, chat_limits
+from repo import get_repo
+from services import chat, chat_limits, consent
 
 USER_KEY = "AIzaUserOwnKey_1234567890abcdef"
 
@@ -33,9 +34,12 @@ def setup(monkeypatch):
     chat.reset_cache()
 
 
-def login(user_id="user-1"):
+def login(user_id="user-1", agreed=True):
+    """로그인한 사람으로 부릅니다. 기본은 지금 방침에 동의한 사람(동의 안 한 경우는 test_consent.py)."""
     main.app.dependency_overrides[get_current_user] = lambda: User(id=user_id)
     main.app.dependency_overrides[get_optional_user] = lambda: User(id=user_id)
+    if agreed:
+        main.app.dependency_overrides[get_repo]().add_consent(user_id, consent.CONSENT_VERSION)
 
 
 def ask(client, key=None):

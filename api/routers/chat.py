@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, Request
 from auth import get_current_user, get_optional_user
 from repo import get_repo
 from schemas import ChatReply, ChatRequest, ChatUsage, KeyCheck, User
-from services import chat, chat_limits
+from services import chat, chat_limits, consent
 
 router = APIRouter(tags=["챗봇"])
 
@@ -34,6 +34,8 @@ def ask_chat(
     repo=Depends(get_repo),
     ask=Depends(chat.get_ask),
 ):
+    if "user_id" in who:  # 로그인한 사람은 지금 방침에 동의해야 합니다 (로그인 안 한 사람은 대상 아님)
+        consent.require(repo, who["user_id"])
     history = [h.model_dump() for h in body.history]
     return chat.chat(repo, who, body.message, history, ask, user_key=(x_gemini_key or "").strip() or None)
 
