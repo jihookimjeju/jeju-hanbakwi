@@ -20,6 +20,7 @@ import { MATERIAL_EMOJI, materialFromTrash, MATERIALS } from "@/lib/upcycle";
 import { CraftViewer } from "./CraftViewer";
 import { WorkshopPanel } from "./WorkshopPanel";
 import { BINS, breathAt, clock, trashInfo } from "@/lib/coast";
+import { cleanupCourseFor } from "@/lib/cleanup";
 import { creatureById, haenyeoThingById } from "@/lib/haenyeo";
 import { snorkelMapFor } from "@/lib/snorkel-map";
 import { lifeById } from "@/lib/sea-life";
@@ -53,6 +54,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const credit = photoOrExample(spot); // 서버가 준 사진과 출처 (없으면 예시 사진)
   const look = lookFor(spot.id); // 이 해변의 물빛 · 모래색 · 풍경 요소
   const snorkel = snorkelMapFor(spot.id); // 이 바다의 물속 맵(수심 · 바닥 · 생물 · 볼거리)
+  const course = cleanupCourseFor(spot.id); // 이 해변의 실제 줍깅 코스 (포구 · 명소처럼 줍깅 코스가 없으면 null)
   const photo = credit.url;
   const presence = usePresence(spot.id, play.mode);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -104,6 +106,17 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>
           <p>착한 걸음 점수 <b className="text-secondary">{play.score}</b></p>
           <p className="text-xs text-muted">남은 쓰레기 {play.trashLeft}개</p>
+          {course ? (
+            <div className="space-y-0.5 rounded bg-leaf/10 px-2 py-1.5 text-xs">
+              <p className="font-semibold text-leaf">🚶 진짜 {spot.name} 줍깅 코스</p>
+              <p>{course.route}</p>
+              <p>👀 많이 보이는 것: {course.look}</p>
+              <p className="text-primary">⚠️ {course.care}</p>
+              <p className="text-muted">🗑️ 개장 기간엔 해수욕장 수거함, 아니면 동네 클린하우스 · 재활용도움센터 · 숙소로 (요일 · 시간은 지자체 안내)</p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted">이곳은 모래사장이 좁거나 일터(포구)라 실제 줍깅 코스는 따로 두지 않았어요.</p>
+          )}
           <p className="text-xs">
             ✨ 비치코밍 발견 <b>{play.metFinds.length}</b> / {BEACH_FINDS.length} · 바르게 고름 <b>{play.goodChoices}</b>
           </p>

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { KeepTabs } from "@/components/KeepTabs";
 import { ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
-import { CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
+import { COAST_SPOTS } from "@/lib/coast-data";
+import { CLEANUP_COURSES, CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
 import { TRASH_INFO } from "@/lib/coast";
 
 export const metadata = { title: "줍깅 방법" };
@@ -90,6 +91,24 @@ export default function CleanupPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section aria-label="해변별 줍깅 코스" className="space-y-3">
+        <h2 className="text-lg font-bold">🚶 해변별 줍깅 코스</h2>
+        <p className="text-sm text-muted">해변의 생김새로 짠 걷는 길이에요. 수거함 자리 · 버리는 시간은 바뀌기 쉬워 적지 않았어요.</p>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {COAST_SPOTS.filter((s) => CLEANUP_COURSES[s.id]).map((s) => {
+            const c = CLEANUP_COURSES[s.id];
+            return (
+              <li key={s.id} className="space-y-1 rounded-card border border-line bg-surface p-4 text-sm">
+                <Link href={`/coast/3d?spot=${s.id}&mode=plogging`} className="font-bold text-secondary underline">{s.name}</Link>
+                <p>{c.route}</p>
+                <p className="text-muted">👀 {c.look}</p>
+                <p className="text-primary">⚠️ {c.care}</p>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section aria-label="버리기" className="space-y-3">

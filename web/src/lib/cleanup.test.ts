@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLEANUP_GROUPS, DROP_OFF, KEEPER_TALKS, SAND_STEPS, SORT_GUIDE } from "./cleanup";
+import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, DROP_OFF, KEEPER_TALKS, SAND_STEPS, SORT_GUIDE } from "./cleanup";
+import { COAST_SPOTS } from "./coast-data";
 
 describe("해안쓰레기 줍는 법", () => {
   it("모래 해변 방법과 분리 기준이 비어 있지 않다", () => {
@@ -36,5 +37,21 @@ describe("함께 줍는 단체 · 캠페인 · 제도", () => {
   it("모임 날짜 · 운영 시간을 지어내지 않는다", () => {
     const all = CLEANUP_GROUPS.map((g) => g.intro + g.join).join(" ");
     expect(all).not.toMatch(/\d+월\s*\d+일|매주|매달|\d+:\d+/);
+  });
+});
+
+describe("해변별 줍깅 코스", () => {
+  it("줍깅 좋은 장소마다 코스가 있고, 칸이 비어 있지 않다", () => {
+    for (const s of COAST_SPOTS.filter((s) => s.plogging)) {
+      const c = cleanupCourseFor(s.id);
+      expect(c, s.id).not.toBeNull();
+      expect(c!.route && c!.look && c!.care).toBeTruthy();
+    }
+    expect(cleanupCourseFor("없는곳")).toBeNull();
+  });
+
+  it("코스에 버리는 요일 · 시간을 지어내지 않는다", () => {
+    const all = Object.values(CLEANUP_COURSES).flatMap((c) => [c.route, c.look, c.care]).join(" ");
+    expect(all).not.toMatch(/[월화수목금토일]요일|\d+시|\d+\s*(m|km|분)/);
   });
 });
