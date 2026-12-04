@@ -1,13 +1,32 @@
-# 제주바당풍덩 (교재 '제주 한 바퀴' 기반, my-jeju 브랜치)
+# 제주바당풍덩
 
-> **이 브랜치는 2일차 수업이 끝난 상태입니다.** 오늘까지 만든 것: 웹(홈·탐색·상세 — 임시 데이터 `web/src/lib/sample-spots.json` 12건으로 동작), DB 테이블(`supabase/migrations`)과 임시 데이터 `supabase/seed_step2.sql`, 서버의 첫 API(`/health`·`/meta`·`/spots`·`/spots/{id}`) / 다음 날 만드는 것: 외부 데이터 가공·적재(`transform.py`, `tools/sync_spots.py`), 날씨와 지도, 웹과 서버 연결 — [API 명세](docs/api.md)에는 있어도 이 브랜치의 서버에는 아직 없는 주소(`/weather`, `/photos`, `/status`, 검색·필터 인자 등)가 있습니다 / 완성본은 main 브랜치.
+제주 해변과 포구를 **사진 · 지도 · 3D** 로 먼저 둘러보고, 직접 와서 풍덩 빠져 보게 돕는 여행 서비스입니다. (교재 '제주 한 바퀴'를 내 주제로 바꾼 `my-jeju` 브랜치)
+화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들며 완성했습니다.
 
-취향에 맞는 제주 관광지를 찾아보는 여행 서비스.
-화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 수업용 샘플입니다.
+## 목차
+
+1. [무엇을 만들었나](#무엇을-만들었나)
+2. [제출물 — 영상 · 포트폴리오 · 배포 주소 · QR](#제출물--영상--포트폴리오--배포-주소--qr)
+3. [다시 열었을 때 — 빠른 시작](#다시-열었을-때--빠른-시작)
+4. [문서](#문서) · [일차별 브랜치](#일차별-브랜치) · [지키는 규칙](#지키는-규칙)
+5. [처음 실행하기 (자세히)](#처음-실행하기) · [VS Code 에서 작업하기](#vs-code-에서-작업하기)
+6. [내 주제로 바꾸기](#내-주제로-바꾸기--두-가지만) · [쓰는 외부 서비스](#쓰는-외부-서비스-모두-무료-등급)
+
+## 무엇을 만들었나
+
+| 화면 (웹 · 앱 같은 구성) | 하는 일 |
+|---|---|
+| 홈 | 서비스 소개와 어디로 갈지 고르기 |
+| 해안 지도 | 해변 · 포구 16곳을 지도와 사진으로 보기, 줍깅 좋은 곳 · 돌고래 보이는 곳 걸러 보기 |
+| 바당마당 | 3D 바다에서 줍깅 · 물질 · 서핑 · 요트 · 스노쿨을 미리 해 보기 (웹은 '함께 보기'로 접속자끼리 위치 공유) |
+| 바다 이야기 | 해녀 문화 · 제주 바다 이야기 · 축제 |
+| 바다 지키기 | 안전 · 매너, 해변별 줍깅 코스와 쓰레기 버리는 곳 |
+| 🐬 풍덩이 (챗봇) | 해양레저 · 줍깅 · 해녀 · 좋은 달을 물으면 Gemini 가 답함. **로그인 없이 처음 3번 무료**, 그 뒤는 로그인(3번 더) 또는 내 Gemini 키 |
 
 ```
-[web  Next.js] ─(3일차에 연결)→ [api  FastAPI] ───→ Supabase (PostgreSQL)
-     └ 지금은 임시 데이터(sample-spots.json)로 동작
+[web  Next.js] ─┐
+                ├─→ [api  FastAPI] ──→ Supabase (PostgreSQL · 구글 로그인)
+[app  Flutter] ─┘            └──────→ Gemini (풍덩이 답)
 ```
 
 | 폴더 | 내용 |
@@ -18,6 +37,56 @@
 | `supabase/` | DB 테이블 정의 (SQL) |
 | `docs/` | 문서 (아래 "문서" 표) |
 | `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
+
+## 제출물 — 영상 · 포트폴리오 · 배포 주소 · QR
+
+| 번호 | 무엇 | 어디 |
+|---|---|---|
+| 1 | 포트폴리오 PPT 파일 | ⏳ 아직 없음 — 만들면 `portfolio/` 폴더에 넣고 이 표에 링크를 답니다 |
+| 2 | 기능 소개 영상 파일 | ⏳ 아직 없음 — 만들면 `portfolio/` 폴더에 넣고 이 표에 링크를 답니다 |
+| 3 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) · 서버 <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
+| 4 | 배포 주소의 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
+
+<img src="portfolio/qr_web.png" alt="배포한 웹으로 가는 QR 코드" width="180">
+
+- 주소 확인: 2026-12-04 에 웹 · 서버 `/health` 가 모두 응답(200)했습니다. 미리 보기 배포 주소는 브랜치마다 달라서, 정식 주소로 바꾸면 QR 도 다시 만들어야 합니다.
+- QR 그림은 주소를 다시 읽어 맞는지까지만 확인했고, ⏳ 휴대폰으로 찍어 보는 확인은 아직 못 했습니다.
+
+## 다시 열었을 때 — 빠른 시작
+
+처음이 아니라 **이미 설치해 둔 PC 에서 다시 켜는 순서**입니다. (설치가 안 되어 있으면 아래 [처음 실행하기](#처음-실행하기))
+
+**방법 A. 배포된 것 바로 보기** — 설치 없이 위 웹 주소(또는 QR)를 엽니다. 서버가 한동안 잠들어 있으면 첫 화면이 몇 초 늦을 수 있습니다.
+
+**방법 B. 내 PC 에서 켜기** — 터미널(PowerShell) 두 개를 엽니다.
+
+```powershell
+# 터미널 1: 서버 (http://localhost:8000/docs)
+cd C:\work\jeju\jeju-hanbakwi\api
+.venv\Scripts\activate
+uvicorn main:app --reload
+```
+
+```powershell
+# 터미널 2: 웹 (http://localhost:3000)
+cd C:\work\jeju\jeju-hanbakwi\web
+npm run dev
+```
+
+1. 서버를 먼저, 웹을 나중에 켭니다. 서버가 꺼져 있어도 웹은 샘플 데이터로 열리고, 풍덩이는 '서버가 꺼져 있어요'를 보여 줍니다.
+2. 브라우저에서 `http://localhost:3000` → 오른쪽 아래 🐬 풍덩이를 눌러 물어봅니다.
+3. 앱은 서버를 켠 뒤 `cd app` → `flutter run -d chrome --dart-define-from-file=env.json` (자세한 것은 [app/README.md](app/README.md)).
+4. 고친 뒤 확인: `api` 에서 `pytest`, `web` 에서 `npm run lint` · `npx tsc --noEmit` · `npm test` · `npm run build`, `app` 에서 `flutter analyze` · `flutter test`.
+
+막힐 때:
+
+| 증상 | 확인할 것 |
+|---|---|
+| `uvicorn` 을 못 찾음 | `.venv\Scripts\activate` 를 했는지 (프롬프트 앞에 `(.venv)`) |
+| 웹 3000 이 이미 사용 중 | 다른 `npm run dev` 가 켜져 있는지 → 끄거나 그 주소를 그대로 씀 |
+| 풍덩이가 '서버가 꺼져 있거나 닿지 않아요' | 서버(8000)가 켜져 있는지, `web/.env.local` 의 `NEXT_PUBLIC_API_URL=http://localhost:8000` |
+| 풍덩이가 '간단 안내'만 함 | `api/.env` 의 `GEMINI_API_KEY` 가 비어 있음 (없어도 정해진 안내로 답함) |
+| 풍덩이가 '사용 기록을 확인하지 못했어요'(503) | DB 에 `supabase/migrations/005`, `006` 을 실행했는지, Supabase 에 닿는지 |
 
 ## 문서
 
@@ -48,8 +117,9 @@
 
 ## 지키는 규칙
 
-1. 화면(web)은 DB 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.** (지금은 임시 데이터를 쓰고, 3일차에 서버와 연결합니다)
-2. **비밀 키는 `api/.env` 에만** 둡니다. `.env` 파일은 git 에 올라가지 않습니다.
+1. 화면(web, app)은 DB · AI · 외부 API 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.** 예외는 구글 로그인과, 웹 바당마당 '함께 보기'의 실시간 접속자 표시(Supabase Presence)뿐입니다.
+2. **비밀 키는 `api/.env` 에만** 둡니다. `.env` 파일은 git 에 올라가지 않습니다. 풍덩이에서 사용자가 넣는 **자기 Gemini 키**는 그 사람 기기에만 두고, 물을 때만 서버로 보냅니다(서버는 저장하지 않음).
+3. 풍덩이 무료 3번은 **로그인 없이도** 셉니다. 접속 IP 와 기기 임의 id 는 원본이 아니라 **해시로만** 기록합니다.
 
 ## 처음 실행하기
 
@@ -58,7 +128,7 @@
 
 ### 1. DB 만들기
 
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 002) 붙여 넣고 실행합니다. 이어서 [`supabase/seed_step2.sql`](supabase/seed_step2.sql) 을 실행하면 임시 관광지 12건이 들어갑니다.
+Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 006) 붙여 넣고 실행합니다. (005 는 풍덩이 사용 기록, 006 은 로그인 없는 무료 3번) 이어서 [`supabase/seed_step2.sql`](supabase/seed_step2.sql)(임시 관광지 12건)과 [`supabase/seed_coast.sql`](supabase/seed_coast.sql)(해안 장소 16곳)을 실행합니다.
 
 ### 2. 서버 (api)
 
@@ -99,6 +169,7 @@ Get-Content supabase/seed_coast.sql | docker compose -f dev/docker-compose.yml e
 ```bash
 cd web
 npm install
+copy .env.local.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:8000 을 채웁니다
 npm run dev
 ```
 
@@ -127,4 +198,4 @@ npm run dev
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
-Supabase · Vercel
+Supabase · Vercel · Google Gemini(풍덩이) · Open-Meteo
