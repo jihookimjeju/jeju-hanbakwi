@@ -1,7 +1,9 @@
 // 고른 장소 반경 1km 의 공중화장실을 작은 지도와 목록으로 보여 줍니다. (OpenStreetMap 자료)
+// 샤워실이 있는지도 함께 한 줄로 알려 줍니다. (lib/showers.ts — 지정 해수욕장인지로 나눔)
 import { Accessibility, ExternalLink } from "lucide-react";
 import type { CoastSpot } from "@/lib/coast-data";
 import { projectAround } from "@/lib/coast";
+import { showerInfo } from "@/lib/showers";
 import { distanceText, TOILET_RADIUS, TOILET_SOURCE, toiletsNear } from "@/lib/toilets";
 
 const SIZE = 220;
@@ -9,10 +11,14 @@ const SIZE = 220;
 export function NearbyToilets({ spot }: { spot: CoastSpot }) {
   const toilets = toiletsNear(spot.id);
   const center = { lat: spot.lat, lon: spot.lon };
+  const shower = showerInfo(spot.id);
 
   return (
     <section aria-label="근처 화장실" className="space-y-3">
       <h3 className="font-bold">🚻 근처 화장실 <span className="text-sm font-normal text-muted">반경 {distanceText(TOILET_RADIUS)} · {toilets.length}곳</span></h3>
+      <p className={`rounded-card px-3 py-2 text-sm ${shower.has ? "bg-secondary/10 text-ink" : "border border-dashed border-line text-muted"}`}>
+        <span className="font-bold">🚿 샤워실</span> {shower.text}
+      </p>
 
       {toilets.length === 0 ? (
         <p className="rounded-card border border-dashed border-line px-4 py-4 text-sm text-muted">
