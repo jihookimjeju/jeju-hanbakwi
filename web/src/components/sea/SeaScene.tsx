@@ -15,6 +15,7 @@ import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
 import { findIdOf, makeFindModel, makeSparkle } from "./beachfinds3d";
 import { makeBulteok, makeTewak } from "./haenyeo3d";
+import { loadHaenyeoModel } from "./haenyeoModel";
 import { craftIdOf, isWorkshop, makeWorkshop, makeWornNecklace } from "./workshop3d";
 import { chooseWorkshopSpot } from "./workshopSpot";
 import { makeDolphins, makeSquidBoats } from "./nightsea";
@@ -190,6 +191,19 @@ export function SeaScene(props: Props) {
     dressFor(haenyeo, "물질");
     haenyeo.props.clear(); // 해녀 숨비의 테왁은 몸에 붙이지 않고 물 위에 따로 띄웁니다(잠수해도 테왁은 떠 있게)
     haenyeo.root.position.set(8, 0, -14);
+    // 해녀 3D 모델(물옷 · 수경 · 테왁)이 오면 동글동글한 몸을 숨기고 바꿔 끼웁니다. 못 불러오면 동글이 그대로.
+    let haenyeoMixer: THREE.AnimationMixer | null = null;
+    let disposed = false;
+    loadHaenyeoModel()
+      .then(({ model, mixer }) => {
+        if (disposed) return;
+        haenyeo.root.children.forEach((c) => {
+          if (c instanceof THREE.Mesh) c.visible = false; // 몸 · 머리 · 눈 · 모자 (이름표는 Sprite 라 그대로)
+        });
+        haenyeo.root.add(model);
+        haenyeoMixer = mixer;
+      })
+      .catch(() => console.warn("해녀 모델을 불러오지 못해 기본 모양으로 보여요"));
     const haenyeoTewak = makeTewak(1.3);
     haenyeoTewak.position.set(9.6, 0, -13.6);
     scene.add(haenyeoTewak);
@@ -693,6 +707,7 @@ export function SeaScene(props: Props) {
       // 안내 친구들: 해녀는 제자리에서 떠 있고, 줍깅 친구는 모래를 왔다 갔다
       // 해녀는 가끔(약 15% 시간)만 잠수해서, 여행자가 눌러 이야기하기 쉽게 합니다
       haenyeo.root.position.y = wave(8, -14) - 0.9 + (Math.sin(t * 0.5) > 0.88 ? -2 : 0);
+      haenyeoMixer?.update(dt); // 해녀 모델의 숨 쉬는 움직임(Idle)
       // 테왁은 해녀가 잠수해도 물 위에 둥실 떠 있어요
       haenyeoTewak.position.y = wave(9.6, -13.6) + 0.15;
       haenyeoTewak.rotation.z = Math.sin(t * 1.6) * 0.15;
@@ -750,6 +765,7 @@ export function SeaScene(props: Props) {
     tick();
 
     return () => {
+      disposed = true; // 늦게 도착한 해녀 모델을 지운 장면에 붙이지 않게
       cancelAnimationFrame(frame);
       observer.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
