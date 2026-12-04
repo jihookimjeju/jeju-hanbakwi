@@ -1,56 +1,113 @@
-# 제주바당풍덩
+# 제주바당풍덩 — 가기 전에 미리 풍덩, 제주 해안 미리 보기
 
-제주 해변과 포구를 **사진 · 지도 · 3D** 로 먼저 둘러보고, 직접 와서 풍덩 빠져 보게 돕는 여행 서비스입니다. (교재 '제주 한 바퀴'를 내 주제로 바꾼 `my-jeju` 브랜치)
-화면이 **서버를 거쳐 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들며 완성했습니다.
+트윈쉽스 과제 **"제주 해안 명소와 포구를 가기 전에 미리 보고 즐기게 하려면?"** 에 답하는 서비스입니다. 제주 해변 · 포구 16곳을 **사진 · 지도 · 3D** 로 먼저 둘러보고, 아바타로 바다 활동을 미리 해 본 뒤 직접 와서 풍덩 빠져 보게 돕습니다. (학습용 결과물 · 2026. 11. 30 ~ 12. 09)
 
 ## 목차
 
-1. [무엇을 만들었나](#무엇을-만들었나)
-2. [제출물 — 영상 · 포트폴리오 · 배포 주소 · QR](#제출물--영상--포트폴리오--배포-주소--qr)
-3. [다시 열었을 때 — 빠른 시작](#다시-열었을-때--빠른-시작)
-4. [문서](#문서) · [일차별 브랜치](#일차별-브랜치) · [지키는 규칙](#지키는-규칙)
-5. [처음 실행하기 (자세히)](#처음-실행하기) · [VS Code 에서 작업하기](#vs-code-에서-작업하기)
-6. [내 주제로 바꾸기](#내-주제로-바꾸기--두-가지만) · [쓰는 외부 서비스](#쓰는-외부-서비스-모두-무료-등급)
+1. [소개](#1-소개)
+2. [화면](#2-화면)
+3. [주소 (웹 · 서버 · 영상 · 포트폴리오)](#3-주소-웹--서버--영상--포트폴리오)
+4. [구조 그림](#4-구조-그림)
+5. [내가 바꾼 것](#5-내가-바꾼-것)
+6. [배운 점](#6-배운-점)
+7. [출처](#7-출처)
 
-## 무엇을 만들었나
+부록: [빠른 시작](#다시-열었을-때--빠른-시작) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [처음 실행하기](#처음-실행하기)
+
+## 1. 소개
 
 | 화면 (웹 · 앱 같은 구성) | 하는 일 |
 |---|---|
 | 홈 | 서비스 소개와 어디로 갈지 고르기 |
-| 해안 지도 | 해변 · 포구 16곳을 지도와 사진으로 보기, 줍깅 좋은 곳 · 돌고래 보이는 곳 걸러 보기 |
-| 바당마당 | 3D 바다에서 줍깅 · 물질 · 서핑 · 요트 · 스노쿨을 미리 해 보기 (웹은 '함께 보기'로 접속자끼리 위치 공유) |
-| 바다 이야기 | 해녀 문화 · 제주 바다 이야기 · 축제 |
-| 바다 지키기 | 안전 · 매너, 해변별 줍깅 코스와 쓰레기 버리는 곳 |
-| 🐬 풍덩이 (챗봇) | 해양레저 · 줍깅 · 해녀 · 좋은 달을 물으면 Gemini 가 답함. **로그인 없이 처음 3번 무료**, 그 뒤는 로그인(3번 더) 또는 내 Gemini 키 |
+| 해안 지도 | 해변 · 포구 16곳을 지도와 실제 사진으로 보기, 줍깅 좋은 곳 · 돌고래 보이는 곳 걸러 보기, 근처 화장실 위치 |
+| 바당마당 (3D) | 물멍 · 줍깅 · 물질 · 서핑 · 요트 · 스노쿨을 미리 해 보기. 해변마다 다른 풍경, 낮 · 노을 · 밤, 한치배 밤바다, 해녀 · 바다 지킴이 · 불턱 (웹은 '함께 보기'로 접속자끼리 위치 공유) |
+| 바다 이야기 | 해녀 문화 · 바다 생물 도감 · 한치배 밤바다 · 축제 · 제주 해안 이야기 |
+| 바다 지키기 | 안전 · 매너, 해변별 줍깅 코스와 쓰레기 버리는 곳, 함께 줍는 단체 |
+| 🐬 풍덩이 (챗봇) | 해양레저 · 줍깅 · 해녀 · 좋은 달을 물으면 Gemini 가 DB 장소와 공식 링크로만 답함. **로그인 없이 처음 3번 무료**, 그 뒤는 로그인(3번 더) 또는 내 Gemini 키 |
 
-```
-[web  Next.js] ─┐
-                ├─→ [api  FastAPI] ──→ Supabase (PostgreSQL · 구글 로그인)
-[app  Flutter] ─┘            └──────→ Gemini (풍덩이 답)
-```
+**만든 계기** — 싱가포르 여행에서 현지 사람들과 플로깅을 하며 바다가 깨끗해지는 보람과 운동까지 되는 매력을 느꼈고, 이 경험을 제주에도 적용할 수 있다고 생각했습니다.
 
-| 폴더 | 내용 |
+## 2. 화면
+
+배포 웹에서 찍은 화면입니다 (2026-12-04).
+
+| 홈 | 해안 지도 |
 |---|---|
-| `web/` | 웹 화면 (Next.js, Tailwind) |
-| `app/` | 앱 화면 (Flutter) — 웹의 다섯 메뉴를 옮긴 것. 실행법은 [app/README.md](app/README.md) |
-| `api/` | 서버 (FastAPI) · 테스트 |
-| `supabase/` | DB 테이블 정의 (SQL) |
-| `docs/` | 문서 (아래 "문서" 표) |
-| `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
+| <img src="portfolio/screens/home.jpg" alt="웹 홈" width="420"> | <img src="portfolio/screens/coast.jpg" alt="해안 지도 — 함덕" width="420"> |
+| **바당마당 줍깅 — 협재** | **바당마당 스노쿨 — 중문** |
+| <img src="portfolio/screens/sea_plogging.jpg" alt="바당마당 줍깅" width="420"> | <img src="portfolio/screens/sea_snorkel.jpg" alt="바당마당 스노쿨" width="420"> |
+| **물멍 — 도두 무지개 해안도로** | **밤바다 — 협재** |
+| <img src="portfolio/screens/sea_dodu.jpg" alt="도두 무지개 해안도로 3D" width="420"> | <img src="portfolio/screens/sea_night.jpg" alt="밤 바당마당" width="420"> |
+| **바다 이야기** | **바다 지키기** |
+| <img src="portfolio/screens/story.jpg" alt="바다 이야기" width="420"> | <img src="portfolio/screens/cleanup.jpg" alt="바다 지키기" width="420"> |
+| **풍덩이 챗봇** | **휴대폰 홈** |
+| <img src="portfolio/screens/chat.jpg" alt="풍덩이" width="300"> | <img src="portfolio/screens/m_home.jpg" alt="휴대폰 홈" width="200"> |
 
-## 제출물 — 영상 · 포트폴리오 · 배포 주소 · QR
+## 3. 주소 (웹 · 서버 · 영상 · 포트폴리오)
 
-| 번호 | 무엇 | 어디 |
-|---|---|---|
-| 1 | 포트폴리오 PPT 파일 | [portfolio/jeju-badang-pungdeong.pptx](portfolio/jeju-badang-pungdeong.pptx) (33장 · 받아서 PowerPoint 로 열기) |
-| 2 | 기능 소개 영상 파일 | [portfolio/jeju-badang-pungdeong-intro.mp4](portfolio/jeju-badang-pungdeong-intro.mp4) (1분 32초 · 1080p · 소리 없음 · 배포 웹 화면으로 만듦) |
-| 3 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) · 서버 <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
-| 4 | 배포 주소의 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
+| 무엇 | 주소 |
+|---|---|
+| 웹 (Vercel) | <https://jeju-hanbakwi-git-my-jeju-analoghooji-7405.vercel.app> (`my-jeju` 브랜치 미리 보기 배포) |
+| 서버 API (Vercel) | <https://jeju-hanbakwi-api-weld.vercel.app/docs> |
+| 소개 영상 (1분 32초 · 1080p · 소리 없음 · 30MB) | [portfolio/jeju-badang-pungdeong-intro.mp4](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong-intro.mp4) — 디스코드 첨부 한도(20MB)보다 커서 이 링크로 봅니다 |
+| 포트폴리오 PPT (33장) | [portfolio/jeju-badang-pungdeong.pptx](https://github.com/jihookimjeju/jeju-hanbakwi/blob/main/portfolio/jeju-badang-pungdeong.pptx) — 받아서 PowerPoint 로 열기 |
+| 웹 QR 코드 | 아래 그림 ([portfolio/qr_web.png](portfolio/qr_web.png)) |
 
 <img src="portfolio/qr_web.png" alt="배포한 웹으로 가는 QR 코드" width="180">
 
 - 주소 확인: 2026-12-04 에 웹 · 서버 `/health` 가 모두 응답(200)했습니다. 미리 보기 배포 주소는 브랜치마다 달라서, 정식 주소로 바꾸면 QR 도 다시 만들어야 합니다.
 - QR 그림은 주소를 다시 읽어 맞는지까지만 확인했고, ⏳ 휴대폰으로 찍어 보는 확인은 아직 못 했습니다.
+
+## 4. 구조 그림
+
+```
+[web  Next.js · Three.js] ─┐
+                           ├─→ [api  FastAPI] ──→ Supabase (PostgreSQL · 구글 로그인)
+[app  Flutter]            ─┘            └──────→ Gemini (풍덩이 답)
+```
+
+화면(web · app)은 DB · AI · 외부 API 를 직접 부르지 않고 **반드시 서버(api)를 거칩니다.** 서버 안은 `routers/`(주소) → `services/`(일) → `repo.py`(DB) 로 층을 나눴습니다. 자세한 것은 [구조와 설계](docs/architecture.md).
+
+| 폴더 | 내용 |
+|---|---|
+| `web/` | 웹 화면 (Next.js, Tailwind, Three.js 3D) |
+| `app/` | 앱 화면 (Flutter) — 웹의 다섯 메뉴를 옮긴 것. 실행법은 [app/README.md](app/README.md) |
+| `api/` | 서버 (FastAPI) · 테스트 |
+| `supabase/` | DB 테이블 정의 (SQL) |
+| `docs/` | 문서 (아래 "문서" 표) |
+| `portfolio/` | 포트폴리오 PPT · 소개 영상 · QR · 화면 사진 |
+| `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
+
+## 5. 내가 바꾼 것
+
+교재 '제주 한 바퀴'(관광지 탐색 · 찜 · AI 일정 플래너)의 구조(화면 → 서버 → DB)는 지키고, 주제를 **제주 해안**으로 바꿨습니다.
+
+| 교재 '제주 한 바퀴' | 제주바당풍덩 |
+|---|---|
+| 관광지 탐색 · 상세 · 찜 | 해변 · 포구 16곳 해안 지도 (DB 표 `coast_spots`, 실제 사진과 출처, 근처 화장실) |
+| AI 일정 플래너 · 내 일정 | 🐬 풍덩이 챗봇 — DB 장소 · 공식 링크로만 답, 지어낸 장소는 버림, 무료 3번은 IP · 기기 해시로 셈 |
+| (없음) | 바당마당 3D — 활동 6가지, 해변마다 다른 바다, 낮 · 노을 · 밤, 해녀 · 바다 지킴이 · 불턱, 줍깅과 새활용 |
+| (없음) | 바다 이야기 · 바다 지키기 화면, 개인정보 처리방침 · 동의 |
+| 브랜드 '제주 한 바퀴' | 이름 · 문구 · 색을 `brand.ts` / `brand.dart` · `globals.css` 에서 바꿈 |
+
+## 6. 배운 점
+
+- 화면 → 서버 → DB 로 층을 나누니, 웹과 앱이 같은 서버 주소 하나를 함께 쓰고 비밀 키는 서버에만 둘 수 있었습니다.
+- 기능 하나마다 테스트 → 로컬 실행 → 화면 확인 → 커밋 순서로 하니, 서버가 꺼져 있어도 화면이 죽지 않는 것까지 확인하며 쌓아 갈 수 있었습니다. (자동 테스트: 서버 63 · 웹 156 · 앱 96)
+- AI 가 답할 때는 DB 에 있는 장소와 공식 링크만 쓰게 하고, 시간 · 요금처럼 바뀌는 정보는 지어내지 않게 막는 것이 중요했습니다.
+- 확인한 것만 ✅, 못 한 것은 ⏳ 와 이유를 [체크리스트](docs/CHECKLIST.md)에 남기며 AI 코딩 도구(Claude Code)와 함께 작업했습니다.
+
+## 7. 출처
+
+- 교재: [lsy3709/jeju-hanbakwi](https://github.com/lsy3709/jeju-hanbakwi) '제주 한 바퀴'
+- 사진: 위키미디어 공용 · 한국관광공사 (장소마다 화면에 저작자 · 라이선스 표시, 목록은 [사진 출처](docs/photo-credits.md))
+- 화장실 위치: OpenStreetMap 자료를 미리 받아 둔 파일 (`web/src/lib/coast-toilets.json`)
+- AI: Google Gemini (풍덩이)
+- 배포 · DB: Vercel · Supabase (모두 무료 등급)
+
+---
+
+아래는 직접 실행하고 고칠 때 보는 안내입니다.
 
 ## 다시 열었을 때 — 빠른 시작
 
@@ -205,4 +262,4 @@ npm run dev
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
-Supabase · Vercel · Google Gemini(풍덩이) · Open-Meteo
+Supabase · Vercel · Google Gemini(풍덩이) · OpenStreetMap(화장실 위치)
