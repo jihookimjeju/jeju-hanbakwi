@@ -55,6 +55,23 @@ void main() {
     expect(reply.isGuide, isFalse);
   });
 
+  test('로그인 안 했으면 익명 id 를 X-Anon-Id 로 (Authorization 없음)', () async {
+    final sent = <http.Request>[];
+    final api = ApiClient(
+      baseUrl: 'http://api',
+      client: MockClient((req) async {
+        sent.add(req);
+        return req.url.path == '/chat/usage' ? jsonRes({'free_limit': 3, 'free_used': 0, 'free_left': 3}) : jsonRes(okReply);
+      }),
+    );
+    await api.askChat('안녕', const [], null, anonId: 'anon-1234567890abcdef');
+    expect(await api.getChatUsage(null, anonId: 'anon-1234567890abcdef'), 3);
+    for (final req in sent) {
+      expect(req.headers['X-Anon-Id'], 'anon-1234567890abcdef');
+      expect(req.headers.containsKey('Authorization'), isFalse);
+    }
+  });
+
   test('내 키가 있으면 머리말로만 보낸다 (주소 · 본문에는 없다)', () async {
     late http.Request sent;
     final api = ApiClient(

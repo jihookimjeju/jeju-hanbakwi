@@ -53,13 +53,15 @@ class ApiClient {
   /// 풍덩이는 Gemini 가 답을 만들어 오래 걸릴 수 있어 더 길게 기다립니다.
   static const chatTimeout = Duration(seconds: 40);
 
-  /// POST /chat → 풍덩이의 답. 로그인 토큰이 필요하고, [aiKey] 가 있으면 X-Gemini-Key 머리말로만 보냅니다(주소에는 절대 넣지 않음).
+  /// POST /chat → 풍덩이의 답. 로그인했으면 [token], 안 했으면 기기의 익명 id [anonId](X-Anon-Id)로 묻습니다(처음 3번 무료).
+  /// [aiKey] 가 있으면 X-Gemini-Key 머리말로만 보냅니다(주소에는 절대 넣지 않음).
   /// 막히면 까닭을 담은 [ChatError] (401 로그인 · 402 무료 소진 · 400 키 오류 · 429 너무 잦음).
-  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String token, {String? aiKey}) async {
+  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String? token, {String? aiKey, String? anonId}) async {
     final body = await _chatCall(
       'POST',
       '/chat',
       token: token,
+      anonId: anonId,
       aiKey: aiKey,
       json: {'message': message, 'history': history},
       wait: chatTimeout,
@@ -67,9 +69,9 @@ class ApiClient {
     return ChatReply.fromJson(body as Map<String, dynamic>);
   }
 
-  /// GET /chat/usage → 남은 무료 횟수
-  Future<int> getChatUsage(String token) async {
-    final body = await _chatCall('GET', '/chat/usage', token: token) as Map<String, dynamic>;
+  /// GET /chat/usage → 남은 무료 횟수 (로그인했으면 계정, 안 했으면 익명 id · IP 의 것)
+  Future<int> getChatUsage(String? token, {String? anonId}) async {
+    final body = await _chatCall('GET', '/chat/usage', token: token, anonId: anonId) as Map<String, dynamic>;
     return (body['free_left'] as num).toInt();
   }
 
@@ -81,18 +83,20 @@ class ApiClient {
 
   // ---- 내부 ----
 
-  /// 로그인이 필요한 풍덩이 주소를 부릅니다. 실패는 모두 [ChatError] 로 바꿉니다(화면이 까닭별로 다르게 보여 주려고).
+  /// 풍덩이 주소를 부릅니다. 토큰이 있으면 Authorization, 없으면 익명 id 를 보냅니다.
+  /// 실패는 모두 [ChatError] 로 바꿉니다(화면이 까닭별로 다르게 보여 주려고).
   Future<Object?> _chatCall(
     String method,
     String path, {
-    required String token,
+    required String? token,
+    String? anonId,
     String? aiKey,
     Map<String, Object?>? json,
     Duration wait = timeout,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
     final headers = {
-      'Authorization': 'Bearer $token',
+      if (token != null) 'Authorization': 'Bearer $token' else if (anonId != null) 'X-Anon-Id': anonId,
       if (json != null) 'Content-Type': 'application/json',
       if (aiKey != null && aiKey.isNotEmpty) 'X-Gemini-Key': aiKey,
     };

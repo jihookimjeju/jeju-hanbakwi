@@ -31,7 +31,10 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _chat ??= AppScope.of(context).chat..addListener(_scrollToEnd);
+    if (_chat == null) {
+      _chat = AppScope.of(context).chat..addListener(_scrollToEnd);
+      _chat!.opened(); // 남은 무료 횟수를 아직 모르면 묻습니다
+    }
   }
 
   @override
@@ -96,7 +99,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
             actions: [
-              if (loggedIn) IconButton(tooltip: '내 Gemini 키', onPressed: chat.toggleKeyPanel, icon: const Text('🔑', style: TextStyle(fontSize: 18))),
+              IconButton(tooltip: '내 Gemini 키', onPressed: chat.toggleKeyPanel, icon: const Text('🔑', style: TextStyle(fontSize: 18))),
             ],
           ),
           body: CenteredBody(
@@ -109,16 +112,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     padding: const EdgeInsets.all(12),
                     children: [
                       _box(const Text(Chat.greeting, style: TextStyle(height: 1.5))),
-                      if (!loggedIn) _loginBox(),
-                      if (chat.keyPanelVisible)
-                        _gap(ChatKeyPanel(
-                          masked: scope.aiKey.masked,
-                          checking: chat.checking,
-                          message: chat.keyMessage,
-                          onSave: chat.saveKey,
-                          onRemove: chat.removeKey,
-                        )),
-                      if (loggedIn && chat.messages.isEmpty)
+                      if (!loggedIn && !chat.usedUpAnon) _anonNote(),
+                      if (chat.keyPanelVisible && !chat.keyByError) _gap(_keyPanel()),
+                      if (chat.messages.isEmpty)
                         _gap(Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -136,17 +132,21 @@ class _ChatScreenState extends State<ChatScreen> {
                         _gap(m.fromUser ? UserBubble(text: m.text) : BotBubble(message: m, onSpot: _openSpot)),
                       if (chat.loading)
                         _gap(_box(const Text('풍덩이가 생각하는 중… 🌊', style: TextStyle(color: AppColors.muted)))),
-                      if (chat.error != null)
+                      if (chat.usedUpAnon) _usedUpBox(),
+                      if (chat.error != null && !chat.usedUpAnon)
                         _gap(ChatErrorBox(
                           message: chat.error!,
                           code: chat.errorCode,
                           onRetry: chat.canRetry ? chat.retry : null,
                           onLogin: auth.configured ? _login : null,
                         )),
+                      if (chat.keyPanelVisible && chat.keyByError) _gap(_keyPanel()),
+                      if (chat.usedUpAnon && chat.canRetry && scope.aiKey.hasKey)
+                        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: chat.retry, child: const Text('내 키로 다시 보내기'))),
                     ],
                   ),
                 ),
-                _inputBar(loggedIn: loggedIn, loading: chat.loading),
+                _inputBar(loading: chat.loading),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
                   child: Text(Chat.note, style: TextStyle(fontSize: 11, color: AppColors.muted)),
@@ -168,8 +168,32 @@ class _ChatScreenState extends State<ChatScreen> {
         child: child,
       );
 
-  /// 로그인 전: 안내 + 구글 로그인 단추 (설정이 없으면 단추 대신 안내만)
-  Widget _loginBox() {
+  Widget _keyPanel() {
+    final scope = AppScope.of(context);
+    return ChatKeyPanel(
+      masked: scope.aiKey.masked,
+      checking: scope.chat.checking,
+      message: scope.chat.keyMessage,
+      onSave: scope.chat.saveKey,
+      onRemove: scope.chat.removeKey,
+    );
+  }
+
+  /// 로그인 전: '처음 3번은 로그인 없이 무료예요' 한 줄 + 구글 로그인 (설정이 없으면 글만)
+  Widget _anonNote() {
+    final auth = AppScope.of(context).auth;
+    return _gap(Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text('🎁 ${Chat.anonFree}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        if (auth.configured)
+          TextButton(onPressed: _login, child: const Text('구글로 로그인', style: TextStyle(fontSize: 12))),
+      ],
+    ));
+  }
+
+  /// 로그인 안 하고 무료 3번을 다 씀: 로그인하거나 내 키 넣기 안내 (설정이 없으면 단추 대신 안내만)
+  Widget _usedUpBox() {
     final auth = AppScope.of(context).auth;
     return _gap(Container(
       width: double.infinity,
@@ -182,17 +206,18 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(auth.configured ? Chat.loginNeeded : Chat.loginNotReady),
-          if (auth.configured) ...[
-            const SizedBox(height: 8),
-            SizedBox(width: double.infinity, child: FilledButton(onPressed: _login, child: const Text('구글로 로그인'))),
-          ],
+          const Text(Chat.usedUpAnon),
+          const SizedBox(height: 8),
+          if (auth.configured)
+            SizedBox(width: double.infinity, child: FilledButton(onPressed: _login, child: const Text('구글로 로그인하고 3번 더')))
+          else
+            const Text(Chat.loginNotReady, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ),
     ));
   }
 
-  Widget _inputBar({required bool loggedIn, required bool loading}) {
+  Widget _inputBar({required bool loading}) {
     return Container(
       decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.line))),
       padding: const EdgeInsets.all(8),
@@ -201,16 +226,15 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: TextField(
               controller: _text,
-              enabled: loggedIn,
               inputFormatters: [LengthLimitingTextInputFormatter(messageMax)],
               textInputAction: TextInputAction.send,
-              onSubmitted: (v) => loggedIn && !loading ? _submit(v) : null,
-              decoration: InputDecoration(hintText: loggedIn ? '예: 서쪽 바다 줍깅 코스 짜 줘' : '로그인하면 물어볼 수 있어요', isDense: true),
+              onSubmitted: (v) => !loading ? _submit(v) : null,
+              decoration: const InputDecoration(hintText: '예: 서쪽 바다 줍깅 코스 짜 줘', isDense: true),
             ),
           ),
           const SizedBox(width: 8),
           FilledButton(
-            onPressed: !loggedIn || loading || _text.text.trim().isEmpty ? null : () => _submit(_text.text),
+            onPressed: loading || _text.text.trim().isEmpty ? null : () => _submit(_text.text),
             child: const Text('보내기'),
           ),
         ],

@@ -75,10 +75,11 @@ ChatError chatErrorFrom(int status, Object? body) {
 }
 
 /// 창 위에 보여 줄 한 줄: 무료 몇 번 남았는지, 내 키를 쓰는지
-String usageLabel(int? freeLeft, bool hasKey) {
+String usageLabel(int? freeLeft, bool hasKey, {bool loggedIn = true}) {
   if (hasKey) return '내 키로 묻는 중';
   if (freeLeft == null) return '';
-  return freeLeft > 0 ? '무료 $freeLeft번 남음' : '무료를 다 썼어요 · 내 키 필요';
+  if (freeLeft > 0) return '무료 $freeLeft번 남음';
+  return loggedIn ? '무료를 다 썼어요 · 내 키 필요' : '무료를 다 썼어요 · 로그인 또는 내 키';
 }
 
 /// 화면에 쌓이는 말풍선 하나

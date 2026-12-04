@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
+import 'package:jeju_hanbakwi/auth/anon_id_store.dart';
 import 'package:jeju_hanbakwi/chat.dart';
 import 'package:jeju_hanbakwi/controllers/chat_controller.dart';
 
@@ -7,25 +8,34 @@ import '../support.dart';
 
 const _userKey = 'AIzaUserKey_1234567890-abcdefghij';
 
-ChatController make(FakeApi api, FakeAuth auth, [AiKeyStore? keys]) =>
-    ChatController(api: api, auth: auth, keys: keys ?? AiKeyStore(MemoryKeyVault()));
+const _anonId = 'anon-1234567890abcdef';
+
+ChatController make(FakeApi api, FakeAuth auth, [AiKeyStore? keys]) => ChatController(
+    api: api, auth: auth, keys: keys ?? AiKeyStore(MemoryKeyVault()), anon: AnonIdStore(MemoryKeyVault(), makeId: () => _anonId));
 
 void main() {
-  test('로그인하면 남은 무료 횟수를 묻고, 로그아웃하면 지운다', () async {
+  test('로그인 · 로그아웃하면 남은 무료 횟수의 주인이 바뀌어 다시 묻는다', () async {
     final api = FakeApi()..usageLeft = 2;
     final auth = FakeAuth();
     final chat = make(api, auth);
-    expect(chat.freeLeft, isNull);
+    expect(chat.freeLeft, isNull); // 로그인 안 했으면 창을 열 때 묻습니다
     expect(chat.usageText, '');
 
-    auth.setToken('tok');
+    chat.opened();
     await Future<void>.delayed(Duration.zero);
-    expect(chat.freeLeft, 2);
     expect(chat.usageText, '무료 2번 남음');
 
+    api.usageLeft = 3;
+    auth.setToken('tok');
+    expect(chat.freeLeft, isNull); // 익명의 횟수를 계정의 것으로 보여 주지 않게 먼저 지움
+    await Future<void>.delayed(Duration.zero);
+    expect(chat.freeLeft, 3);
+
+    api.usageLeft = 0;
     auth.setToken(null);
     expect(chat.freeLeft, isNull);
-    expect(chat.usageText, '');
+    await Future<void>.delayed(Duration.zero);
+    expect(chat.usageText, '무료를 다 썼어요 · 로그인 또는 내 키');
     chat.dispose();
   });
 
@@ -50,16 +60,49 @@ void main() {
     chat.dispose();
   });
 
-  test('로그인하지 않았거나 빈 글이면 보내지 않는다', () async {
+  test('빈 글이면 보내지 않는다', () async {
     final api = FakeApi();
-    final out = make(api, FakeAuth());
-    await out.send('안녕');
     final inn = make(api, FakeAuth(token: 'tok'));
     await inn.send('   ');
     expect(api.asks, 0);
-    expect(out.messages, isEmpty);
-    out.dispose();
     inn.dispose();
+  });
+
+  test('로그인 안 해도 보낸다: 토큰 대신 익명 id', () async {
+    final api = FakeApi();
+    final chat = make(api, FakeAuth());
+    await chat.send('안녕');
+    expect(api.lastToken, isNull);
+    expect(api.lastAnonId, _anonId);
+    expect(chat.messages.length, 2);
+    chat.dispose();
+  });
+
+  test('로그인했으면 익명 id 는 보내지 않는다', () async {
+    final api = FakeApi();
+    final chat = make(api, FakeAuth(token: 'tok'));
+    await chat.send('안녕');
+    expect(api.lastAnonId, isNull);
+    chat.dispose();
+  });
+
+  test('로그인 안 하고 무료를 다 쓰면 usedUpAnon · 키 칸', () async {
+    final api = FakeApi()..chatError = const ChatError(ChatErrorCode.freeUsedUp, '다 씀');
+    final chat = make(api, FakeAuth());
+    await chat.send('안녕');
+    expect(chat.usedUpAnon, isTrue);
+    expect(chat.keyPanelVisible && chat.keyByError, isTrue);
+    expect(chat.usageText, contains('로그인'));
+    chat.dispose();
+  });
+
+  test('로그인 안 했으면 키는 서버 확인 없이 모양만 보고 저장', () async {
+    final api = FakeApi()..keyValid = false; // 불렸다면 저장되지 않았을 것
+    final keys = AiKeyStore(MemoryKeyVault());
+    final chat = make(api, FakeAuth(), keys);
+    expect(await chat.saveKey(_userKey), isTrue);
+    expect(keys.key, _userKey);
+    chat.dispose();
   });
 
   test('내 키가 있으면 함께 보낸다', () async {

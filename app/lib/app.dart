@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api/api_client.dart';
 import 'app_scope.dart';
 import 'auth/ai_key_store.dart';
+import 'auth/anon_id_store.dart';
 import 'auth/auth_service.dart';
 import 'brand.dart';
 import 'config.dart';
@@ -13,7 +14,7 @@ import 'theme.dart';
 
 /// 앱의 뿌리. api 를 밖에서 받으므로 테스트에서 가짜를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
-  JejuApp({super.key, required this.api, this.webUrl, AuthService? auth, AiKeyStore? aiKey})
+  JejuApp({super.key, required this.api, this.webUrl, AuthService? auth, AiKeyStore? aiKey, this.anonId})
       : auth = auth ?? AuthService.disabled(),
         aiKey = aiKey ?? AiKeyStore(MemoryKeyVault());
   final ApiClient api;
@@ -21,6 +22,9 @@ class JejuApp extends StatefulWidget {
   /// 로그인 · 내 키. 주지 않으면 "로그인 설정 없음" 상태로 돌아서, 서버 없이도 앱이 켜집니다. (테스트에서는 가짜를 넣습니다)
   final AuthService auth;
   final AiKeyStore aiKey;
+
+  /// 로그인 없이 풍덩이를 쓸 때의 기기 익명 id. 주지 않으면 메모리에만 (테스트)
+  final AnonIdStore? anonId;
 
   /// 사진 · 3D 를 받아 올 웹 주소. 주지 않으면 env.json 의 WEB_URL (테스트에서는 가짜 주소를 넣습니다)
   final String? webUrl;
@@ -34,7 +38,7 @@ class _JejuAppState extends State<JejuApp> {
   // 해안 장소는 해안 지도 · 바당마당이 함께 쓰므로 한 번만 불러 여기 둡니다.
   late final CoastController _coast = CoastController(api: widget.api)..load();
   // 풍덩이 대화는 창을 닫았다 열어도 이어지도록 앱이 들고 있습니다.
-  late final ChatController _chat = ChatController(api: widget.api, auth: widget.auth, keys: widget.aiKey);
+  late final ChatController _chat = ChatController(api: widget.api, auth: widget.auth, keys: widget.aiKey, anon: widget.anonId);
 
   @override
   void dispose() {

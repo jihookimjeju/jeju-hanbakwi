@@ -31,6 +31,7 @@ void main() {
       expect(usageLabel(null, false), '');
       expect(usageLabel(2, false), '무료 2번 남음');
       expect(usageLabel(0, false), '무료를 다 썼어요 · 내 키 필요');
+      expect(usageLabel(0, false, loggedIn: false), '무료를 다 썼어요 · 로그인 또는 내 키');
     });
   });
 

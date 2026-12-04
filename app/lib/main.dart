@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'api/api_client.dart';
 import 'app.dart';
 import 'auth/ai_key_store.dart';
+import 'auth/anon_id_store.dart';
 import 'auth/auth_service.dart';
 
 Future<void> main() async {
@@ -20,7 +21,11 @@ Future<void> main() async {
   final aiKey = AiKeyStore(SecureKeyVault());
   await aiKey.load();
 
-  runApp(JejuApp(api: ApiClient(), auth: auth, aiKey: aiKey));
+  // 로그인 없이 풍덩이를 쓸 때 무료 3번을 세는 기기 익명 id (보안 저장소에 한 번 만들어 둠)
+  final anonId = AnonIdStore(SecureKeyVault('jeju_hanbakwi_anon_id'));
+  await anonId.load();
+
+  runApp(JejuApp(api: ApiClient(), auth: auth, aiKey: aiKey, anonId: anonId));
 }
 
 Future<void> _loadFonts() async {

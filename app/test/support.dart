@@ -65,13 +65,15 @@ class FakeApi extends ApiClient {
   bool keyValid = true;
   int asks = 0;
   String? lastToken;
+  String? lastAnonId;
   String? lastKey;
   List<Map<String, String>>? lastHistory;
 
   @override
-  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String token, {String? aiKey}) async {
+  Future<ChatReply> askChat(String message, List<Map<String, String>> history, String? token, {String? aiKey, String? anonId}) async {
     asks++;
     lastToken = token;
+    lastAnonId = anonId;
     lastKey = aiKey;
     lastHistory = history;
     final e = chatError;
@@ -80,7 +82,7 @@ class FakeApi extends ApiClient {
   }
 
   @override
-  Future<int> getChatUsage(String token) async => usageLeft;
+  Future<int> getChatUsage(String? token, {String? anonId}) async => usageLeft;
 
   @override
   Future<bool> checkAiKey(String token, String aiKey) async => keyValid;
