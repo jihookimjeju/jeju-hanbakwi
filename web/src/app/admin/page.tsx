@@ -93,7 +93,7 @@ export default function AdminPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted" aria-live="polite">
-          {admin.listLoading ? "불러오는 중…" : `${admin.items.length}곳`}
+          {admin.listLoading ? "불러오는 중…" : `${admin.total}곳 중 ${admin.items.length}곳`}
         </p>
         <button className={btnPrimary} onClick={() => setEditing({ spot: null })}>
           + 새 장소
@@ -161,6 +161,15 @@ export default function AdminPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {/* 커서 페이징: 서버가 next_cursor 를 줬을 때만 '더 보기' (docs/api.md) */}
+      {admin.hasMore && !admin.listLoading && !admin.listError && (
+        <div className="flex justify-center">
+          <button className={btnOutline} onClick={() => void admin.loadMore()} disabled={admin.moreLoading}>
+            {admin.moreLoading ? "불러오는 중…" : `더 보기 (${admin.total - admin.items.length}곳 남음)`}
+          </button>
+        </div>
       )}
     </div>
   );

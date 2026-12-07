@@ -117,12 +117,30 @@ export function changedFields(before: SpotForm, after: SpotForm): Record<string,
   return out;
 }
 
+/** 관리자 목록 한 묶음 (docs/api.md 의 커서 페이징). next_cursor 가 null 이면 끝. */
+export interface AdminSpotPage {
+  items: CoastSpotDto[];
+  total: number;
+  next_cursor: string | null;
+}
+
+/** 한 번에 받는 개수. 휴대폰에서 한 화면 남짓. */
+export const ADMIN_PAGE_SIZE = 10;
+
+/** '더 보기'로 받은 묶음을 앞 목록 뒤에 붙입니다. 그사이 고쳐져 같은 id 가 또 오면 한 번만 둡니다. */
+export function appendPage(before: CoastSpotDto[], next: CoastSpotDto[]): CoastSpotDto[] {
+  const seen = new Set(before.map((s) => s.id));
+  return [...before, ...next.filter((s) => !seen.has(s.id))];
+}
+
 /** 검색 주소의 물음 글자. 빈 조건은 빼서 /admin/coast/spots 처럼 깔끔하게. */
-export function searchQuery(q: string, area: string, kind: string): string {
+export function searchQuery(q: string, area: string, kind: string, cursor: string | null = null, size: number | null = null): string {
   const params = new URLSearchParams();
   if (q.trim()) params.set("q", q.trim());
   if (area) params.set("area", area);
   if (kind) params.set("kind", kind);
+  if (cursor) params.set("cursor", cursor);
+  if (size) params.set("size", String(size));
   const text = params.toString();
   return text ? `?${text}` : "";
 }

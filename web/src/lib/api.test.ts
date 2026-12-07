@@ -156,6 +156,15 @@ describe("관리자 주소", () => {
     expect(fetchMock.mock.calls[2][1].method).toBe("DELETE");
   });
 
+  it("더 보기는 앞 묶음의 next_cursor 를 cursor 로 보낸다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], total: 16, next_cursor: null })));
+    vi.stubGlobal("fetch", fetchMock);
+    const api = await loadApi("http://localhost:8000");
+    const page = await api.searchAdminSpots("tok", "", "", "", "1:14:samyang", 10);
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/admin/coast/spots?cursor=1%3A14%3Asamyang&size=10");
+    expect(page.next_cursor).toBeNull();
+  });
+
   it("403 이면 status 가 담긴 오류를 던진다", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "관리자만 쓸 수 있습니다." }), { status: 403 })));
     const api = await loadApi("http://localhost:8000");

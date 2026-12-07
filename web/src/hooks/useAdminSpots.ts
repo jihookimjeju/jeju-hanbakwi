@@ -4,7 +4,7 @@
 // 관리자인지는 서버(GET /admin/me)가 정합니다. 여기서 막는 것은 화면 편의일 뿐이에요.
 import { useCallback, useEffect, useState } from "react";
 import { createAdminSpot, deleteAdminSpot, fetchAdminMe, friendlyError, searchAdminSpots, updateAdminSpot } from "@/lib/api";
-import { AdminApiError } from "@/lib/admin";
+import { ADMIN_PAGE_SIZE, AdminApiError, appendPage } from "@/lib/admin";
 import type { CoastSpotDto } from "@/lib/coast-place";
 
 /** checking: 확인 중 · signed-out: 로그인 안 함 · denied: 관리자 아님 · ok: 들어옴 · error: 서버에 닿지 못함 */
@@ -16,6 +16,9 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
   const [items, setItems] = useState<CoastSpotDto[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
+  const [total, setTotal] = useState(0); // 조건에 맞는 전체 수 (items 는 지금까지 받은 것)
+  const [nextCursor, setNextCursor] = useState<string | null>(null); // null 이면 더 받을 것 없음
+  const [moreLoading, setMoreLoading] = useState(false);
   const [filter, setFilter] = useState({ q: "", area: "", kind: "" });
   const [tries, setTries] = useState(0); // 바뀌면 관리자인지 다시 확인
   const [listTries, setListTries] = useState(0); // 바뀌면 목록만 다시 불러옴(저장 · 지운 뒤)
@@ -40,15 +43,20 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
     };
   }, [token, authLoading, tries]);
 
-  // 검색 조건이 바뀌면 다시 불러옵니다. 글자를 칠 때마다 부르지 않게 0.3초 기다려요.
+  // 검색 조건이 바뀌면 첫 묶음부터 다시 불러옵니다(커서는 조건마다 다르니까). 글자를 칠 때마다 부르지 않게 0.3초 기다려요.
   useEffect(() => {
     if (access !== "ok" || !token) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       setListLoading(true);
       setListError(null);
-      searchAdminSpots(token, filter.q, filter.area, filter.kind)
-        .then((body) => !cancelled && setItems(body.items))
+      searchAdminSpots(token, filter.q, filter.area, filter.kind, null, ADMIN_PAGE_SIZE)
+        .then((body) => {
+          if (cancelled) return;
+          setItems(body.items);
+          setTotal(body.total);
+          setNextCursor(body.next_cursor);
+        })
         .catch((err: unknown) => !cancelled && setListError(friendlyError(err)))
         .finally(() => !cancelled && setListLoading(false));
     }, 300);
@@ -57,6 +65,23 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
       clearTimeout(timer);
     };
   }, [access, token, filter, listTries]);
+
+  /** '더 보기': 앞 묶음의 next_cursor 다음부터 한 묶음 더 받아 뒤에 붙입니다. */
+  const loadMore = useCallback(async () => {
+    if (!token || !nextCursor || moreLoading) return;
+    setMoreLoading(true);
+    setListError(null);
+    try {
+      const body = await searchAdminSpots(token, filter.q, filter.area, filter.kind, nextCursor, ADMIN_PAGE_SIZE);
+      setItems((before) => appendPage(before, body.items));
+      setTotal(body.total);
+      setNextCursor(body.next_cursor);
+    } catch (err) {
+      setListError(friendlyError(err));
+    } finally {
+      setMoreLoading(false);
+    }
+  }, [token, nextCursor, moreLoading, filter]);
 
   const reload = useCallback(() => setTries((n) => n + 1), []);
   const reloadList = useCallback(() => setListTries((n) => n + 1), []);
@@ -91,5 +116,5 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
     [token, reloadList],
   );
 
-  return { access, accessError, items, listLoading, listError, filter, setFilter, reload, reloadList, save, remove };
+  return { access, accessError, items, total, hasMore: nextCursor !== null, moreLoading, loadMore, listLoading, listError, filter, setFilter, reload, reloadList, save, remove };
 }

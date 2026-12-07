@@ -333,6 +333,7 @@ teacher/step-2 의 서버(api) · 로컬 DB(dev) · DB 표(supabase) · 웹 탐�
 | 바꾼 것 | 단위 테스트 | 로컬 확인 |
 |---|---|---|
 | 서버: `services/paging.cut_page`. `GET /spots` → `cursor`(마지막 id) · `size`, DB 는 `id > cursor` + `limit(size+1)`(keyset), 응답 `{items, next_cursor, size}`(page · total 뺌 — 웹 · 앱 모두 이 주소를 안 씀). `GET /admin/coast/spots` → `cursor`(`지역순서:num:id`) · `size`(기본 20, 최대 50), 응답에 `next_cursor`, `total` 은 조건에 맞는 전체 수. 정렬에 id 를 붙여 순서가 하나로 정해지게 | ✅ pytest 82건(새 5, 고친 3): 커서로 끝까지 넘기면 겹침 · 빠짐 없음 · 앞쪽에 하나 더해져도 다음 묶음이 안 흔들림(쪽 번호면 5가 또 나옴) · 관리자 목록을 나눠 받아도 한 번에 받은 것과 같음 · 커서가 가리키던 장소가 지워져도 이어짐 · 검색과 함께 · 틀린 커서 · size 51 은 422 | ✅ 로컬 Docker DB: `spots` 1~5 → 커서 5 → 6~11, 관리자 검색을 5개씩 넘겨 16곳 = 한 번에 받은 것 |
+| 웹 `/admin`: 처음 10곳만 받고 '더 보기 (n곳 남음)' — 누르면 `next_cursor` 를 `cursor` 로 보내 뒤에 붙임(같은 id 는 한 번만), 검색 조건이 바뀌면 첫 묶음부터, `next_cursor` 가 없으면 버튼 숨김, '16곳 중 10곳' 표시 | ✅ vitest 172건(새 3): 커서 · 개수가 주소 글자에 들어감 · 묶음 붙이기 중복 없음 · 더 보기 호출 모양 / lint · tsc · build 통과 | ✅ 375px, 로컬 서버 + Docker DB + 가짜 Supabase 토큰(관리자 이메일은 잠시 넣었다 비움): '16곳 중 10곳' · '더 보기 (6곳 남음)' → 누르면 `?cursor=2:6:soesokkak&size=10` 요청 → 16곳, 섬 한 바퀴 순서 · 중복 없음 · 버튼 사라짐 |
 
 ## 바깥에 배포 — Supabase · Vercel 서버 · 웹 (my-jeju, 2026-12-01)
 

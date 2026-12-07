@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminErrorFrom, bodyFromForm, changedFields, emptyForm, formFromSpot, searchQuery, validateForm, type SpotForm } from "./admin";
+import { adminErrorFrom, appendPage, bodyFromForm, changedFields, emptyForm, formFromSpot, searchQuery, validateForm, type SpotForm } from "./admin";
 import type { CoastSpotDto } from "./coast-place";
 
 const SPOT: CoastSpotDto = {
@@ -51,6 +51,19 @@ describe("searchQuery", () => {
   it("빈 조건은 빼고 주소 글자로 만든다", () => {
     expect(searchQuery("", "", "")).toBe("");
     expect(searchQuery(" 함덕 ", "북쪽", "")).toBe("?q=%ED%95%A8%EB%8D%95&area=%EB%B6%81%EC%AA%BD");
+  });
+});
+
+describe("커서 페이징", () => {
+  it("커서 · 개수를 주소 글자에 넣는다", () => {
+    expect(searchQuery("", "", "", "2:9:bomok", 10)).toBe("?cursor=2%3A9%3Abomok&size=10");
+  });
+
+  it("더 받은 묶음을 뒤에 붙이고, 같은 id 는 한 번만 둔다", () => {
+    const a = { ...SPOT, id: "a" };
+    const b = { ...SPOT, id: "b" };
+    const c = { ...SPOT, id: "c" };
+    expect(appendPage([a, b], [b, c]).map((s) => s.id)).toEqual(["a", "b", "c"]);
   });
 });
 

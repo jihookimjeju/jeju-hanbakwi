@@ -1,6 +1,6 @@
 // 서버(FastAPI)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. (AGENTS.md)
 // 서버 주소는 web/.env.local 의 NEXT_PUBLIC_API_URL (예: http://localhost:8000)
-import { adminErrorFrom, searchQuery } from "./admin";
+import { adminErrorFrom, searchQuery, type AdminSpotPage } from "./admin";
 import { chatErrorFrom, type ChatReply, type ChatUsage } from "./chat";
 import type { ConsentStatus } from "./consent";
 import { placeFromApi, type CoastPlace, type CoastSpotDto } from "./coast-place";
@@ -96,9 +96,9 @@ export function fetchAdminMe(token: string): Promise<{ email: string | null; adm
   return adminFetch(token, "/admin/me");
 }
 
-/** GET /admin/coast/spots → 해안 장소 검색 (q · area · kind) */
-export function searchAdminSpots(token: string, q: string, area: string, kind: string): Promise<{ items: CoastSpotDto[]; total: number }> {
-  return adminFetch(token, `/admin/coast/spots${searchQuery(q, area, kind)}`);
+/** GET /admin/coast/spots → 해안 장소 검색 (q · area · kind) 한 묶음. cursor 는 앞 묶음의 next_cursor */
+export function searchAdminSpots(token: string, q: string, area: string, kind: string, cursor: string | null = null, size: number | null = null): Promise<AdminSpotPage> {
+  return adminFetch(token, `/admin/coast/spots${searchQuery(q, area, kind, cursor, size)}`);
 }
 
 /** POST /admin/coast/spots → 해안 장소 추가 */
