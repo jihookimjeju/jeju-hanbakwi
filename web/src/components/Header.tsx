@@ -1,39 +1,38 @@
 "use client";
 
-// 맨 위 메뉴. 지금 보고 있는 메뉴를 초록색으로 표시합니다.
-// 메뉴가 너무 많으면 휴대폰에서 읽기 어려워 다섯 개로 묶었습니다. (줍깅 방법은 '바다 지키기' 안, 축제는 '바다 이야기' 안)
-// 좁은 화면에서는 메뉴가 가로로 밀려서(스크롤) 보입니다.
+// 맨 위 머리글: 왼쪽 로고, 가운데 메뉴, 오른쪽 '해안 지도 보기' 버튼 — 보통 웹사이트처럼.
+// 넓은 화면에서는 글자 메뉴(지금 보는 곳은 밑줄), 좁은 화면(휴대폰)에서는 ☰ 버튼으로 펼치는 메뉴.
+// 예전처럼 알약 모양 메뉴를 가로로 밀게 하면 앱처럼 보이고, 메뉴가 화면 밖에 숨어서 바꿨습니다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-
-const MENUS = [
-  { href: "/", label: "홈", also: [] as string[] },
-  { href: "/coast", label: "해안 지도", also: [] },
-  { href: "/coast/3d", label: "바당마당", also: [] },
-  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals"] },
-  { href: "/coast/guide", label: "바다 지키기", also: ["/coast/cleanup"] },
-];
+import { SITE_MENUS, isActiveMenu } from "@/lib/site";
 
 export function Header() {
   const path = usePathname();
+  // 펼친 메뉴는 '어느 주소에서 열었는지'와 함께 둡니다. 메뉴를 눌러 주소가 바뀌면 저절로 닫혀요.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === path;
 
   return (
-    <header className="border-b-4 border-secondary/20 bg-surface">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <Link href="/" className="shrink-0 text-lg font-extrabold text-leaf">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+        <Link href="/" className="shrink-0 text-xl font-extrabold tracking-tight text-leaf">
           {BRAND.name}
         </Link>
-        <nav aria-label="주 메뉴" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
-          {MENUS.map((m) => {
-            const active = path === m.href || m.also.includes(path);
+
+        <nav aria-label="주 메뉴" className="hidden flex-1 items-center gap-6 md:flex">
+          {SITE_MENUS.map((m) => {
+            const active = isActiveMenu(m, path);
             return (
               <Link
                 key={m.href}
                 href={m.href}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 rounded-pill px-2.5 py-1.5 text-sm font-semibold md:px-3 ${
-                  active ? "bg-leaf text-white" : "text-ink hover:bg-mist"
+                className={`border-b-2 py-5 text-[15px] font-semibold ${
+                  active ? "border-leaf text-leaf" : "border-transparent text-ink hover:text-leaf"
                 }`}
               >
                 {m.label}
@@ -41,7 +40,46 @@ export function Header() {
             );
           })}
         </nav>
+
+        <Link
+          href="/coast"
+          className="ml-auto hidden rounded-card bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark md:ml-0 md:inline-block"
+        >
+          해안 지도 보기
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setOpenAt(open ? null : path)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+          className="ml-auto rounded-card p-2 text-ink hover:bg-mist md:hidden"
+        >
+          {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+        </button>
       </div>
+
+      {open && (
+        <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-line bg-surface md:hidden">
+          <ul className="mx-auto max-w-6xl px-4 py-2">
+            {SITE_MENUS.map((m) => {
+              const active = isActiveMenu(m, path);
+              return (
+                <li key={m.href}>
+                  <Link
+                    href={m.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block border-b border-line py-3 text-base font-semibold last:border-0 ${active ? "text-leaf" : "text-ink"}`}
+                  >
+                    {m.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

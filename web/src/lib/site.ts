@@ -1,0 +1,64 @@
+// 웹사이트 뼈대에 쓰는 내용: 메뉴(머리글 · 바닥글이 함께 씀)와 첫 화면의 소개 글 · 숫자.
+// 화면 파일에 흩어 두면 머리글과 바닥글 메뉴가 어긋나기 쉬워서 한 곳에 모았습니다.
+import type { CoastSpot } from "./coast-data";
+
+export interface SiteMenu {
+  href: string;
+  label: string;
+  /** 이 주소들에서도 이 메뉴를 '지금 보는 곳'으로 표시 (하위 화면) */
+  also: string[];
+}
+
+export const SITE_MENUS: SiteMenu[] = [
+  { href: "/coast", label: "해안 지도", also: [] },
+  { href: "/coast/3d", label: "바당마당", also: [] },
+  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals"] },
+  { href: "/coast/guide", label: "바다 지키기", also: ["/coast/cleanup"] },
+];
+
+/** 지금 주소가 이 메뉴의 화면인지 */
+export function isActiveMenu(menu: SiteMenu, path: string): boolean {
+  return path === menu.href || menu.also.includes(path);
+}
+
+/** 첫 화면 '이런 점이 편해요' — 이 사이트가 사람들에게 주는 편리함 */
+export const HOME_BENEFITS = [
+  {
+    title: "가기 전에 미리 보고 고르기",
+    text: "해변마다 물빛 · 모래 · 바위 · 파도가 달라요. 사진과 3D 로 먼저 둘러보고 우리 일행에 맞는 바다를 골라요.",
+  },
+  {
+    title: "흩어진 정보를 한곳에서",
+    text: "화장실 · 샤워실 · 줍깅 코스 · 쓰레기 버리는 곳 · 공식 안내 링크를 장소마다 모아 두었어요.",
+  },
+  {
+    title: "바다 매너를 놀이로 배우기",
+    text: "아바타로 줍깅 · 물질을 해 보며 해녀 작업장은 보기만, 돌고래는 멀리서 같은 약속을 자연스럽게 익혀요.",
+  },
+  {
+    title: "풍덩이에게 물어 코스 짜기",
+    text: "‘서쪽 바다 줍깅 코스 짜 줘’처럼 물으면 AI 안내원 풍덩이가 자료에 있는 장소로만 하루 코스를 짜 줘요.",
+  },
+];
+
+export interface HomeStats {
+  spots: number; // 해안 장소 수
+  designated: number; // 지정 해수욕장 수
+  plogging: number; // 줍깅하며 걷기 좋은 곳
+  dolphin: number; // 돌고래가 자주 보인다고 알려진 곳
+}
+
+/** 첫 화면 숫자 띠. 손으로 적으면 데이터가 늘 때 틀어지니 목록에서 셉니다. */
+export function homeStats(spots: Pick<CoastSpot, "designated" | "plogging" | "dolphin">[]): HomeStats {
+  return {
+    spots: spots.length,
+    designated: spots.filter((s) => s.designated).length,
+    plogging: spots.filter((s) => s.plogging).length,
+    dolphin: spots.filter((s) => s.dolphin).length,
+  };
+}
+
+/** 첫 화면 '먼저 가 볼 해변' — 지정 해수욕장 중 앞에서부터 n곳 (섬 한 바퀴 순서) */
+export function featuredBeaches<T extends Pick<CoastSpot, "designated" | "kind">>(spots: T[], n = 4): T[] {
+  return spots.filter((s) => s.kind === "해변" && s.designated).slice(0, n);
+}

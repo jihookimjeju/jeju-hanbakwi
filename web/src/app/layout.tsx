@@ -23,7 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body className="min-h-screen antialiased">
+      {/* overflow-x-clip: 첫 화면의 '화면 폭 전체 띠'(w-screen)가 세로 스크롤바 폭만큼 옆으로 넘치지 않게 */}
+      <body className="min-h-screen overflow-x-clip antialiased">
         <AuthProvider>
           <Header />
           <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
