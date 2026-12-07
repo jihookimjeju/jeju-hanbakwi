@@ -5,11 +5,11 @@ import { ALL_PHOTOS, photoFor } from "./coast-photos";
 import { MAP_BOUNDS } from "./coast";
 import { meters, SAMPLE_BEACHES, sampleBeachFor } from "./sample-beaches";
 
-describe("샘플 데이터 16곳", () => {
-  it("16곳이고, 번호 · 장소 id 가 겹치지 않는다", () => {
-    expect(SAMPLE_BEACHES).toHaveLength(16);
-    expect(new Set(SAMPLE_BEACHES.map((b) => b.spotId)).size).toBe(16);
-    expect(SAMPLE_BEACHES.map((b) => b.num)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+describe("샘플 데이터 40곳", () => {
+  it("40곳이고, 번호 · 장소 id 가 겹치지 않는다", () => {
+    expect(SAMPLE_BEACHES).toHaveLength(40);
+    expect(new Set(SAMPLE_BEACHES.map((b) => b.spotId)).size).toBe(40);
+    expect(SAMPLE_BEACHES.map((b) => b.num)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
   });
 
   it("공공데이터(해수욕장정보 서비스)와 같은 항목 이름을 모두 가진다", () => {
@@ -57,13 +57,15 @@ describe("사진과 출처", () => {
     }
   });
 
-  it("16곳 모두 그 장소의 실제 사진이 있어 예시 사진이 없다 (없는 곳만 예시 사진)", () => {
+  it("처음 16곳은 그 장소의 실제 사진, 2026-12-07 더한 곳은 예시 사진 (없는 곳만 예시 사진)", () => {
     expect(photoFor("hamdeok").example).toBe(false);
     expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
     expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg" });
     expect(photoFor("sindo")).toMatchObject({ file: "/coast/sindo.jpg", author: "ⓒ한국관광공사" }); // 신도포구 그 자리 사진
     expect(photoFor("gwangchigi").license).toBe("공공누리 제3유형"); // 변경 금지 → 받은 그대로
-    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample)).toEqual([]);
+    expect(SAMPLE_BEACHES.slice(0, 16).filter((b) => b.imageIsExample)).toEqual([]);
+    expect(photoFor("moseulpo")).toMatchObject({ example: true, file: "/coast/free/example-rock.jpg" }); // 포구 → 바위 예시
+    expect(photoFor("sinyang")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" }); // 해변 → 모래 예시
     for (const b of SAMPLE_BEACHES) expect(b.imageIsExample).toBe(photoFor(b.spotId).example);
     expect(photoFor("없는곳")).toMatchObject({ example: true }); // 새 장소는 예시 사진으로
   });

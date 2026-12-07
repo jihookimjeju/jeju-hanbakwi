@@ -6,7 +6,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("해변마다 다른 모습", () => {
   it("해안 장소 16곳 모두 모습이 있고, 색은 올바른 #rrggbb", () => {
-    for (const s of COAST_SPOTS) {
+    // 처음 16곳은 장소마다 따로 만든 3D 모습이 있어요. 2026-12-07 더한 곳은 기본 모습을 씁니다.
+    for (const s of COAST_SPOTS.slice(0, 16)) {
       const look = BEACH_LOOKS[s.id];
       expect(look, s.id).toBeDefined();
       expect(look.deep).toMatch(HEX);

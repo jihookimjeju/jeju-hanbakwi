@@ -41,6 +41,19 @@ describe("project", () => {
 });
 
 describe("filterSpots / groupByArea", () => {
+  it("해수욕장 탭은 제주 지정 해수욕장 12곳 (신양섭지 · 화순금모래 포함)", () => {
+    const list = filterSpots(COAST_SPOTS, "해수욕장", "전체");
+    expect(list.map((s) => s.name).sort()).toEqual(
+      ["곽지해수욕장", "금능해수욕장", "김녕 성세기해변", "삼양해수욕장", "신양섭지해수욕장", "월정리해변", "이호테우해변",
+        "중문색달해변", "표선해수욕장", "함덕해수욕장", "협재해수욕장", "화순금모래해수욕장"].sort(),
+    );
+  });
+
+  it("장소 id 는 겹치지 않고, 포구는 15곳 넘게 있다", () => {
+    expect(new Set(COAST_SPOTS.map((s) => s.id)).size).toBe(COAST_SPOTS.length);
+    expect(filterSpots(COAST_SPOTS, "포구", "전체").length).toBeGreaterThanOrEqual(15);
+  });
+
   it("플로깅 탭은 플로깅 가능한 곳만", () => {
     const list = filterSpots(COAST_SPOTS, "플로깅", "전체");
     expect(list.length).toBeGreaterThan(0);
@@ -55,12 +68,14 @@ describe("filterSpots / groupByArea", () => {
 
   it("지역과 탭을 함께 거른다", () => {
     const list = filterSpots(COAST_SPOTS, "포구", "서쪽");
-    expect(list.map((s) => s.id)).toEqual(["sindo"]);
+    expect(list.map((s) => s.id)).toEqual(["sindo", "aewol-port", "hallim-port", "chagwido-port", "moseulpo"]);
   });
 
   it("북 → 동 → 남 → 서 순서로 묶고 빈 묶음은 뺀다", () => {
     const groups = groupByArea(filterSpots(COAST_SPOTS, "포구", "전체"));
-    expect(groups.map((g) => g.area)).toEqual(["북쪽", "서쪽"]); // 포구: 도두항(북) · 신도포구(서)
+    expect(groups.map((g) => g.area)).toEqual(["북쪽", "동쪽", "남쪽", "서쪽"]); // 포구: 도두 · 성산포 · 보목 · 신도…
+    const dolphins = groupByArea(filterSpots(COAST_SPOTS, "돌고래", "전체"));
+    expect(dolphins.map((g) => g.area)).toEqual(["북쪽", "서쪽"]); // 동 · 남 묶음은 비어서 빠짐
   });
 });
 

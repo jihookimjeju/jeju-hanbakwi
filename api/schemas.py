@@ -54,6 +54,7 @@ class CoastSpot(BaseModel):
     view_only: str | None = None
     story: str | None = None
     dolphin: str | None = None            # 돌고래가 자주 보이는 곳이면 그 안내
+    designated: bool = False               # 제주특별자치도 지정 해수욕장(12곳)인가 (008 에서 추가)
     link_addr: str = ""
     link_nm: str = ""
     image_url: str | None = None
@@ -151,6 +152,7 @@ class CoastSpotPatch(BaseModel):
     view_only: str | None = Field(default=None, max_length=300)
     story: str | None = Field(default=None, max_length=1000)
     dolphin: str | None = Field(default=None, max_length=300)
+    designated: bool | None = None
     link_addr: str | None = Field(default=None, max_length=300, pattern=_HTTPS)
     link_nm: str | None = Field(default=None, max_length=40)
     image_url: str | None = Field(default=None, max_length=300, pattern=_PHOTO)

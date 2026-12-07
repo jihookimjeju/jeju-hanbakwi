@@ -2,7 +2,7 @@
 
 COAST_FIELDS = {
     "id", "num", "name", "kind", "area", "sido_nm", "gugun_nm", "beach_knd", "beach_wid", "beach_len",
-    "lat", "lng", "one_liner", "plogging", "view_only", "story", "dolphin", "link_addr", "link_nm",
+    "lat", "lng", "one_liner", "plogging", "view_only", "story", "dolphin", "designated", "link_addr", "link_nm",
     "image_url", "image_credit", "image_source_url", "image_is_example", "source",
 }
 
@@ -48,3 +48,15 @@ def test_coast_dolphin_filter(client):
     assert yes["items"][0]["dolphin"] == "돌고래가 자주 보여요."
     no = client.get("/coast/spots", params={"dolphin": "false"}).json()
     assert "sindo" not in {s["id"] for s in no["items"]} and no["total"] == 5
+
+
+def test_coast_migration_008_is_safe_to_rerun():
+    """008 은 SQL Editor 에서 여러 번 실행해도 안전해야 합니다: 칸 추가는 if not exists, 장소는 같은 id 를 덮어쓰기."""
+    from pathlib import Path
+
+    sql = (Path(__file__).parents[2] / "supabase" / "migrations" / "008_coast_more_spots.sql").read_text(encoding="utf-8")
+    assert "add column if not exists designated" in sql
+    assert "on conflict (id) do update set" in sql
+    assert sql.count("\n  ('") == 40                  # 40곳
+    assert sql.count("'해변', ") >= 20 and "'화순금모래해수욕장'" in sql and "'신양섭지해수욕장'" in sql
+    assert "OpenStreetMap" in sql and "15058519" in sql   # 출처 표기

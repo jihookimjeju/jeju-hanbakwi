@@ -41,8 +41,9 @@ describe("함께 줍는 단체 · 캠페인 · 제도", () => {
 });
 
 describe("해변별 줍깅 코스", () => {
-  it("줍깅 좋은 장소마다 코스가 있고, 칸이 비어 있지 않다", () => {
-    for (const s of COAST_SPOTS.filter((s) => s.plogging)) {
+  it("처음 16곳 중 줍깅 좋은 장소마다 코스가 있고, 칸이 비어 있지 않다", () => {
+    // 2026-12-07 더한 곳은 현장 코스를 확인하지 못해 지어내지 않고 비워 둡니다(화면은 코스 없이 보여 줌)
+    for (const s of COAST_SPOTS.slice(0, 16).filter((s) => s.plogging)) {
       const c = cleanupCourseFor(s.id);
       expect(c, s.id).not.toBeNull();
       expect(c!.route && c!.look && c!.care).toBeTruthy();

@@ -21,7 +21,7 @@ import { placeById } from "@/lib/coast-place";
 import { DOLPHIN_RULE, linksFor } from "@/lib/spot-links";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
 
-const TABS: SpotTab[] = ["전체", "플로깅", "포구", "돌고래"];
+const TABS: SpotTab[] = ["전체", "해수욕장", "플로깅", "포구", "돌고래"];
 
 // 주소의 ?spot=장소 를 읽으려면(useSearchParams) Suspense 로 감싸야 해요 (Next.js 안내)
 export default function CoastMapPage() {
@@ -62,7 +62,7 @@ function CoastMapView() {
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="종류">
           {TABS.map((t) => (
             <button key={t} type="button" className={chip(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
-              {t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "🐬 돌고래 보이는 곳" : t}
+              {t === "해수욕장" ? "지정 해수욕장" : t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "🐬 돌고래 보이는 곳" : t}
             </button>
           ))}
         </div>
@@ -85,6 +85,7 @@ function CoastMapView() {
                 <SpotPhoto photo={selected.photo} name={selected.name} />
                 <p className="text-xs font-semibold text-secondary">
                   {selected.area} · {selected.kind}
+                  {selected.designated && " · 지정 해수욕장"}
                   {selected.plogging && " · 줍깅 가능"}
                 </p>
                 <h2 className="text-xl font-extrabold">{selected.name}</h2>
@@ -184,6 +185,7 @@ function CoastMapView() {
                         <span className="block text-sm text-muted">{s.oneLine}</span>
                         <span className="mt-1 flex flex-wrap gap-1 text-xs">
                           <span className="rounded-pill bg-mist px-2 py-0.5">{s.kind}</span>
+                          {s.designated && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">지정 해수욕장</span>}
                           {s.plogging && <span className="rounded-pill bg-leaf/10 px-2 py-0.5 text-leaf">줍깅</span>}
                           {s.dolphin && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">🐬 돌고래</span>}
                         </span>

@@ -1,4 +1,4 @@
-// 샘플 데이터 20곳: 공공데이터 '해양수산부_해수욕장정보 서비스'(data.go.kr 15058519)와 같은 항목 이름으로 만들었습니다.
+// 샘플 데이터 40곳: 공공데이터 '해양수산부_해수욕장정보 서비스'(data.go.kr 15058519)와 같은 항목 이름으로 만들었습니다.
 // 왜 같은 모양으로? 나중에 인증키를 받아 실제 API 로 바꿀 때 화면을 고치지 않아도 되게 하려고요.
 //
 // 지키는 것
@@ -34,7 +34,11 @@ export interface SampleBeach extends BeachInfo {
 }
 
 // 서귀포시에 있는 장소 (나머지는 제주시)
-const SEOGWIPO = new Set(["gwangchigi", "pyoseon", "soesokkak", "jungmun", "sagye", "sindo", "seopjikoji"]);
+const SEOGWIPO = new Set([
+  "gwangchigi", "pyoseon", "soesokkak", "jungmun", "sagye", "sindo", "seopjikoji",
+  "sinyang", "hwasun", "nonjimul", "hwangwoochi", "hamo",
+  "seongsanpo", "moseulpo", "hwasun-port", "daepyeong", "beophwan", "seogwipo-port", "bomok", "wimi",
+]);
 
 // 특징(beachKnd): 이 앱에서 정한 샘플 분류입니다
 const KIND: Record<string, string> = {
@@ -42,6 +46,9 @@ const KIND: Record<string, string> = {
   gwangchigi: "모래 · 암반",
   seopjikoji: "암반(곶)",
   soesokkak: "하천 · 바다",
+  "udo-seobin": "홍조단괴",
+  naedo: "몽돌",
+  nonjimul: "용천수",
 };
 
 function kindOf(s: CoastSpot) {

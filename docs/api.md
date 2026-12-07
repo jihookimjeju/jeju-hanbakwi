@@ -37,7 +37,7 @@
 
 ### CoastSpot (해안 장소 — 제주바당풍덩)
 
-기업 과제 '제주 해안 관광, 미리 보고 즐기기'용 해안 장소 16곳. 항목 일부는 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 이름을 snake_case 로 씁니다(`gugun_nm`, `beach_knd`, `beach_wid`, `beach_len`).
+기업 과제 '제주 해안 관광, 미리 보고 즐기기'용 해안 장소 40곳(지정 해수욕장 12곳 전부 · 알려진 해변 · 주요 포구, `008_coast_more_spots.sql`). 항목 일부는 공공데이터 '해양수산부_해수욕장정보 서비스'와 같은 이름을 snake_case 로 씁니다(`gugun_nm`, `beach_knd`, `beach_wid`, `beach_len`).
 
 ```json
 {
@@ -58,6 +58,7 @@
   "view_only": null,
   "story": null,
   "dolphin": null,
+  "designated": true,
   "link_addr": "https://www.visitjeju.net",
   "link_nm": "비짓제주",
   "image_url": "/coast/free/hamdeok.jpg",
@@ -73,6 +74,8 @@
 - `image_url` 은 웹(`web/public`)에 있는 사진 경로입니다. `image_is_example` 이 `true` 면 그 장소가 아닌 예시 사진입니다.
 - `view_only`: 보기만 해야 하는 까닭(해녀 작업장 · 보호구역 등), 없으면 `null`
 - `dolphin`: 남방큰돌고래가 자주 보인다고 알려진 곳이면 그 안내, 없으면 `null`
+- `designated`: 제주특별자치도 지정 해수욕장(12곳)이면 `true` (008 에서 추가. 관리자 고치기 `PATCH` 에서도 보낼 수 있음)
+- 출처: 지정 해수욕장 목록 — 해양수산부_해수욕장정보 서비스(공공데이터포털 15058519) · 제주특별자치도 개장 발표 / 위치 — © OpenStreetMap 기여자(ODbL). 화면의 지도 아래에 늘 보여 줍니다.
 
 ### Itinerary (일정)
 

@@ -7,7 +7,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("바다마다 다른 스노쿨 맵", () => {
   it("해안 장소 16곳 모두 맵이 있고, 색 · 볼거리 · 주의할 점이 채워져 있다", () => {
-    for (const s of COAST_SPOTS) {
+    // 처음 16곳은 장소마다 따로 만든 3D 모습이 있어요. 2026-12-07 더한 곳은 기본 모습을 씁니다.
+    for (const s of COAST_SPOTS.slice(0, 16)) {
       const m = SNORKEL_MAPS[s.id];
       expect(m, s.id).toBeDefined();
       for (const c of [m.water, m.fog, m.floor, m.rock, m.kelp]) expect(c).toMatch(HEX);

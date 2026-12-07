@@ -24,6 +24,7 @@ export interface CoastSpotDto {
   view_only: string | null;
   story: string | null;
   dolphin: string | null;
+  designated?: boolean; // 008 전 서버는 보내지 않을 수 있어 없으면 false
   link_addr: string;
   link_nm: string;
   image_url: string | null;
@@ -65,6 +66,7 @@ export function placeFromApi(d: CoastSpotDto): CoastPlace {
     viewOnly: d.view_only ?? undefined,
     story: d.story ?? undefined,
     dolphin: d.dolphin ?? undefined,
+    designated: d.designated ?? false,
     gugun: d.gugun_nm,
     beachKind: d.beach_knd,
     beachWidth: d.beach_wid,
@@ -82,6 +84,7 @@ export function samplePlaces(): CoastPlace[] {
     const p = photoFor(s.id);
     return {
       ...s,
+      designated: s.designated ?? false,
       num: b?.num ?? 0,
       gugun: b?.gugunNm ?? "",
       beachKind: b?.beachKnd ?? "",
