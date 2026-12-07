@@ -1,0 +1,128 @@
+// 관리자 화면(/admin)의 순수 함수: 서버 자료(CoastSpotDto) ↔ 입력 칸(글자), 값 검사, 바뀐 칸만 고르기.
+// 왜 따로? 화면 없이 테스트하려고요. 실제로 막는 일(관리자인지 · 값이 바른지)은 서버가 다시 합니다(docs/api.md 의 /admin).
+import type { CoastSpotDto } from "./coast-place";
+
+export const ADMIN_KINDS = ["해변", "명소", "포구"] as const;
+export const ADMIN_AREAS = ["북쪽", "동쪽", "남쪽", "서쪽"] as const;
+export const ADMIN_GUGUN = ["제주시", "서귀포시"] as const;
+
+/** 입력 칸은 모두 글자(또는 체크)로 다룹니다. 숫자는 보낼 때 바꿉니다. */
+export interface SpotForm {
+  id: string;
+  num: string;
+  name: string;
+  kind: string;
+  area: string;
+  gugun_nm: string;
+  lat: string;
+  lng: string;
+  beach_knd: string;
+  one_liner: string;
+  plogging: boolean;
+  view_only: string;
+  story: string;
+  dolphin: string;
+  link_nm: string;
+  link_addr: string;
+  image_url: string;
+  image_credit: string;
+  image_source_url: string;
+  image_is_example: boolean;
+}
+
+export type FormErrors = Partial<Record<keyof SpotForm, string>>;
+
+/** 서버가 401 · 403 · 404 · 409 · 422 를 돌려줬을 때. status 로 화면이 갈 길을 정합니다. */
+export class AdminApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** 서버 응답 → 오류 문구. FastAPI 의 detail 이 글자면 그대로, 422 목록이면 쉬운 말로. */
+export function adminErrorFrom(status: number, body: unknown): AdminApiError {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return new AdminApiError(status, detail);
+  if (status === 401) return new AdminApiError(status, "로그인이 필요해요.");
+  if (status === 403) return new AdminApiError(status, "관리자만 쓸 수 있어요.");
+  if (status === 422) return new AdminApiError(status, "입력한 값 중 서버가 받지 않는 것이 있어요.");
+  return new AdminApiError(status, `서버 응답 ${status}`);
+}
+
+export function emptyForm(): SpotForm {
+  return {
+    id: "", num: "", name: "", kind: "해변", area: "북쪽", gugun_nm: "제주시", lat: "", lng: "",
+    beach_knd: "", one_liner: "", plogging: false, view_only: "", story: "", dolphin: "",
+    link_nm: "", link_addr: "", image_url: "", image_credit: "", image_source_url: "", image_is_example: false,
+  };
+}
+
+/** 서버의 한 곳 → 입력 칸 (null 은 빈칸으로) */
+export function formFromSpot(s: CoastSpotDto): SpotForm {
+  return {
+    id: s.id, num: String(s.num), name: s.name, kind: s.kind, area: s.area, gugun_nm: s.gugun_nm,
+    lat: String(s.lat), lng: String(s.lng), beach_knd: s.beach_knd, one_liner: s.one_liner, plogging: s.plogging,
+    view_only: s.view_only ?? "", story: s.story ?? "", dolphin: s.dolphin ?? "",
+    link_nm: s.link_nm, link_addr: s.link_addr, image_url: s.image_url ?? "", image_credit: s.image_credit ?? "",
+    image_source_url: s.image_source_url ?? "", image_is_example: s.image_is_example,
+  };
+}
+
+const HTTPS = /^https:\/\/\S+$/;
+const PHOTO = /^(\/|https:\/\/)\S*$/;
+
+/** 서버와 같은 규칙으로 미리 검사합니다(docs/api.md). 틀린 칸만 담아 돌려주고, 다 맞으면 빈 객체. */
+export function validateForm(f: SpotForm, isNew: boolean): FormErrors {
+  const e: FormErrors = {};
+  if (isNew && !/^[a-z0-9-]{2,40}$/.test(f.id.trim())) e.id = "영어 소문자 · 숫자 · - 로 2~40자 (예: gimnyeong)";
+  const num = Number(f.num);
+  if (!Number.isInteger(num) || num < 1 || num > 999) e.num = "1~999 사이 숫자";
+  if (!f.name.trim()) e.name = "이름을 적어 주세요";
+  else if (f.name.trim().length > 60) e.name = "60자까지";
+  const lat = Number(f.lat);
+  if (f.lat.trim() === "" || !(lat >= 33 && lat <= 34)) e.lat = "제주 위도 33.0~34.0";
+  const lng = Number(f.lng);
+  if (f.lng.trim() === "" || !(lng >= 126 && lng <= 127)) e.lng = "제주 경도 126.0~127.0";
+  if (f.one_liner.length > 200) e.one_liner = "200자까지";
+  if (f.story.length > 1000) e.story = "1000자까지";
+  if (f.link_addr.trim() && !HTTPS.test(f.link_addr.trim())) e.link_addr = "https:// 로 시작하는 주소";
+  if (f.image_source_url.trim() && !HTTPS.test(f.image_source_url.trim())) e.image_source_url = "https:// 로 시작하는 주소";
+  if (f.image_url.trim() && !PHOTO.test(f.image_url.trim())) e.image_url = "/coast/… 또는 https:// 로 시작";
+  return e;
+}
+
+/** 입력 칸 → 서버에 보낼 값 (숫자는 숫자로, 글자는 앞뒤 빈칸 없이). 빈칸 → null 은 서버가 합니다. */
+export function bodyFromForm(f: SpotForm): Record<string, string | number | boolean> {
+  const body: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(f) as [keyof SpotForm, string | boolean][]) {
+    body[key] = typeof value === "string" ? value.trim() : value;
+  }
+  body.num = Number(f.num);
+  body.lat = Number(f.lat);
+  body.lng = Number(f.lng);
+  return body;
+}
+
+/** 고칠 때는 바뀐 칸만 보냅니다(다른 관리자가 그사이 고친 칸을 덮지 않게). id 는 못 바꿈. */
+export function changedFields(before: SpotForm, after: SpotForm): Record<string, string | number | boolean> {
+  const a = bodyFromForm(before);
+  const b = bodyFromForm(after);
+  const out: Record<string, string | number | boolean> = {};
+  for (const key of Object.keys(b)) {
+    if (key !== "id" && a[key] !== b[key]) out[key] = b[key];
+  }
+  return out;
+}
+
+/** 검색 주소의 물음 글자. 빈 조건은 빼서 /admin/coast/spots 처럼 깔끔하게. */
+export function searchQuery(q: string, area: string, kind: string): string {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (area) params.set("area", area);
+  if (kind) params.set("kind", kind);
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}

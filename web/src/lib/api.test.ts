@@ -139,3 +139,26 @@ describe("동의 (fetchConsent · postConsent · deleteConsent)", () => {
     await expect(postConsent("tok", "old")).rejects.toThrow("방침이 바뀌었어요.");
   });
 });
+
+describe("관리자 주소", () => {
+  it("토큰을 붙여 검색 · 고치기 · 지우기를 부른다", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ items: [], total: 0 }))));
+    vi.stubGlobal("fetch", fetchMock);
+    const api = await loadApi("http://localhost:8000");
+    await api.searchAdminSpots("tok", "함덕", "", "해변");
+    await api.updateAdminSpot("tok", "hamdeok", { one_liner: "새 소개" });
+    await api.deleteAdminSpot("tok", "hamdeok");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://localhost:8000/admin/coast/spots?q=%ED%95%A8%EB%8D%95&kind=%ED%95%B4%EB%B3%80");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(fetchMock.mock.calls[1][0]).toBe("http://localhost:8000/admin/coast/spots/hamdeok");
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: "PATCH", body: JSON.stringify({ one_liner: "새 소개" }) });
+    expect(fetchMock.mock.calls[2][1].method).toBe("DELETE");
+  });
+
+  it("403 이면 status 가 담긴 오류를 던진다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "관리자만 쓸 수 있습니다." }), { status: 403 })));
+    const api = await loadApi("http://localhost:8000");
+    await expect(api.searchAdminSpots("tok", "", "", "")).rejects.toMatchObject({ status: 403, message: "관리자만 쓸 수 있습니다." });
+  });
+});
