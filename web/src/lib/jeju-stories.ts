@@ -64,6 +64,8 @@ export const JEJU_STORIES: JejuStory[] = [
 const DEM = "Copernicus DEM(*)";
 export const AI_IMAGE_NOTE =
   "트윈쉽스가 지도 · 위성 · 지형 자료로 만든 장면을 AI 로 실사처럼 다듬은 근사 이미지예요. 실제 풍경과 다를 수 있어요. 이번 과제 결과물에만 쓸 수 있어요.";
+// 3D 바당마당과의 관계: 해변 풍경(산방산 · 형제섬 · 포구 등)을 꾸밀 때 이 실사화 이미지를 참고했어요.
+export const AI_IMAGE_3D_NOTE = "3D 바당마당의 바다 · 해안 풍경은 트윈쉽스의 AI 실사화 이미지를 참고해 만들었어요.";
 export const DEM_FOOTNOTE =
   "(*) produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved";
 

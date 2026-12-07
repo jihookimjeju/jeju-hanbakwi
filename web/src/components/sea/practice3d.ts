@@ -8,49 +8,119 @@ import { makeTrash, type makeAvatar } from "./avatar";
 const mat = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
 const [GLOVES, TONGS, BAGS, SIEVE, HAT] = CLEANUP_GEAR.map((g) => g.name);
 
+// 손 자리: 아바타에는 팔이 없어서, 준비물을 든 모습이 보이도록 연습 중에는 짧은 팔을 달아 줍니다.
+// 아바타처럼 동글동글하게 — 작은 장식 없이 큰 덩어리 몇 개로만 만들어 귀엽고 가볍게.
+const HAND_L = new THREE.Vector3(-0.62, 0.62, 0.15);
+const HAND_R = new THREE.Vector3(0.62, 0.62, 0.15);
+
+/** 어깨에서 손까지 이어지는 짧은 팔 */
+function makeArm(color: string, hand: THREE.Vector3) {
+  const shoulder = new THREE.Vector3(Math.sign(hand.x) * 0.38, 1.05, 0.05);
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, shoulder.distanceTo(hand) - 0.1, 4, 10), mat(color));
+  arm.position.copy(shoulder).lerp(hand, 0.5);
+  arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shoulder.clone().sub(hand).normalize());
+  return arm;
+}
+
+/** 손: 장갑을 끼면 노란 벙어리장갑(동그란 손 + 작은 엄지), 아니면 살색 동그란 손. 팔 끝에 딱 맞게 손 자리에 둡니다. */
+function makeHand(hand: THREE.Vector3, gloved: boolean) {
+  const g = new THREE.Group();
+  const color = gloved ? "#fbbf24" : "#ffd9b8";
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(gloved ? 0.16 : 0.12, 14, 10), mat(color));
+  g.add(palm);
+  if (gloved) {
+    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat(color));
+    thumb.position.set(Math.sign(hand.x) * -0.1, 0.05, 0.1);
+    g.add(thumb);
+  }
+  g.position.copy(hand);
+  return g;
+}
+
+/** 집게: 굵은 막대 하나 + 동그란 손잡이 + 끝의 동그란 집게 둘 (오른손) */
+function makeTongs() {
+  const g = new THREE.Group();
+  const stick = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.8, 4, 8), mat("#94a3b8"));
+  stick.position.y = -0.45;
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat("#f26b1d"));
+  knob.position.y = 0.02;
+  const tip = new THREE.SphereGeometry(0.06, 10, 8);
+  const tipL = new THREE.Mesh(tip, mat("#94a3b8"));
+  const tipR = tipL.clone();
+  tipL.position.set(-0.05, -0.9, 0);
+  tipR.position.set(0.05, -0.9, 0);
+  g.add(stick, knob, tipL, tipR);
+  g.position.copy(HAND_R);
+  g.rotation.set(-0.5, 0, 0.2); // 앞쪽 모래로 비스듬히
+  return g;
+}
+
+/** 동그란 봉투: 몸통 + 위쪽 묶은 매듭 */
+function makeBag(color: string) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10), mat(color));
+  body.scale.set(1, 1.15, 0.9);
+  body.position.y = -0.3;
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(color));
+  knot.position.y = -0.08;
+  g.add(body, knot);
+  return g;
+}
+
+/** 작은 체: 굵은 테두리 + 옅은 바닥, 오른쪽 허리에 */
+function makeSieve() {
+  const g = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 20), mat("#2dd4bf"));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(0.17, 18), new THREE.MeshStandardMaterial({ color: "#ccfbf1", side: THREE.DoubleSide }));
+  g.add(rim, floor);
+  g.position.set(0.36, 0.4, 0.38);
+  g.rotation.y = -0.5;
+  return g;
+}
+
+/** 동그란 햇빛 모자: 둥근 머리 + 넓은 챙 + 바다색 띠 */
+function makeSunHat() {
+  const g = new THREE.Group();
+  const straw = mat("#f5d58a");
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), straw);
+  crown.position.y = 1.95;
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.05, 24), straw);
+  brim.position.y = 1.95;
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.04, 6, 24), mat("#0a7fa6"));
+  band.rotation.x = Math.PI / 2;
+  band.position.y = 2.0;
+  g.add(crown, brim, band);
+  return g;
+}
+
+/** 물병: 동그란 하늘색 병 + 파란 뚜껑 (왼쪽 허리 앞) */
+function makeWater() {
+  const g = new THREE.Group();
+  const bottle = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 4, 10), mat("#7dd3fc"));
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat("#2563eb"));
+  cap.position.y = 0.15;
+  g.add(bottle, cap);
+  g.position.set(-0.3, 0.4, 0.42);
+  return g;
+}
+
 /** 낀 준비물만 아바타에 달아 줍니다 (줍깅 기본 소품 대신). */
 export function dressGear(avatar: ReturnType<typeof makeAvatar>, worn: string[]) {
   avatar.props.clear();
-  if (worn.includes(GLOVES)) {
-    const glove = new THREE.SphereGeometry(0.16, 10, 8);
-    const left = new THREE.Mesh(glove, mat("#7c3aed"));
-    const right = left.clone();
-    left.position.set(-0.55, 0.6, 0.15);
-    right.position.set(0.55, 0.6, 0.15);
-    avatar.props.add(left, right);
-  }
-  if (worn.includes(TONGS)) {
-    const tongs = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1), mat("#94a3b8"));
-    tongs.position.set(-0.62, 0.3, 0.35);
-    tongs.rotation.x = 0.5;
-    avatar.props.add(tongs);
-  }
+  const gloved = worn.includes(GLOVES);
+  avatar.props.add(makeArm(avatar.bodyColor, HAND_L), makeArm(avatar.bodyColor, HAND_R));
+  avatar.props.add(makeHand(HAND_L, gloved), makeHand(HAND_R, gloved));
+  if (worn.includes(TONGS)) avatar.props.add(makeTongs());
   if (worn.includes(BAGS)) {
-    // 재활용 봉투(파랑)와 일반 봉투(회색)
-    const blue = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.24), mat("#0a7fa6"));
-    const gray = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.24), mat("#9ca3af"));
-    blue.position.set(0.68, 0.45, 0.1);
-    gray.position.set(0.68, 0.45, -0.25);
-    avatar.props.add(blue, gray);
+    // 왼손에 봉투 두 개: 재활용(하늘색) · 일반(흰색)
+    const recycle = makeBag("#93c5fd");
+    const general = makeBag("#f1f5f9");
+    recycle.position.copy(HAND_L).add(new THREE.Vector3(-0.06, -0.02, 0.05));
+    general.position.copy(HAND_L).add(new THREE.Vector3(0.1, -0.04, -0.15));
+    avatar.props.add(recycle, general);
   }
-  if (worn.includes(SIEVE)) {
-    // 등에 멘 작은 체: 테두리 + 그물 바닥
-    const sieve = new THREE.Group();
-    sieve.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 6, 20), mat("#0ea5e9")));
-    sieve.add(new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), new THREE.MeshBasicMaterial({ color: "#bae6fd", wireframe: true })));
-    sieve.position.set(0, 0.9, -0.5);
-    avatar.props.add(sieve);
-  }
-  if (worn.includes(HAT)) {
-    // 챙 넓은 모자와 허리춤 물병
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.04, 20), mat("#facc15"));
-    brim.position.y = 1.95;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.45, 0.3, 16), mat("#facc15"));
-    crown.position.y = 2.1;
-    const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 10), mat("#38bdf8"));
-    bottle.position.set(-0.45, 0.55, -0.2);
-    avatar.props.add(brim, crown, bottle);
-  }
+  if (worn.includes(SIEVE)) avatar.props.add(makeSieve());
+  if (worn.includes(HAT)) avatar.props.add(makeSunHat(), makeWater());
 }
 
 /** 연습 물건 하나의 모양 */

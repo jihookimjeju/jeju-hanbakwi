@@ -10,7 +10,7 @@ import { SeaLifeGuide } from "@/components/SeaLifeGuide";
 import { SeafoodCards } from "@/components/sea/SeafoodCards";
 import { NIGHT_SQUID } from "@/lib/sea-life";
 import Image from "next/image";
-import { AI_IMAGE_NOTE, AI_IMAGES, DEM_FOOTNOTE, JEJU_STORIES } from "@/lib/jeju-stories";
+import { AI_IMAGE_3D_NOTE, AI_IMAGE_NOTE, AI_IMAGES, DEM_FOOTNOTE, JEJU_STORIES } from "@/lib/jeju-stories";
 
 export const metadata = { title: "바다 이야기" };
 
@@ -100,6 +100,12 @@ export default function StoryPage() {
       <section id="ai-scenes" aria-label="AI 실사화 예시 이미지" className="scroll-mt-4 space-y-3">
         <h2 className="text-lg font-bold">하늘과 바다에서 본 서남부 · 포구 (AI 실사화 이미지)</h2>
         <p className="text-sm text-muted">{AI_IMAGE_NOTE}</p>
+        <p className="text-sm text-muted">
+          {AI_IMAGE_3D_NOTE}{" "}
+          <Link href="/coast/3d" className="font-semibold text-secondary underline">
+            바당마당 3D 보기
+          </Link>
+        </p>
         <ul className="grid gap-3 md:grid-cols-3">
           {AI_IMAGES.map((img) => (
             <li key={img.file}>
