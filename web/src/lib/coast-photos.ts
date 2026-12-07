@@ -2,9 +2,8 @@
 // 사진 아래에 늘 함께 보여 줍니다. (CC BY · CC BY-SA 사진은 출처를 밝히면 쓸 수 있어요)
 // - 그 장소를 찍은 사진을 씁니다. 16곳 모두 그 장소의 실제 사진이 있어요(2026-12-02).
 //   바다가 잘 보이는 사진으로 골랐어요. 위키미디어 공용(CC) 또는 한국관광공사(공공누리) 사진입니다.
-// - 새 장소가 생겨 사진을 못 찾으면 제주 해안 '예시 사진'을 쓰고, 화면에 "예시 사진(이 장소가 아님)"이라고 밝힙니다.
+// - 그 장소 사진을 못 찾은 곳은 다른 곳 사진(예시 사진)을 쓰지 않고 '사진 없음'으로 둡니다 (2026-12-07 예시 사진 없앰).
 // 파일: public/coast/<장소>.jpg (2026-11-30, CC BY-SA 등) · public/coast/free/<장소>.jpg (2026-12-01, CC0 · 퍼블릭 도메인)
-import { COAST_SPOTS } from "./coast-data";
 
 export interface CoastPhoto {
   file: string;
@@ -53,42 +52,18 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   daepyeong: { file: "/coast/daepyeong.jpg", subject: "대평포구와 박수기정 절벽", author: "Jeju Olle Foundation", license: "CC BY-SA 4.0", source: `${WIKI}Jejuolle_Route_9.jpg` },
   "seogwipo-port": { file: "/coast/seogwipo-port.jpg", subject: "서귀포항", author: "SpaceFox", license: "CC BY 4.0", source: `${WIKI}Le_port_de_Seogwipo,_Corée_du_Sud.jpg` },
   bomok: { file: "/coast/bomok.jpg", subject: "보목포구의 고깃배", author: "Cultureolleh", license: "CC BY-SA 4.0", source: `${WIKI}보목.jpg` },
+  // 2026-12-07 한국관광콘텐츠랩에서 찾은 그 장소 사진 (공공누리 제1유형, 출처 표기: ⓒ한국관광공사)
+  hado: { file: "/coast/hado.jpg", subject: "하늘에서 본 하도해수욕장과 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  nonjimul: { file: "/coast/nonjimul.jpg", subject: "논짓물 바닷가 물놀이장", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  "hallim-port": { file: "/coast/hallim-port.jpg", subject: "한림항 방파제의 빨간 등대", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  "gimnyeong-port": { file: "/coast/gimnyeong-port.jpg", subject: "김녕항 둘레 바닷가", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
 };
 
-export const EXAMPLE_SAND: CoastPhoto = {
-  file: "/coast/free/example-sand.jpg",
-  subject: "제주의 모래 · 현무암 해변 (예시)",
-  author: "lumoplank",
-  license: "CC0",
-  source: `${WIKI}Beaches_of_Jeju_-_JejuBeaches2458.jpg`,
-  example: true,
-};
-
-export const EXAMPLE_ROCK: CoastPhoto = {
-  file: "/coast/free/example-rock.jpg",
-  subject: "제주의 주상절리 바위 해안 (예시)",
-  author: "lumoplank",
-  license: "CC0",
-  source: `${WIKI}Jeju,_assorted_-_Jeju2570.jpg`,
-  example: true,
-};
-
-/** 장소 id → 사진. 그 장소 사진이 없으면 해변은 모래 해변 예시, 명소 · 포구는 바위 해안 예시. */
-export function photoFor(spotId: string): CoastPhoto {
+/** 장소 id → 그 장소의 실제 사진. 없으면 null (화면은 바다색 대체 그림을 그림). */
+export function photoFor(spotId: string): CoastPhoto | null {
   const own = PLACE_PHOTOS[spotId];
-  if (own) return { ...own, example: false };
-  const spot = COAST_SPOTS.find((s) => s.id === spotId);
-  return spot?.kind === "해변" ? EXAMPLE_SAND : EXAMPLE_ROCK;
-}
-
-/** 장소 id → 사진 주소 (3D 장면이 바다 · 모래 색을 뽑을 때도 씀) */
-export function photoUrl(spotId: string) {
-  return photoFor(spotId).file;
+  return own ? { ...own, example: false } : null;
 }
 
 /** 쓰는 사진 파일 전체 (테스트에서 파일이 있는지 · 출처가 있는지 확인) */
-export const ALL_PHOTOS: CoastPhoto[] = [
-  ...Object.values(PLACE_PHOTOS).map((p) => ({ ...p, example: false })),
-  EXAMPLE_SAND,
-  EXAMPLE_ROCK,
-];
+export const ALL_PHOTOS: CoastPhoto[] = Object.values(PLACE_PHOTOS).map((p) => ({ ...p, example: false }));

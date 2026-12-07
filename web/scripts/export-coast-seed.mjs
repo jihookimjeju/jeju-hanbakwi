@@ -36,7 +36,8 @@ const rows = SAMPLE_BEACHES.map((b) => {
   return [
     b.spotId, b.num, s.name, s.kind, s.area, b.sidoNm, b.gugunNm, b.beachKnd, b.beachWid, b.beachLen,
     b.lat, b.lon, s.oneLine, s.plogging, s.viewOnly ?? null, s.story ?? null, s.dolphin ?? null, s.designated ?? false, b.linkAddr, b.linkNm,
-    p.file, `${p.author} · ${p.license}`, p.source, p.example, "sample",
+    // 그 장소 사진이 없으면 사진 칸을 비움 (예시 사진은 넣지 않음)
+    p?.file ?? null, p ? `${p.author} · ${p.license}` : null, p?.source ?? null, false, "sample",
   ];
 });
 

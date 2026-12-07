@@ -70,12 +70,12 @@ export function toSampleBeach(s: CoastSpot, num: number): SampleBeach {
     beachKnd: kindOf(s),
     linkAddr: "https://www.visitjeju.net",
     linkNm: "비짓제주",
-    beachImg: photo.file,
+    beachImg: photo?.file ?? "", // 그 장소 사진이 없으면 빈칸 (예시 사진은 쓰지 않음)
     linkTel: null,
     lat: s.lat,
     lon: s.lon,
     spotId: s.id,
-    imageIsExample: photo.example,
+    imageIsExample: false,
     sample: true,
   };
 }

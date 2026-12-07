@@ -57,22 +57,18 @@ describe("사진과 출처", () => {
     }
   });
 
-  it("28곳은 그 장소의 실제 사진, 실제 사진을 못 찾은 12곳만 예시 사진", () => {
-    expect(photoFor("hamdeok").example).toBe(false);
+  it("32곳은 그 장소의 실제 사진, 못 찾은 8곳은 사진 없음 (예시 사진은 쓰지 않음)", () => {
+    expect(photoFor("hamdeok")?.example).toBe(false);
     expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
-    expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg" });
+    expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg", license: "공공누리 제3유형" }); // 변경 금지 → 받은 그대로
     expect(photoFor("sindo")).toMatchObject({ file: "/coast/sindo.jpg", author: "ⓒ한국관광공사" }); // 신도포구 그 자리 사진
-    expect(photoFor("gwangchigi").license).toBe("공공누리 제3유형"); // 변경 금지 → 받은 그대로
-    expect(SAMPLE_BEACHES.slice(0, 16).filter((b) => b.imageIsExample)).toEqual([]);
     expect(photoFor("moseulpo")).toMatchObject({ example: false, file: "/coast/moseulpo.jpg" }); // 2026-12-07 실제 사진으로
     expect(photoFor("bomok")).toMatchObject({ example: false, author: "Cultureolleh" });
-    // 실제 사진을 못 찾은 곳은 지어내지 않고 예시 사진: 포구 → 바위, 해변 → 모래
-    expect(photoFor("hallim-port")).toMatchObject({ example: true, file: "/coast/free/example-rock.jpg" });
-    expect(photoFor("hado")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" });
-    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample).map((b) => b.spotId).sort()).toEqual(
-      ["aewol-port", "beophwan", "gimnyeong-port", "hado", "hallim-port", "hamo", "hwabuk", "hwasun", "jongdal", "naedo", "nonjimul", "wimi"],
-    );
-    for (const b of SAMPLE_BEACHES) expect(b.imageIsExample).toBe(photoFor(b.spotId).example);
-    expect(photoFor("없는곳")).toMatchObject({ example: true }); // 새 장소는 예시 사진으로
+    expect(photoFor("hado")).toMatchObject({ file: "/coast/hado.jpg", author: "ⓒ한국관광공사" });
+    expect(photoFor("hamo")).toBeNull();
+    expect(photoFor("없는곳")).toBeNull();
+    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample)).toEqual([]);
+    expect(SAMPLE_BEACHES.filter((b) => b.beachImg === "")).toHaveLength(8);
+    expect(ALL_PHOTOS.filter((p) => p.example || p.file.includes("example"))).toEqual([]);
   });
 });

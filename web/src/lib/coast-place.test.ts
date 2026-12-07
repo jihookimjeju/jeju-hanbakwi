@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { photoOrExample, placeById, placeFromApi, samplePlaces, type CoastSpotDto } from "./coast-place";
+import { placeById, placeFromApi, samplePlaces, type CoastSpotDto } from "./coast-place";
 
 // 서버(도커 DB)의 함덕 한 줄과 같은 값 (supabase/seed_coast.sql)
 const HAMDEOK: CoastSpotDto = {
@@ -19,12 +19,18 @@ describe("서버 응답 → 화면 모양", () => {
     expect(p.photo).toEqual({ url: "/coast/free/hamdeok.jpg", credit: "Hong Da Hyeon · CC0", sourceUrl: HAMDEOK.image_source_url, example: false });
   });
 
-  it("사진이 없으면 photo 는 null 이고, 화면에는 예시 사진(해변 → 모래, 포구 → 바위)", () => {
-    const noPhoto = placeFromApi({ ...HAMDEOK, image_url: null });
-    expect(noPhoto.photo).toBeNull();
-    expect(photoOrExample(noPhoto)).toMatchObject({ url: "/coast/free/example-sand.jpg", example: true });
-    expect(photoOrExample({ ...noPhoto, kind: "포구" }).url).toBe("/coast/free/example-rock.jpg");
-    expect(photoOrExample(placeFromApi(HAMDEOK)).url).toBe("/coast/free/hamdeok.jpg");
+  it("사진이 없거나 예시 사진(다른 곳 사진)이면 photo 는 null — 화면은 대체 그림", () => {
+    expect(placeFromApi({ ...HAMDEOK, image_url: null }).photo).toBeNull();
+    expect(placeFromApi({ ...HAMDEOK, image_url: "/coast/free/example-sand.jpg", image_is_example: true }).photo).toBeNull();
+    expect(placeFromApi(HAMDEOK).photo?.url).toBe("/coast/free/hamdeok.jpg");
+  });
+
+  it("웹 샘플에는 예시 사진이 하나도 없다 (사진이 없는 곳은 null)", () => {
+    const list = samplePlaces();
+    expect(list.filter((p) => p.photo?.url.includes("example"))).toEqual([]);
+    expect(list.filter((p) => p.photo === null).map((p) => p.id).sort()).toEqual(
+      ["aewol-port", "beophwan", "hamo", "hwabuk", "hwasun", "jongdal", "naedo", "wimi"],
+    );
   });
 
   it("웹 샘플과 서버 응답은 같은 장소면 같은 모양 (같은 원본에서 만들었으므로)", () => {

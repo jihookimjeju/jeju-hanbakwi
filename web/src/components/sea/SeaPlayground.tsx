@@ -11,7 +11,7 @@ import { usePresence } from "@/hooks/usePresence";
 import { useSeaPlay } from "@/hooks/useSeaPlay";
 import { COAST } from "@/lib/brand";
 import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
-import { photoOrExample, placeById, samplePlaces } from "@/lib/coast-place";
+import { placeById, samplePlaces } from "@/lib/coast-place";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
 import { DataSourceNote } from "@/components/DataSourceNote";
 import { featureInfoById, lookFor } from "@/lib/beach-look";
@@ -51,11 +51,11 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [panel, setPanel] = useState<"words" | "manners" | null>(null);
   const [bigPhoto, setBigPhoto] = useState(false);
-  const credit = photoOrExample(spot); // 서버가 준 사진과 출처 (없으면 예시 사진)
+  const credit = spot.photo; // 서버가 준 그 장소의 실제 사진과 출처 (없으면 null — 다른 곳 사진은 쓰지 않음)
   const look = lookFor(spot.id); // 이 해변의 물빛 · 모래색 · 풍경 요소
   const snorkel = snorkelMapFor(spot.id); // 이 바다의 물속 맵(수심 · 바닥 · 생물 · 볼거리)
   const course = cleanupCourseFor(spot.id); // 이 해변의 실제 줍깅 코스 (포구 · 명소처럼 줍깅 코스가 없으면 null)
-  const photo = credit.url;
+  const photo = credit?.url;
   const presence = usePresence(spot.id, play.mode);
   const stageRef = useRef<HTMLDivElement>(null);
   const calm = play.mode === "물멍";
@@ -296,31 +296,30 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           </div>
         </div>
 
-        {/* 왼쪽 위: 이 해변의 사진 (누르면 크게). 그 장소 사진이 없으면 '예시 사진'이라고 밝힘 */}
-        {!calm && (
+        {/* 왼쪽 위: 이 해변의 사진 (누르면 크게). 그 장소 사진이 없으면 칸을 만들지 않음 */}
+        {!calm && credit && photo && (
           <button
             type="button"
             onClick={() => setBigPhoto(true)}
             className="absolute left-3 top-16 hidden w-36 overflow-hidden rounded-card bg-white/90 text-left text-xs shadow-md md:block"
-            aria-label={credit.example ? "제주 해안 예시 사진 크게 보기" : `${spot.name} 사진 크게 보기`}
+            aria-label={`${spot.name} 사진 크게 보기`}
           >
             <span className="relative block aspect-[4/3]">
               <Image src={photo} alt="" fill sizes="144px" className="object-cover" />
             </span>
-            <span className="block px-2 py-1 font-semibold">{credit.example ? "📷 제주 해안 예시 사진" : "📷 실제 모습 보기"}</span>
+            <span className="block px-2 py-1 font-semibold">📷 실제 모습 보기</span>
           </button>
         )}
-        {bigPhoto && (
+        {bigPhoto && credit && photo && (
           <div role="dialog" aria-label={`${spot.name} 실제 사진`} className="absolute inset-0 z-10 grid place-items-center bg-ink/70 p-4">
             <figure className="w-full max-w-2xl space-y-2 rounded-card bg-white p-3">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl">
-                <Image src={photo} alt={credit.example ? `제주 해안 예시 사진 (${spot.name} 아님)` : `${spot.name} 사진`} fill sizes="672px" className="object-cover" />
+                <Image src={photo} alt={`${spot.name} 사진`} fill sizes="672px" className="object-cover" />
               </div>
               <figcaption className="flex items-start justify-between gap-3 text-xs text-muted">
                 <span>
                   <b className="text-ink">{spot.name}</b> · 사진: {credit.credit} ·{" "}
                   <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
-                  {credit.example && <><br /><b className="text-primary">예시 사진이에요 — {spot.name}의 모습이 아니에요.</b></>}
                   <br />3D 장면은 이 해변의 특징(물빛 · 모래색 · 풍경)을 단순하게 옮긴 거예요.
                 </span>
                 <button type="button" onClick={() => setBigPhoto(false)} className="rounded-full p-1 hover:bg-mist" aria-label="닫기">
@@ -518,23 +517,27 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             {presence.status === "live" ? `지금 ${presence.others.length + 1}명 함께` : presence.status === "connecting" ? "함께 볼 사람 찾는 중…" : "혼자 보기"}
           </p>
         </section>
+        {credit && photo && (
         <button type="button" onClick={() => setBigPhoto(true)} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 text-left text-sm">
           <span className="relative size-16 shrink-0 overflow-hidden rounded-xl">
             <Image src={photo} alt="" fill sizes="64px" className="object-cover" />
           </span>
           <span>
-            <span className="block font-semibold">{credit.example ? "📷 제주 해안 예시 사진 (이 장소 아님)" : `📷 ${spot.name} 실제 모습 보기`}</span>
+            <span className="block font-semibold">📷 {spot.name} 실제 모습 보기</span>
             <span className="block text-xs text-muted">사진: {credit.credit}</span>
           </span>
         </button>
+        )}
       </div>
 
       <p className="text-sm text-muted">
         {MODES.find((m) => m.mode === play.mode)?.hint}
-        <span className="block text-[11px]">
-          {credit.example ? "예시 사진" : "사진"}: {credit.credit} ·{" "}
-          <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
-        </span>
+        {credit && (
+          <span className="block text-[11px]">
+            사진: {credit.credit} ·{" "}
+            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">원본</a>
+          </span>
+        )}
       </p>
 
       {/* 직접 와서 해 보고 싶어지도록: 다음 행동 */}

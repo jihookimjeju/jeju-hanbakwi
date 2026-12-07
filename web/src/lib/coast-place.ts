@@ -2,7 +2,7 @@
 // 왜 따로? 서버(snake_case)와 화면(camelCase)의 이름이 달라서, 바꾸는 곳을 한 군데로 모아 테스트하려고요.
 import type { CoastSpot } from "./coast-data";
 import { COAST_SPOTS } from "./coast-data";
-import { EXAMPLE_ROCK, EXAMPLE_SAND, photoFor } from "./coast-photos";
+import { photoFor } from "./coast-photos";
 import { sampleBeachFor } from "./sample-beaches";
 
 /** 서버 GET /coast/spots 의 한 줄 (docs/api.md 의 CoastSpot) */
@@ -71,7 +71,8 @@ export function placeFromApi(d: CoastSpotDto): CoastPlace {
     beachKind: d.beach_knd,
     beachWidth: d.beach_wid,
     beachLength: d.beach_len,
-    photo: d.image_url
+    // 예시 사진(다른 곳 사진)은 보여 주지 않아요. 옛 DB 에 예시 사진이 남아 있어도 '사진 없음'으로
+    photo: d.image_url && !d.image_is_example
       ? { url: d.image_url, credit: d.image_credit ?? "", sourceUrl: d.image_source_url ?? "", example: d.image_is_example }
       : null,
   };
@@ -90,19 +91,11 @@ export function samplePlaces(): CoastPlace[] {
       beachKind: b?.beachKnd ?? "",
       beachWidth: b?.beachWid ?? null,
       beachLength: b?.beachLen ?? null,
-      photo: { url: p.file, credit: `${p.author} · ${p.license}`, sourceUrl: p.source, example: p.example },
+      photo: p ? { url: p.file, credit: `${p.author} · ${p.license}`, sourceUrl: p.source, example: false } : null,
     };
   });
 }
 
 export function placeById(list: CoastPlace[], id: string | null) {
   return list.find((p) => p.id === id) ?? null;
-}
-
-/** 사진이 없는 장소(서버 값이 비었을 때)는 예시 사진으로. 화면이 사진 자리를 비우지 않게 합니다.
- *  고르는 규칙은 coast-photos 와 같아요: 해변은 모래 해변 예시, 명소 · 포구는 바위 해안 예시. */
-export function photoOrExample(place: CoastPlace): PlacePhoto {
-  if (place.photo) return place.photo;
-  const ex = place.kind === "해변" ? EXAMPLE_SAND : EXAMPLE_ROCK;
-  return { url: ex.file, credit: `${ex.author} · ${ex.license}`, sourceUrl: ex.source, example: true };
 }
