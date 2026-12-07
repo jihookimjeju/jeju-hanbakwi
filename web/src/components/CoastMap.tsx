@@ -3,11 +3,14 @@
 // 핀은 색 동그라미 안의 흰 선 아이콘(해변 파라솔 · 포구 돛단배 · 명소 카메라). 40곳이라 겹치지 않게 작게 그리고, 이름은 고른 곳만 보여 줍니다.
 // 고른 핀은 맨 마지막에 그려 다른 핀에 가려지지 않게 합니다.
 import { COAST_SOURCES, type CoastSpot } from "@/lib/coast-data";
-import { Camera, Sailboat, Umbrella, type LucideIcon } from "lucide-react";
+import { Camera, Sailboat } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+import { BeachUmbrella } from "./icons/BeachUmbrella";
 import { MARKER_COLOR, outlinePoints, project } from "@/lib/coast";
 
-// 종류마다 아이콘 (lucide-react — 이미 쓰는 아이콘 묶음이라 새 라이브러리 없음)
-const MARKER_ICON: Record<CoastSpot["kind"], LucideIcon> = { 해변: Umbrella, 포구: Sailboat, 명소: Camera };
+// 종류마다 아이콘. 포구 · 명소는 lucide-react(이미 쓰는 아이콘 묶음), 해변은 직접 그린 파라솔.
+type MarkerIcon = ComponentType<SVGProps<SVGSVGElement> & { color?: string; strokeWidth?: number }>;
+const MARKER_ICON: Record<CoastSpot["kind"], MarkerIcon> = { 해변: BeachUmbrella, 포구: Sailboat, 명소: Camera };
 
 const W = 800;
 const H = 400;
