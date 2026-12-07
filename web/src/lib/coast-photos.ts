@@ -40,6 +40,19 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   // 공공누리 제3유형(변경 금지) 사진은 파일을 고치지 않고 받은 그대로 씁니다
   gwangchigi: { file: "/coast/gwangchigi.jpg", subject: "광치기해변 이끼 바위와 성산일출봉", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
   sindo: { file: "/coast/sindo.jpg", subject: "하늘에서 본 신도포구와 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  // 2026-12-07 더한 장소의 실제 사진 (위키미디어 공용, 설명 · 위치 정보로 그 장소임을 확인하고 눈으로 봄)
+  sinyang: { file: "/coast/sinyang.jpg", subject: "신양섭지해수욕장", author: "Grapesurgeon", license: "CC BY-SA 4.0", source: `${WIKI}Sinyang_Seopji_Beach_01.jpg` },
+  sehwa: { file: "/coast/sehwa.jpg", subject: "세화해변의 옥빛 바다와 현무암", author: "Bohyunlee", license: "CC BY-SA 4.0", source: `${WIKI}세화해수욕장2.JPG` },
+  "udo-seobin": { file: "/coast/udo-seobin.jpg", subject: "우도 서빈백사 해변", author: "안범진", license: "CC BY-SA 4.0", source: `${WIKI}서빈백사해수욕장_1.jpg` },
+  hwangwoochi: { file: "/coast/hwangwoochi.jpg", subject: "황우치해변", author: "Grapesurgeon", license: "CC BY-SA 4.0", source: `${WIKI}Hwanguchi_Beach_01.jpg` },
+  seongsanpo: { file: "/coast/seongsanpo.jpg", subject: "성산포항의 고깃배들", author: "Abasaa", license: "퍼블릭 도메인", source: `${WIKI}Seongsan_Harbor.JPG` },
+  jocheon: { file: "/coast/jocheon.jpg", subject: "연북정에서 본 조천 앞바다와 포구", author: "Nt", license: "CC0", source: `${WIKI}Yeonbukjeong_and_Jocheon_Fortress_1.jpg` },
+  "chagwido-port": { file: "/coast/chagwido-port.jpg", subject: "자구내포구에서 본 차귀도 노을과 한치 말리기", author: "Dae Wook Kim", license: "CC BY 3.0", source: `${WIKI}Finish_(68215715).jpeg` },
+  moseulpo: { file: "/coast/moseulpo.jpg", subject: "모슬포항에 댄 배", author: "Grapesurgeon", license: "CC BY-SA 4.0", source: `${WIKI}Moseulpo_Port_01.jpg` },
+  "hwasun-port": { file: "/coast/hwasun-port.jpg", subject: "화순항 방파제의 빨간 등대 (사진 위치 정보: 화순항)", author: "Bernard Gagnon", license: "CC0", source: `${WIKI}Lighthouse_in_Jeju_Island.jpg` },
+  daepyeong: { file: "/coast/daepyeong.jpg", subject: "대평포구와 박수기정 절벽", author: "Jeju Olle Foundation", license: "CC BY-SA 4.0", source: `${WIKI}Jejuolle_Route_9.jpg` },
+  "seogwipo-port": { file: "/coast/seogwipo-port.jpg", subject: "서귀포항", author: "SpaceFox", license: "CC BY 4.0", source: `${WIKI}Le_port_de_Seogwipo,_Corée_du_Sud.jpg` },
+  bomok: { file: "/coast/bomok.jpg", subject: "보목포구의 고깃배", author: "Cultureolleh", license: "CC BY-SA 4.0", source: `${WIKI}보목.jpg` },
 };
 
 export const EXAMPLE_SAND: CoastPhoto = {

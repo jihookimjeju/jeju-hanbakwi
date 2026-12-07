@@ -57,15 +57,21 @@ describe("사진과 출처", () => {
     }
   });
 
-  it("처음 16곳은 그 장소의 실제 사진, 2026-12-07 더한 곳은 예시 사진 (없는 곳만 예시 사진)", () => {
+  it("28곳은 그 장소의 실제 사진, 실제 사진을 못 찾은 12곳만 예시 사진", () => {
     expect(photoFor("hamdeok").example).toBe(false);
     expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
     expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg" });
     expect(photoFor("sindo")).toMatchObject({ file: "/coast/sindo.jpg", author: "ⓒ한국관광공사" }); // 신도포구 그 자리 사진
     expect(photoFor("gwangchigi").license).toBe("공공누리 제3유형"); // 변경 금지 → 받은 그대로
     expect(SAMPLE_BEACHES.slice(0, 16).filter((b) => b.imageIsExample)).toEqual([]);
-    expect(photoFor("moseulpo")).toMatchObject({ example: true, file: "/coast/free/example-rock.jpg" }); // 포구 → 바위 예시
-    expect(photoFor("sinyang")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" }); // 해변 → 모래 예시
+    expect(photoFor("moseulpo")).toMatchObject({ example: false, file: "/coast/moseulpo.jpg" }); // 2026-12-07 실제 사진으로
+    expect(photoFor("bomok")).toMatchObject({ example: false, author: "Cultureolleh" });
+    // 실제 사진을 못 찾은 곳은 지어내지 않고 예시 사진: 포구 → 바위, 해변 → 모래
+    expect(photoFor("hallim-port")).toMatchObject({ example: true, file: "/coast/free/example-rock.jpg" });
+    expect(photoFor("hado")).toMatchObject({ example: true, file: "/coast/free/example-sand.jpg" });
+    expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample).map((b) => b.spotId).sort()).toEqual(
+      ["aewol-port", "beophwan", "gimnyeong-port", "hado", "hallim-port", "hamo", "hwabuk", "hwasun", "jongdal", "naedo", "nonjimul", "wimi"],
+    );
     for (const b of SAMPLE_BEACHES) expect(b.imageIsExample).toBe(photoFor(b.spotId).example);
     expect(photoFor("없는곳")).toMatchObject({ example: true }); // 새 장소는 예시 사진으로
   });
