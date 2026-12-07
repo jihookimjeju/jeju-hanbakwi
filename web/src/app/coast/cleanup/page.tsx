@@ -1,9 +1,9 @@
 // 해안쓰레기 줍는 법: 모래 해변이라 다르게 해야 하는 것 → 준비물 → 위험한 쓰레기 → 나누기 → 버리기 → 함께 줍는 단체
 import Link from "next/link";
 import { KeepTabs } from "@/components/KeepTabs";
-import { ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
 import { COAST_SPOTS } from "@/lib/coast-data";
-import { CLEANUP_COURSES, CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
+import { CLEANUP_COURSES, CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
 import { TRASH_INFO } from "@/lib/coast";
 
 export const metadata = { title: "줍깅 방법" };
@@ -131,6 +131,27 @@ export default function CleanupPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="schedule" aria-label="함께하는 줍깅 일정" className="scroll-mt-4 space-y-3 rounded-card border border-leaf/30 bg-leaf/5 p-5">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <CalendarDays size={20} className="text-leaf" aria-hidden="true" /> 함께하는 줍깅 일정
+        </h2>
+        <p className="text-sm text-muted">{PLOGGING_SCHEDULE.why}</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {PLOGGING_SCHEDULE.links.map((l) => (
+            <li key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm hover:border-secondary">
+                <span>
+                  <span className="block font-semibold text-secondary">{l.label}</span>
+                  <span className="text-muted">{l.what}</span>
+                </span>
+                <ExternalLink size={16} className="shrink-0 text-muted" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted">출처: {PLOGGING_SCHEDULE.source}</p>
       </section>
 
       <section id="groups" aria-label="함께 줍는 제주 단체" className="scroll-mt-4 space-y-3">

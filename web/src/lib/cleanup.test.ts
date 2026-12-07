@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, DROP_OFF, KEEPER_TALKS, SAND_STEPS, SORT_GUIDE } from "./cleanup";
+import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, DROP_OFF, KEEPER_TALKS, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "./cleanup";
 import { COAST_SPOTS } from "./coast-data";
 
 describe("해안쓰레기 줍는 법", () => {
@@ -54,5 +54,19 @@ describe("해변별 줍깅 코스", () => {
   it("코스에 버리는 요일 · 시간을 지어내지 않는다", () => {
     const all = Object.values(CLEANUP_COURSES).flatMap((c) => [c.route, c.look, c.care]).join(" ");
     expect(all).not.toMatch(/[월화수목금토일]요일|\d+시|\d+\s*(m|km|분)/);
+  });
+});
+
+describe("함께하는 줍깅 일정 (제주플로깅 원문 안내)", () => {
+  it("원문 링크는 모두 제주플로깅 https 주소이고 출처 · 까닭이 있다", () => {
+    expect(PLOGGING_SCHEDULE.links.length).toBeGreaterThanOrEqual(1);
+    for (const l of PLOGGING_SCHEDULE.links) expect(l.url).toMatch(/^https:\/\/jejuplogging\.kr\//);
+    expect(PLOGGING_SCHEDULE.source).toContain("jejuplogging.kr");
+    expect(PLOGGING_SCHEDULE.why).toContain("이용약관");
+  });
+
+  it("일정 날짜를 옮겨 싣지 않는다", () => {
+    const text = JSON.stringify(PLOGGING_SCHEDULE);
+    expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}|\d+:\d\d/);
   });
 });
