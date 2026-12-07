@@ -15,6 +15,7 @@ import { BUOYS, passBuoy, rideScore, SWELL, swellCrestZ, swellHeight, swellIndex
 import { dressFor, dressKeeper, makeAvatar, makeLabel, makeTrash, type Mode } from "./avatar";
 import { findIdOf, makeFindModel, makeSparkle } from "./beachfinds3d";
 import { makeBulteok, makeTewak } from "./haenyeo3d";
+import { dressGear, makePracticeField, practiceIdOf } from "./practice3d";
 import { loadHaenyeoModel } from "./haenyeoModel";
 import { craftIdOf, isWorkshop, makeWorkshop, makeWornNecklace } from "./workshop3d";
 import { chooseWorkshopSpot } from "./workshopSpot";
@@ -65,8 +66,18 @@ interface Props {
   onBuoy: (next: number, lapDone: boolean) => void; // 요트: 부표를 돌았을 때
   others: Visitor[]; // 같은 해변에 지금 접속한 다른 방문자
   onMove: (x: number, z: number) => void; // 내 위치(실시간으로 다른 방문자에게 보냄)
+  practice: PracticeView; // 단계별 줍깅 연습 (on 이 false 면 보통 줍깅)
+  onPracticeItem: (id: string) => void; // 연습 물건을 눌렀을 때
   onReady: () => void;
   onError: () => void;
+}
+
+/** 단계별 줍깅 연습에서 3D 가 알아야 할 것: 켜졌는지 · 낀 준비물 · 처리한 것 · 모래에서 치운 것 */
+export interface PracticeView {
+  on: boolean;
+  worn: string[];
+  handled: string[];
+  removed: string[];
 }
 
 export function SeaScene(props: Props) {
@@ -83,6 +94,7 @@ export function SeaScene(props: Props) {
     setFinds: (event: string | null, left: string[]) => void;
     setCrafts: (ids: string[]) => void;
     setWearing: (on: boolean) => void;
+    setPractice: (p: PracticeView) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -323,6 +335,11 @@ export function SeaScene(props: Props) {
       }
     };
 
+    // 단계별 줍깅 연습: 연습 물건을 깔고, 켜져 있는 동안은 보통 쓰레기 대신 이것만 보여요
+    const practiceField = makePracticeField();
+    land.add(practiceField.group);
+    let practiceOn = false;
+
     // 움직임 상태
     let mode: Mode = live.current.mode;
     const target = START[mode].clone();
@@ -344,8 +361,10 @@ export function SeaScene(props: Props) {
       me.root.rotation.set(0, 0, 0);
       target.copy(START[m]);
       riding = false;
-      trashGroup.visible = m === "줍깅";
-      markerGroup.visible = m === "줍깅";
+      trashGroup.visible = m === "줍깅" && !practiceOn;
+      markerGroup.visible = m === "줍깅" && !practiceOn;
+      practiceField.group.visible = m === "줍깅" && practiceOn;
+      if (m === "줍깅" && practiceOn) dressGear(me, live.current.practice.worn);
       buoyGroup.visible = m === "요트";
       controls.autoRotate = m === "물멍"; // 물멍: 카메라가 천천히 돌며 바다를 보여 줌
       controls.autoRotateSpeed = 0.4;
@@ -467,7 +486,18 @@ export function SeaScene(props: Props) {
     const setWearing = (on: boolean) => {
       wornNecklace.visible = on;
     };
-    api.current = { setMode, setSky, setLook, setReef, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts, setWearing };
+    const setPractice = (p: PracticeView) => {
+      const turned = p.on !== practiceOn;
+      practiceOn = p.on;
+      practiceField.update(p.handled, p.removed);
+      trashGroup.visible = mode === "줍깅" && !p.on;
+      markerGroup.visible = mode === "줍깅" && !p.on;
+      practiceField.group.visible = mode === "줍깅" && p.on;
+      if (mode !== "줍깅") return;
+      if (p.on) dressGear(me, p.worn);
+      else if (turned) dressFor(me, mode);
+    };
+    api.current = { setMode, setSky, setLook, setReef, spreadTrash, setOthers, standUp, setFinds, setCrafts: workshop.setCrafts, setWearing, setPractice };
     setWearing(live.current.wearingNecklace);
     setFinds(live.current.eventFind, live.current.leftFinds);
     workshop.setCrafts(live.current.crafts);
@@ -476,6 +506,7 @@ export function SeaScene(props: Props) {
     setSky(live.current.sky);
     setLook(live.current.look);
     setOthers(live.current.others);
+    setPractice(live.current.practice);
 
     // 누르기: 쓰레기를 누르면 줍고, 바다 · 모래를 누르면 그쪽으로 이동 (끌기는 둘러보기로 처리)
     const ray = new THREE.Raycaster();
@@ -550,7 +581,17 @@ export function SeaScene(props: Props) {
           return;
         }
       }
-      if (mode === "줍깅") {
+      if (mode === "줍깅" && practiceOn) {
+        // 연습 물건을 누르면 그 앞으로 걸어가 '어떻게 할까요?'
+        const id = practiceIdOf(ray.intersectObjects(practiceField.group.children, true)[0]?.object ?? null);
+        if (id) {
+          const it = practiceField.group.children.find((c) => c.userData.practiceId === id)!;
+          target.set(it.position.x, 0, Math.min(it.position.z + 1, 11.5));
+          live.current.onPracticeItem(id);
+          return;
+        }
+      }
+      if (mode === "줍깅" && !practiceOn) {
         const hit = ray.intersectObjects(trashGroup.children, true)[0];
         if (hit) {
           // 누른 것이 덧댄 '누르는 자리'여도 쓰레기 본체를 찾습니다
@@ -746,6 +787,7 @@ export function SeaScene(props: Props) {
         sparkle.update(t, camera);
         sparkle.group.visible = mode === "줍깅"; // 반짝임은 줍깅할 때만
       } else if (eventFind && mode === "줍깅") sparkle.group.visible = true;
+      if (practiceField.group.visible) practiceField.tick(t);
       if (land.visible) {
         bulteok.update(t);
         workshop.update(t);
@@ -791,6 +833,7 @@ export function SeaScene(props: Props) {
   useEffect(() => api.current?.setFinds(props.eventFind, props.leftFinds), [props.eventFind, props.leftFinds]);
   useEffect(() => api.current?.setCrafts(props.crafts), [props.crafts]);
   useEffect(() => api.current?.setWearing(props.wearingNecklace), [props.wearingNecklace]);
+  useEffect(() => api.current?.setPractice(props.practice), [props.practice]);
 
   return <div ref={boxRef} className="absolute inset-0 touch-none" aria-label="3D 바다 장면" role="img" />;
 }

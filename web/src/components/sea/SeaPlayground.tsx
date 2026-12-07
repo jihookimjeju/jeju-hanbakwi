@@ -3,12 +3,15 @@
 // 바당마당 화면 조립: 가운데 3D 장면 위에 버튼을 띄웁니다. (물멍 사이트의 '꽉 찬 장면 + 떠 있는 버튼' 배치를 참고)
 // 왼쪽 위: 장소 고르기 / 오른쪽 위: 하늘 · 전체 화면 / 왼쪽: 이야기 · 낱말 · 매너 / 오른쪽: 미션 / 아래: 동작 바
 // 휴대폰에서는 장면이 너무 꽉 차지 않게, 사진 카드와 미션 칸을 장면 아래로 내려 여백을 둡니다.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Maximize, MapPin, Moon, ShieldCheck, Sun, Sunset, Users, X } from "lucide-react";
 import { usePresence } from "@/hooks/usePresence";
 import { useSeaPlay } from "@/hooks/useSeaPlay";
+import { useCleanupPractice } from "@/hooks/useCleanupPractice";
+import { removedFromSand } from "@/lib/cleanup-practice";
+import { CleanupPractice } from "./CleanupPractice";
 import { COAST } from "@/lib/brand";
 import { HAENYEO_WORDS, NOTICES } from "@/lib/coast-data";
 import { placeById, samplePlaces } from "@/lib/coast-place";
@@ -43,6 +46,13 @@ const round = "grid size-9 place-items-center rounded-full bg-white/90 text-ink 
 
 export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spotId: string; initialMode: Mode; initialSky?: Sky }) {
   const play = useSeaPlay(initialMode, initialSky);
+  // 단계별 줍깅 연습 (줍깅 동작에서만). 켜져 있는 동안은 다른 버튼을 숨겨 연습에만 집중하게 합니다.
+  const practice = useCleanupPractice();
+  const practicing = practice.on && play.mode === "줍깅";
+  const practiceView = useMemo(
+    () => ({ on: practicing, worn: practice.worn, handled: practice.field.handled, removed: removedFromSand(practice.field) }),
+    [practicing, practice.worn, practice.field],
+  );
   // 장소 목록은 서버(GET /coast/spots)에서. 불러오는 동안에도 3D 를 바로 보여 주려고 그동안은 웹 샘플을 씁니다.
   const coast = useCoastPlaces();
   const places = coast.places.length > 0 ? coast.places : samplePlaces();
@@ -103,6 +113,9 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
       )}
       {play.mode === "줍깅" && (
         <>
+          <button type="button" onClick={practice.start} disabled={practicing} className="w-full rounded-lg bg-leaf px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60">
+            🧑‍🏫 {practicing ? "단계별 연습 중" : "단계별로 해 보기 (준비 → 줍기 → 정리)"}
+          </button>
           <p>주운 쓰레기 <b>{play.picked}</b> · 맞게 나눔 <b>{play.sortedRight}</b></p>
           <p>착한 걸음 점수 <b className="text-secondary">{play.score}</b></p>
           <p className="text-xs text-muted">남은 쓰레기 {play.trashLeft}개</p>
@@ -231,6 +244,8 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             onBuoy={play.buoy}
             others={presence.others}
             onMove={presence.report}
+            practice={practiceView}
+            onPracticeItem={practice.touch}
             onReady={() => setStatus("ready")}
             onError={() => setStatus("error")}
           />
@@ -331,7 +346,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         )}
 
         {/* 왼쪽: 해녀 낱말 · 매너 (물멍 중에는 숨김) */}
-        {!calm && (
+        {!calm && !practicing && (
           <div className="absolute bottom-20 left-3 flex flex-col gap-2 md:bottom-24">
             {/* 3D 속 해녀를 찾기 어렵거나 키보드로 쓸 때를 위한 버튼 */}
             <button type="button" className={`${round} text-lg`} onClick={() => play.openTalk("haenyeo")} aria-label="해녀 숨비와 이야기">
@@ -351,7 +366,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             </button>
           </div>
         )}
-        {!calm && panel && (
+        {!calm && !practicing && panel && (
           <div className="absolute bottom-20 left-14 max-h-[55%] w-60 space-y-2 overflow-y-auto rounded-card bg-white/95 p-4 text-sm shadow-lg md:bottom-24 md:left-16 md:w-64">
             {panel === "words" ? (
               <>
@@ -377,7 +392,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
         )}
 
         {/* 오른쪽: 지금 동작의 미션 (넓은 화면에서만 장면 위에) */}
-        {!calm && (
+        {!calm && !practicing && (
           <aside className="absolute right-3 top-16 hidden w-56 space-y-1.5 rounded-card bg-white/90 p-4 text-sm shadow-md md:block">{mission}</aside>
         )}
 
@@ -421,7 +436,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
             </div>
           </div>
         )}
-        {play.feedback && !play.pending && !play.pendingFind && (
+        {play.feedback && !practicing && !play.pending && !play.pendingFind && (
           <p role="status" className="absolute left-1/2 top-16 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-card bg-ink/80 px-4 py-2 text-center text-sm text-white">
             {play.feedback}
           </p>
@@ -487,8 +502,20 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
           </div>
         )}
 
-        {/* 아래: 동작 바 */}
-        <div className="absolute inset-x-0 bottom-3 flex justify-center px-2 md:px-3">
+        {/* 단계별 줍깅 연습: 준비 → 줍기 → 정리 */}
+        {practicing && status === "ready" && <CleanupPractice p={practice} part="stage" />}
+        {play.mode === "줍깅" && !practicing && status === "ready" && !play.pending && !play.pendingFind && (
+          <button
+            type="button"
+            onClick={practice.start}
+            className="absolute bottom-16 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-leaf px-4 py-2 text-sm font-bold text-white shadow-lg md:bottom-20"
+          >
+            🧑‍🏫 단계별로 해 보기
+          </button>
+        )}
+
+        {/* 아래: 동작 바 (연습 중에는 숨김) */}
+        <div className={`absolute inset-x-0 bottom-3 flex justify-center px-2 md:px-3 ${practicing ? "hidden" : ""}`}>
           <div role="group" aria-label="동작" className="no-scrollbar flex gap-1 overflow-x-auto rounded-pill bg-white/90 p-1 shadow-md">
             {MODES.map((m) => (
               <button
@@ -510,6 +537,7 @@ export function SeaPlayground({ spotId, initialMode, initialSky = "낮" }: { spo
 
       {/* 휴대폰: 장면 아래에 미션 · 함께 보기 · 실제 사진을 차곡차곡 */}
       <div className="grid gap-3 md:hidden">
+        {practicing && status === "ready" && <CleanupPractice p={practice} part="page" />}
         <section aria-label="지금 미션" className="space-y-1.5 rounded-card border border-line bg-surface p-4 text-sm">
           {mission}
           <p className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-muted">
