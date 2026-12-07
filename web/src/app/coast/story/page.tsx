@@ -9,6 +9,8 @@ import { PageHero, heroTab } from "@/components/PageHero";
 import { SeaLifeGuide } from "@/components/SeaLifeGuide";
 import { SeafoodCards } from "@/components/sea/SeafoodCards";
 import { NIGHT_SQUID } from "@/lib/sea-life";
+import { VILLAGE } from "@/lib/brand";
+import { VILLAGE_BASE_DATE, VILLAGE_PLACES, VILLAGE_SOURCE } from "@/lib/village-leisure";
 import Image from "next/image";
 import { AI_IMAGE_3D_NOTE, AI_IMAGE_NOTE, AI_IMAGES, DEM_FOOTNOTE, JEJU_STORIES } from "@/lib/jeju-stories";
 
@@ -21,6 +23,7 @@ const JUMPS = [
   { href: "#night", label: "한치배 밤바다" },
   { href: "#tales", label: "제주 이야기" },
   { href: "#festivals", label: "바다 축제" },
+  { href: "#village", label: "마을 체험장" },
 ];
 
 export default function StoryPage() {
@@ -128,6 +131,14 @@ export default function StoryPage() {
         <h2 className="text-lg font-bold">제주 바다 축제</h2>
         <p className="text-sm text-muted">날짜는 해마다 바뀌어서 <b>예년 무렵</b>만 적었어요. 꼭 공식 안내로 확인하세요.</p>
         <FestivalCards />
+      </section>
+
+      <section id="village" aria-label={VILLAGE.title} className="scroll-mt-4 space-y-3">
+        <h2 className="text-lg font-bold">{VILLAGE.title}</h2>
+        <p className="text-sm text-muted">{VILLAGE.lead} ({VILLAGE_SOURCE}, {VILLAGE_BASE_DATE} 기준)</p>
+        <Link href="/coast/village" className="inline-flex items-center rounded-pill bg-secondary px-4 py-2 text-sm font-semibold text-white">
+          체험장 {VILLAGE_PLACES.length}곳 둘러보기
+        </Link>
       </section>
 
       <OfficialLinks />

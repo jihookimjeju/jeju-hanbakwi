@@ -17,6 +17,14 @@ export const COAST = {
   storyNote: "이 화면이 담은 제주 이야기: 해녀와 제주어",
 };
 
+// 마을 해양레저 체험장 화면 (app/coast/village, components/VillageLeisure.tsx)
+export const VILLAGE = {
+  title: "마을 해양레저 체험장",
+  lead: "마을이 함께하는 서핑 · 다이빙 · 카약 · 낚시 체험장 80곳을 공공데이터로 모았어요.",
+  oldNote: "2022년 9월 30일 기준 자료라 지금은 문을 닫았거나 바뀌었을 수 있어요. 요금 · 운영시간 · 예약은 자료에 없어서 적지 않았어요. 가기 전에 업체에 전화하거나 공식 안내에서 꼭 확인하세요.",
+  empty: "이 조건에 맞는 체험장이 없어요. 다른 갈래나 지역을 골라 보세요.",
+  safetyNote: "물놀이는 구명조끼를 입고, 파도 · 바람이 센 날은 쉬어요. 안전시설 칸은 자료에 적힌 것만 옮겼고, 없다는 뜻이 아니에요.",
+};
 
 // 풍덩이 챗봇 문구 (components/ChatBot.tsx)
 export const CHAT = {

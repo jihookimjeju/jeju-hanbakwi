@@ -12,7 +12,7 @@ export interface SiteMenu {
 export const SITE_MENUS: SiteMenu[] = [
   { href: "/coast", label: "해안 지도", also: [] },
   { href: "/coast/3d", label: "바당마당", also: [] },
-  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals"] },
+  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals", "/coast/village"] },
   { href: "/coast/guide", label: "바다 지키기", also: ["/coast/cleanup"] },
 ];
 
