@@ -99,7 +99,7 @@
 | GET | `/health` | - | `{ "status": "ok" }` |
 | GET | `/status` | - | 무엇이 연결됐는지 (운영 확인용) |
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
-| GET | `/spots` | - | 관광지 목록 |
+| GET | `/spots` | - | 관광지 목록 (커서 페이징 `cursor` · `size`) |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
 | GET | `/coast/spots` | - | 해안 장소 목록 (`area` · `kind` · `plogging` 으로 거르기) |
 | GET | `/coast/spots/{id}` | - | 해안 장소 한 곳 (`id` 는 `hamdeok` 같은 글자, 없으면 404) |
@@ -110,7 +110,7 @@
 | POST | `/consent` | 필요 | 동의를 기록 (`version` · `privacy` · `age14`) |
 | DELETE | `/consent` | 필요 | 동의 철회 — 동의 기록과 내 풍덩이 사용 기록을 지움 |
 | GET | `/admin/me` | 필요 | 내가 관리자인지 (`email` · `admin`) |
-| GET | `/admin/coast/spots` | 관리자 | 해안 장소 목록 · 검색 (`q` · `area` · `kind`) |
+| GET | `/admin/coast/spots` | 관리자 | 해안 장소 목록 · 검색 (`q` · `area` · `kind`, 커서 페이징 `cursor` · `size`) |
 | POST | `/admin/coast/spots` | 관리자 | 해안 장소 추가 (같은 `id` 가 있으면 409) |
 | PATCH | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 고치기 (보낸 칸만, 없으면 404) |
 | DELETE | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 지우기 (없으면 404) |
@@ -160,13 +160,13 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 | `area` | `동부` | 지역 |
 | `category` | `관광지` | 분류 |
 | `indoor` | `true` / `false` | 실내 / 실외 |
-| `page` | `1` | 쪽 번호(1부터) |
-| `size` | `20` | 한 쪽 개수(1~50, 기본 20) |
+| `cursor` | `20` | 앞 묶음의 `next_cursor`(그 id 다음부터). 처음에는 비움 |
+| `size` | `20` | 한 묶음 개수(1~50, 기본 20) |
 
-응답:
+응답 (커서 페이징 — 아래 "커서 페이징" 참고):
 
 ```json
-{ "items": [ Spot, ... ], "total": 42, "page": 1, "size": 20 }
+{ "items": [ Spot, ... ], "next_cursor": 20, "size": 20 }
 ```
 
 ### GET /coast/spots
@@ -179,6 +179,17 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 | `dolphin` | - | `true` 면 돌고래가 자주 보이는 곳만, `false` 면 그 밖의 곳 |
 
 응답: `{ "items": [CoastSpot, ...], "total": 16 }` — 섬 한 바퀴 순서(북 → 동 → 남 → 서), 같은 지역 안에서는 `num` 순서
+
+페이지를 나누지 않습니다. 지도에 모든 장소를 한꺼번에 찍어야 하고, 장소가 수십 곳뿐이라서요.
+
+### 커서 페이징
+
+목록이 길어질 수 있는 주소(`GET /spots`, `GET /admin/coast/spots`)는 쪽 번호(page) 대신 **커서**로 나눕니다.
+
+- 처음에는 `cursor` 없이 부르고, 응답의 `next_cursor` 를 다음 요청의 `cursor` 로 그대로 보냅니다. `next_cursor` 가 `null` 이면 끝입니다.
+- 서버는 `size + 1` 개를 가져와 하나가 더 오면 "뒤에 더 있다"고 판단합니다(전체 개수를 세지 않아도 됨).
+- 쪽 번호 방식과 달리, 넘겨 보는 사이에 앞쪽에 장소가 더해지거나 지워져도 같은 것이 두 번 나오거나 빠지지 않습니다. 커서가 "몇 번째"가 아니라 "어느 것 다음"이기 때문입니다.
+- 커서 모양이 틀리면 `422`.
 
 ### POST /chat
 
@@ -246,7 +257,7 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 - **관리자 판별은 서버가 합니다.** 서버 환경변수 `ADMIN_EMAILS`(쉼표로 구분)에 적힌 이메일로 구글 로그인한 사람만 통과합니다. 이메일은 Supabase 가 토큰으로 확인해 준 값만 씁니다. 화면에서 메뉴를 숨기는 것은 편의일 뿐입니다.
 - 토큰이 없거나 틀리면 `401`, 로그인했지만 관리자가 아니면 `403` (`/admin/me` 만 예외 — 누구나 로그인하면 `admin: false/true` 로 답).
 - `GET /admin/me` → `{ "email": "a@b.com", "admin": false }`
-- `GET /admin/coast/spots?q=함덕&area=북쪽&kind=해변` → `{ "items": [CoastSpot…], "total": n }`. `q`(최대 40자)는 `id` · 이름 · 한 줄 소개 · 이야기 · 돌고래 안내에 그 글자가 들어 있는지(대소문자 무시). 섬 한 바퀴 순서.
+- `GET /admin/coast/spots?q=함덕&area=북쪽&kind=해변&size=20&cursor=…` → `{ "items": [CoastSpot…], "total": n, "next_cursor": "1:14:samyang" }`. `q`(최대 40자)는 `id` · 이름 · 한 줄 소개 · 이야기 · 돌고래 안내에 그 글자가 들어 있는지(대소문자 무시). 섬 한 바퀴 순서. `total` 은 조건에 맞는 전체 수, `items` 는 그중 한 묶음(`size` 1~50, 기본 20). 커서는 `지역순서:num:id` 글자(마지막 장소 다음부터).
 - `POST /admin/coast/spots` 요청 = `CoastSpot` 모양(`id` · `num` · `name` · `kind` · `area` · `gugun_nm` · `lat` · `lng` 는 꼭). → 만든 `CoastSpot` (`201`). 같은 `id` 가 있으면 `409`.
 - `PATCH /admin/coast/spots/{id}` 요청 = 바꿀 칸만 (`id` 는 못 바꿈). → 고친 `CoastSpot`. 없으면 `404`.
 - `DELETE /admin/coast/spots/{id}` → `{ "deleted": "hamdeok" }`. 없으면 `404`. 되돌릴 수 없으니 화면은 한 번 더 묻습니다.

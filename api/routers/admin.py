@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user, get_current_user, is_admin
 from repo import get_repo
-from schemas import AdminMe, CoastSpot, CoastSpotIn, CoastSpotList, CoastSpotPatch, Deleted, User
+from schemas import AdminCoastPage, AdminMe, CoastSpot, CoastSpotIn, CoastSpotPatch, Deleted, User
 from services import admin
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
@@ -25,14 +25,16 @@ def admin_me(user: User = Depends(get_current_user)):
     return {"email": user.email, "admin": is_admin(user)}
 
 
-@router.get("/coast/spots", response_model=CoastSpotList, dependencies=[Depends(get_admin_user)])
+@router.get("/coast/spots", response_model=AdminCoastPage, dependencies=[Depends(get_admin_user)])
 def search_coast(
     q: str | None = Query(default=None, max_length=40),
     area: Area | None = None,
     kind: Kind | None = None,
+    cursor: str | None = Query(default=None, pattern=r"^\d:\d{1,3}:[a-z0-9-]{1,40}$", description="앞 묶음의 next_cursor"),
+    size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    return admin.search(repo, q=q, area=area, kind=kind)
+    return admin.search(repo, q=q, area=area, kind=kind, cursor=cursor, size=size)
 
 
 @router.post("/coast/spots", response_model=CoastSpot, status_code=201, dependencies=[Depends(get_admin_user)])

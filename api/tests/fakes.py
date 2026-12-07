@@ -45,9 +45,11 @@ class FakeRepo:
         self.consents = []  # 동의 기록 {user_id, policy_version, agreed_at}
         self.coast = [dict(c) for c in COAST]  # 관리자가 고칠 수 있게 테스트마다 따로 복사
 
-    def list_spots(self, page=1, size=20):
-        start = (page - 1) * size
-        return self.spots[start : start + size], len(self.spots)
+    def list_spots(self, after_id=None, limit=21):
+        rows = sorted(self.spots, key=lambda s: s["id"])  # 진짜 repo 처럼 id 순서
+        if after_id is not None:
+            rows = [s for s in rows if s["id"] > after_id]
+        return rows[:limit]
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)

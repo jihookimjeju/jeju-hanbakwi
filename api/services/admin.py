@@ -5,7 +5,8 @@
 """
 
 from services import chat
-from services.coast import list_coast
+from services.coast import _round_order, list_coast
+from services.paging import cut_page
 
 # 검색할 때 들여다보는 칸
 SEARCH_FIELDS = ("id", "name", "one_liner", "story", "dolphin")
@@ -31,13 +32,38 @@ def _clean(fields: dict) -> dict:
     return out
 
 
-def search(repo, q: str | None = None, area: str | None = None, kind: str | None = None) -> dict:
-    """해안 장소 목록 → {"items", "total"}. q 가 있으면 SEARCH_FIELDS 중 하나에 그 글자가 든 곳만(대소문자 무시)."""
-    items = list_coast(repo, area=area, kind=kind)["items"]
+def sort_key(spot: dict) -> tuple[int, int, str]:
+    """섬 한 바퀴 순서 + id. id 를 붙여 같은 num 이 있어도 순서가 하나로 정해지게(커서가 흔들리지 않게)."""
+    return (*_round_order(spot), spot["id"])
+
+
+def cursor_of(spot: dict) -> str:
+    """커서 = 마지막 장소의 정렬 기준을 글자로. 그 장소가 그사이 지워져도 '그 자리 다음'부터 이어집니다."""
+    rank, num, spot_id = sort_key(spot)
+    return f"{rank}:{num}:{spot_id}"
+
+
+def parse_cursor(cursor: str) -> tuple[int, int, str]:
+    """'1:14:samyang' → (1, 14, 'samyang'). 모양은 주소(routers/admin.py)의 pattern 이 이미 검사했습니다."""
+    rank, num, spot_id = cursor.split(":", 2)
+    return int(rank), int(num), spot_id
+
+
+def search(repo, q: str | None = None, area: str | None = None, kind: str | None = None, cursor: str | None = None, size: int = 20) -> dict:
+    """해안 장소 검색 → {"items": 한 묶음, "total": 조건에 맞는 전체 수, "next_cursor"}.
+
+    q 가 있으면 SEARCH_FIELDS 중 하나에 그 글자가 든 곳만(대소문자 무시). cursor 가 있으면 그 다음부터 size 개.
+    """
+    items = sorted(list_coast(repo, area=area, kind=kind)["items"], key=sort_key)
     word = (q or "").strip().lower()
     if word:
         items = [s for s in items if any(word in str(s.get(f) or "").lower() for f in SEARCH_FIELDS)]
-    return {"items": items, "total": len(items)}
+    total = len(items)
+    if cursor:
+        after = parse_cursor(cursor)
+        items = [s for s in items if sort_key(s) > after]
+    page, next_cursor = cut_page(items[: size + 1], size, cursor_of)
+    return {"items": page, "total": total, "next_cursor": next_cursor}
 
 
 def create(repo, fields: dict) -> dict:

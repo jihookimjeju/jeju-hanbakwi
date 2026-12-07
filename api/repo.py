@@ -4,7 +4,7 @@
 => DB 가 바뀌어도 이 파일만 고치면 되고, 테스트에서는 가짜(tests/fakes.py)로 바꿔 끼울 수 있습니다.
 
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
-  list_spots(page, size) → (목록, 전체 개수)
+  list_spots(after_id, limit) → id 가 after_id 보다 큰 관광지를 id 순서로 limit 개 (커서 페이징)
   get_spot(spot_id) → 한 곳 또는 None
   list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
@@ -39,12 +39,15 @@ class SupabaseRepo:
         self.db = client
 
     # ---------- 관광지 ----------
-    def list_spots(self, page=1, size=20):
-        """관광지를 id 순서로 쪽을 나눠 돌려줍니다. → (목록, 전체 개수)"""
-        query = self.db.table("spots").select("*", count="exact")
-        start = (page - 1) * size
-        result = query.order("id").range(start, start + size - 1).execute()
-        return result.data, result.count or 0
+    def list_spots(self, after_id=None, limit=21):
+        """id 가 after_id 보다 큰 관광지를 id 순서로 limit 개. (커서 페이징 — 몇 번째부터가 아니라 '어느 것 다음'부터)
+
+        offset(range) 과 달리 앞쪽이 늘거나 줄어도 같은 줄이 두 번 나오거나 빠지지 않고, 뒤쪽 쪽도 빠릅니다(id 색인).
+        """
+        query = self.db.table("spots").select("*")
+        if after_id is not None:
+            query = query.gt("id", after_id)
+        return query.order("id").limit(limit).execute().data
 
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()

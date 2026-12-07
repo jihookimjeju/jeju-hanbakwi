@@ -326,6 +326,14 @@ teacher/step-2 의 서버(api) · 로컬 DB(dev) · DB 표(supabase) · 웹 탐�
 | 서버: 관리자 판별 `auth.get_admin_user`(환경변수 `ADMIN_EMAILS` 의 이메일 — Supabase 가 확인해 준 이메일만), `GET /admin/me`, `GET · POST /admin/coast/spots`(검색 `q` · `area` · `kind`), `PATCH · DELETE /admin/coast/spots/{id}`. 층: `routers/admin.py` → `services/admin.py` → `repo.py`(add · update · delete_coast_spot). 고치면 풍덩이 장소 기억을 비움 | ✅ pytest 78건(새 15): 로그인 없으면 5개 주소 모두 401 · 일반 사용자 403이고 DB 그대로 · `ADMIN_EMAILS` 비면 아무도 관리자 아님 · 이메일 대소문자 무시 · 검색(이름 · 돌고래 안내 · 영어 id 대소문자 · 지역 함께) · 추가 201 · 같은 id 409 · 잘못된 값 422(대문자 id · 제주 밖 좌표 · 없는 종류 · `javascript:` 링크 · http 사진) · 보낸 칸만 고침 · 빈칸은 null · 필수 칸 null 무시 · 없는 곳 404 · 지우면 공개 지도에서도 404 · 풍덩이 기억 비움 | ✅ 로컬 서버(Docker DB): 토큰 없이 · 틀린 토큰 401(목록 · 지우기), 서비스 함수로 진짜 PostgREST 에 임시 장소 추가 → 고침(updated_at 바뀜) → 검색 → 지움 → 16곳 그대로 / ⏳ 진짜 구글 로그인한 관리자로 배포 서버 실측은 Supabase 구글 로그인 설정 뒤, 배포 서버(Vercel)에 `ADMIN_EMAILS` 넣기는 사람이 할 일 |
 | 웹: `/admin` 관리자 화면 — 들어오기 전 상태(확인 중 · 로그인 필요 · 관리자 아님 · 서버 오류 + 다시 시도), 검색 칸(0.3초 기다렸다 부름) · 지역 · 종류 칩, 목록(카드, 줍깅 · 돌고래 · 보기만 표시), 새 장소 · 고치기 입력 창(서버와 같은 규칙으로 미리 검사, 틀리면 버튼 옆에 '고칠 칸이 n개', 고칠 때는 바뀐 칸만 보냄, 열리면 창으로 스크롤), 지우기는 한 번 더 묻기, 결과 없음 문구. 층: `app/admin/page.tsx` → `hooks/useAdminSpots.ts` → `lib/api.ts`, 순수 함수 `lib/admin.ts`, 문구 `brand.ts` 의 `ADMIN` | ✅ vitest 169건(새 13): 서버 자료 ↔ 입력 칸 · 검사(대문자 id · 0번 · 빈 이름 · 제주 밖 좌표 · `javascript:` 링크 · http 사진) · 고칠 때 id 검사 안 함 · 숫자 바꾸기 · 바뀐 칸만(같은 숫자는 안 바뀜 · id 빠짐 · 지운 칸은 빈칸) · 검색 주소 글자 · 오류 문구 · 관리자 주소 호출 모양(토큰 · PATCH · DELETE) · 403 status / lint · tsc · build(`/admin`) 통과 | ✅ 375px, 로컬 서버 + Docker DB + Docker 의 가짜 Supabase(토큰 `local-dev-token`): 로그인 안 함 → '로그인해 주세요', 로그인했지만 관리자 아님 → '관리자가 아니에요'(서버 403), `api/.env` 의 `ADMIN_EMAILS` 에 그 이메일을 잠시 넣고 → 16곳 목록 → '돌고래' 검색 2곳 → 새 장소(위도 37.5 는 막힘) 추가 → 고치기(한 줄 소개 · 줍깅 · 돌고래) → 공개 지도 `/coast` 에 바로 보임 → 지우기 → 16곳으로 돌아옴, 가로 넘침 없음. 확인 뒤 `ADMIN_EMAILS` 는 다시 비움 / ⏳ 진짜 구글 로그인 관리자로 배포 웹에서 한 바퀴는 Supabase 구글 로그인 설정 뒤 |
 
+## 커서 페이징 검사 · 적용 (my-jeju, 2026-12-07)
+
+검사: 이 브랜치에는 커서 페이징이 없었음 — `GET /spots` 는 쪽 번호(offset, `range`), `GET /admin/coast/spots` 는 전부 한 번에, `GET /coast/spots` 도 전부(지도에 모든 핀이 필요해 그대로 둠, docs 에 까닭). main 브랜치의 `services/paging.py` 방식(size + 1 개 가져오기)을 옮김.
+
+| 바꾼 것 | 단위 테스트 | 로컬 확인 |
+|---|---|---|
+| 서버: `services/paging.cut_page`. `GET /spots` → `cursor`(마지막 id) · `size`, DB 는 `id > cursor` + `limit(size+1)`(keyset), 응답 `{items, next_cursor, size}`(page · total 뺌 — 웹 · 앱 모두 이 주소를 안 씀). `GET /admin/coast/spots` → `cursor`(`지역순서:num:id`) · `size`(기본 20, 최대 50), 응답에 `next_cursor`, `total` 은 조건에 맞는 전체 수. 정렬에 id 를 붙여 순서가 하나로 정해지게 | ✅ pytest 82건(새 5, 고친 3): 커서로 끝까지 넘기면 겹침 · 빠짐 없음 · 앞쪽에 하나 더해져도 다음 묶음이 안 흔들림(쪽 번호면 5가 또 나옴) · 관리자 목록을 나눠 받아도 한 번에 받은 것과 같음 · 커서가 가리키던 장소가 지워져도 이어짐 · 검색과 함께 · 틀린 커서 · size 51 은 422 | ✅ 로컬 Docker DB: `spots` 1~5 → 커서 5 → 6~11, 관리자 검색을 5개씩 넘겨 16곳 = 한 번에 받은 것 |
+
 ## 바깥에 배포 — Supabase · Vercel 서버 · 웹 (my-jeju, 2026-12-01)
 
 | 할 일 | 확인 |

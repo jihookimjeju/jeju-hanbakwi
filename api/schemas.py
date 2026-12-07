@@ -24,8 +24,7 @@ class Spot(BaseModel):
 
 class SpotList(BaseModel):
     items: list[Spot]
-    total: int
-    page: int
+    next_cursor: int | None = None   # 다음 요청의 cursor. None 이면 끝
     size: int
 
 
@@ -182,6 +181,12 @@ class CoastSpotIn(CoastSpotPatch):
 class AdminMe(BaseModel):
     email: str | None = None
     admin: bool
+
+
+class AdminCoastPage(BaseModel):
+    items: list[CoastSpot]
+    total: int                       # 조건에 맞는 전체 수 (items 는 그중 한 묶음)
+    next_cursor: str | None = None   # "지역순서:num:id". None 이면 끝
 
 
 class Deleted(BaseModel):
