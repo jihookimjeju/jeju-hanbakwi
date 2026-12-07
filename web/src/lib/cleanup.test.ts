@@ -65,8 +65,9 @@ describe("함께하는 줍깅 일정 (제주플로깅 원문 안내)", () => {
     expect(PLOGGING_SCHEDULE.why).toContain("이용약관");
   });
 
-  it("원문 일정 화면을 띄우는 주소도 제주플로깅이고, 같은 곳 링크를 두 번 두지 않는다", () => {
-    expect(PLOGGING_SCHEDULE.embedUrl).toMatch(/^https:\/\/jejuplogging\.kr\/plogging\/plgsch\//);
+  it("다른 기관 사이트는 띄우지 않고 링크만, 같은 곳 링크를 두 번 두지 않는다", () => {
+    expect(PLOGGING_SCHEDULE).not.toHaveProperty("embedUrl");
+    expect(PLOGGING_SCHEDULE.guide.url).toMatch(/^https:\/\/jejuplogging\.kr\//);
     const urls = [...PLOGGING_SCHEDULE.links.map((l) => l.url), PLOGGING_SCHEDULE.guide.url];
     expect(new Set(urls).size).toBe(urls.length);
   });

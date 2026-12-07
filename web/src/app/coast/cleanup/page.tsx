@@ -141,25 +141,22 @@ export default function CleanupPage() {
           <CalendarDays size={20} className="text-leaf" aria-hidden="true" /> 함께하는 줍깅 일정
         </h2>
         <p className="text-sm text-muted">{PLOGGING_SCHEDULE.why}</p>
-        {/* 제주플로깅 원문 일정 화면을 그대로 띄움 — 내용을 옮기지 않아 늘 최신이고, 신청도 이 안에서 원문으로 이어져요 */}
-        <iframe
-          src={PLOGGING_SCHEDULE.embedUrl}
-          title="제주플로깅 단체 플로깅 일정 (원문)"
-          loading="lazy"
-          allow="geolocation"
-          className="h-[520px] w-full rounded-card border border-line bg-surface md:h-[640px]"
-        />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          {PLOGGING_SCHEDULE.links.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-secondary hover:underline">
-              {l.label} <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          ))}
-          <a href={PLOGGING_SCHEDULE.guide.url} target="_blank" rel="noopener noreferrer" className="text-muted underline">
+        {/* 제주플로깅은 다른 기관의 사이트 — 띄우거나 옮기지 않고 참고 사이트 링크로만 이어 줍니다 */}
+        {PLOGGING_SCHEDULE.links.map((l) => (
+          <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm hover:border-secondary">
+            <span>
+              <span className="block font-semibold text-secondary">{l.label}</span>
+              <span className="text-muted">{l.what}</span>
+            </span>
+            <ExternalLink size={16} className="shrink-0 text-muted" aria-hidden="true" />
+          </a>
+        ))}
+        <p className="text-xs text-muted">
+          참고 사이트: {PLOGGING_SCHEDULE.source} ·{" "}
+          <a href={PLOGGING_SCHEDULE.guide.url} target="_blank" rel="noopener noreferrer" className="underline">
             {PLOGGING_SCHEDULE.guide.label}
           </a>
-        </div>
-        <p className="text-xs text-muted">출처: {PLOGGING_SCHEDULE.source} · 화면이 비어 보이면 &lsquo;새 창에서 크게 보기&rsquo;를 눌러 주세요.</p>
+        </p>
       </section>
 
       <section id="groups" aria-label="함께 줍는 제주 단체" className="scroll-mt-4 space-y-3">
