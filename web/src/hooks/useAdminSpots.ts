@@ -2,7 +2,7 @@
 
 // 관리자 화면의 상태: 들어올 수 있는지 확인 → 해안 장소 검색 → 추가 · 고치기 · 지우기.
 // 관리자인지는 서버(GET /admin/me)가 정합니다. 여기서 막는 것은 화면 편의일 뿐이에요.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createAdminSpot, deleteAdminSpot, fetchAdminMe, friendlyError, searchAdminSpots, updateAdminSpot } from "@/lib/api";
 import { ADMIN_PAGE_SIZE, AdminApiError, appendPage } from "@/lib/admin";
 import type { CoastSpotDto } from "@/lib/coast-place";
@@ -17,9 +17,14 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [total, setTotal] = useState(0); // 조건에 맞는 전체 수 (items 는 지금까지 받은 것)
-  const [nextCursor, setNextCursor] = useState<string | null>(null); // null 이면 더 받을 것 없음
+  // 커서는 '어느 검색 조건의 것인지'와 함께 둡니다. 조건이 바뀐 뒤 옛 커서로 '더 보기'를 하면 다른 검색 결과가 섞여요.
+  const [page, setPage] = useState<{ cursor: string | null; filterKey: string }>({ cursor: null, filterKey: "" });
+  // 목록을 처음부터 다시 부를 때마다 +1. 그 전에 출발한 '더 보기' 답이 늦게 오면 버립니다.
+  const listGen = useRef(0);
   const [moreLoading, setMoreLoading] = useState(false);
   const [filter, setFilter] = useState({ q: "", area: "", kind: "" });
+  const filterKey = `${filter.q}\n${filter.area}\n${filter.kind}`;
+  const nextCursor = page.filterKey === filterKey ? page.cursor : null; // null 이면 더 받을 것 없음(또는 새 검색을 기다리는 중)
   const [tries, setTries] = useState(0); // 바뀌면 관리자인지 다시 확인
   const [listTries, setListTries] = useState(0); // 바뀌면 목록만 다시 불러옴(저장 · 지운 뒤)
   const key = `${token}:${tries}`;
@@ -47,6 +52,8 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
   useEffect(() => {
     if (access !== "ok" || !token) return;
     let cancelled = false;
+    listGen.current += 1; // 이 순간부터 앞서 출발한 '더 보기' 답은 버려요
+    const key = `${filter.q}\n${filter.area}\n${filter.kind}`;
     const timer = setTimeout(() => {
       setListLoading(true);
       setListError(null);
@@ -55,7 +62,7 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
           if (cancelled) return;
           setItems(body.items);
           setTotal(body.total);
-          setNextCursor(body.next_cursor);
+          setPage({ cursor: body.next_cursor, filterKey: key });
         })
         .catch((err: unknown) => !cancelled && setListError(friendlyError(err)))
         .finally(() => !cancelled && setListLoading(false));
@@ -69,19 +76,21 @@ export function useAdminSpots(token: string | null, authLoading: boolean) {
   /** '더 보기': 앞 묶음의 next_cursor 다음부터 한 묶음 더 받아 뒤에 붙입니다. */
   const loadMore = useCallback(async () => {
     if (!token || !nextCursor || moreLoading) return;
+    const gen = listGen.current;
     setMoreLoading(true);
     setListError(null);
     try {
       const body = await searchAdminSpots(token, filter.q, filter.area, filter.kind, nextCursor, ADMIN_PAGE_SIZE);
+      if (gen !== listGen.current) return; // 그사이 검색이 바뀌었으면 이 묶음은 붙이지 않아요
       setItems((before) => appendPage(before, body.items));
       setTotal(body.total);
-      setNextCursor(body.next_cursor);
+      setPage({ cursor: body.next_cursor, filterKey });
     } catch (err) {
-      setListError(friendlyError(err));
+      if (gen === listGen.current) setListError(friendlyError(err));
     } finally {
       setMoreLoading(false);
     }
-  }, [token, nextCursor, moreLoading, filter]);
+  }, [token, nextCursor, moreLoading, filter, filterKey]);
 
   const reload = useCallback(() => setTries((n) => n + 1), []);
   const reloadList = useCallback(() => setListTries((n) => n + 1), []);
