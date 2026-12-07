@@ -17,6 +17,9 @@ export interface CoastPhoto {
 const WIKI = "https://commons.wikimedia.org/wiki/File:";
 // 한국관광공사 사진은 개별 사진 주소가 없어 한국관광콘텐츠랩 첫 화면으로 보냅니다(거기서 장소 이름으로 검색)
 const KTO_LAB = "https://conlab.visitkorea.or.kr/TAP/#/";
+// 제주콘텐츠진흥원 로케이션 사진(애월항): 공공누리 표시가 없고 저작권보호정책은 '표시 없는 자료는 사전 협의'를 요구해요.
+// 사용자가 협의 없이 출처만 밝혀 쓰기로 해서(2026-12-07) 쓰되, 이용 조건 미확인(⏳)을 라이선스 칸에 그대로 보여 줍니다.
+const OFJEJU = "https://www.ofjeju.kr/bussiness/location/locationsearch.htm?act=view&id=111";
 
 const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   hamdeok: { file: "/coast/free/hamdeok.jpg", subject: "함덕해수욕장", author: "Hong Da Hyeon", license: "CC0", source: `${WIKI}Hamdeok_Beach.jpg` },
@@ -64,6 +67,7 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   beophwan: { file: "/coast/beophwan.jpg", subject: "법환포구에 댄 고깃배", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
   hwasun: { file: "/coast/hwasun.jpg", subject: "화순금모래해수욕장의 모래와 산방산", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
   hamo: { file: "/coast/hamo.jpg", subject: "하모해변의 모래밭과 바다", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  "aewol-port": { file: "/coast/aewol-port.jpg", subject: "애월항에 댄 고깃배와 푸른 바다", author: "ⓒ제주콘텐츠진흥원", license: "이용 조건 미확인(제주콘텐츠진흥원 협의 필요)", source: OFJEJU },
   wimi: { file: "/coast/wimi.jpg", subject: "위미항에 댄 고깃배", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
 };
 
