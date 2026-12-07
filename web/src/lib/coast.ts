@@ -31,8 +31,8 @@ export function outlinePoints(width: number, height: number) {
 }
 
 // ── 목록 거르기 ───────────────────────────────────────────
-/** 지도 핀의 그림 기호. 동그라미 · 네모보다 종류가 한눈에 보이게 이모지를 씁니다. 범례도 이 표를 씁니다. */
-export const MARKER_EMOJI: Record<CoastSpot["kind"], string> = { 해변: "⛱️", 포구: "⛵", 명소: "📸" };
+/** 지도 핀의 바탕색(종류마다). 아이콘 모양은 components/CoastMap.tsx 에 있고, 범례도 이 색을 씁니다. */
+export const MARKER_COLOR: Record<CoastSpot["kind"], string> = { 해변: "#0a7fa6", 포구: "#1f2430", 명소: "#f26b1d" };
 
 export type SpotTab = "전체" | "해수욕장" | "플로깅" | "포구" | "돌고래";
 
