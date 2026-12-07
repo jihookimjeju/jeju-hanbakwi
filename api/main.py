@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import chat, coast, consent, spots, system
+from routers import admin, chat, coast, consent, spots, system
 
 app = FastAPI(title="제주바당풍덩 API", version="1.2.0")
 
@@ -34,3 +34,4 @@ app.include_router(spots.router)    # /meta, /spots
 app.include_router(coast.router)    # /coast/spots (제주바당풍덩 해안 장소)
 app.include_router(chat.router)     # /chat (풍덩이 챗봇)
 app.include_router(consent.router)  # /consent (개인정보 수집 · 이용 동의)
+app.include_router(admin.router)    # /admin (관리자: 해안 장소 고치기)

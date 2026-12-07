@@ -109,6 +109,11 @@
 | GET | `/consent` | 필요 | 개인정보 수집 · 이용 동의 상태 (`version` · `agreed` · `agreed_at`) |
 | POST | `/consent` | 필요 | 동의를 기록 (`version` · `privacy` · `age14`) |
 | DELETE | `/consent` | 필요 | 동의 철회 — 동의 기록과 내 풍덩이 사용 기록을 지움 |
+| GET | `/admin/me` | 필요 | 내가 관리자인지 (`email` · `admin`) |
+| GET | `/admin/coast/spots` | 관리자 | 해안 장소 목록 · 검색 (`q` · `area` · `kind`) |
+| POST | `/admin/coast/spots` | 관리자 | 해안 장소 추가 (같은 `id` 가 있으면 409) |
+| PATCH | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 고치기 (보낸 칸만, 없으면 404) |
+| DELETE | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 지우기 (없으면 404) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -233,6 +238,20 @@ my-jeju(제주바당풍덩) 서버는 아래 모양입니다. (교재 전체판�
 - `POST /consent` 요청 `{ "version": "2026-12-04", "privacy": true, "age14": true }` → 위와 같은 모양(`agreed: true`). `privacy` · `age14` 가 하나라도 `true` 가 아니면 `422`, `version` 이 서버의 지금 버전과 다르면 `409`(화면이 오래된 방침을 보여 준 것 — 새로 고쳐 다시 동의). 이미 동의한 사람이 또 보내도 오류 없이 처음 시각을 그대로 돌려줍니다.
 - `DELETE /consent` → `{ "deleted": true }`. 이 계정의 동의 기록과 **풍덩이 사용 기록**을 지웁니다. (계정 자체의 삭제는 처리방침의 문의 창구로 요청 — 서버가 로그인 계정을 지우지는 않습니다.)
 - **POST /chat 과의 관계**: 로그인한 사람이 지금 버전에 동의하지 않았으면 `403` — `{"detail": {"code": "consent_required", "message": "..."}}`. 화면은 동의 창을 다시 엽니다. 로그인하지 않은 사람은 동의 대상이 아니며(익명 id · IP 는 해시로만 기록 — 방침에 알림), 막지 않습니다.
+
+### 관리자 — 해안 장소 고치기 (/admin)
+
+관리자가 화면(`/admin`)에서 해안 장소(`CoastSpot`)의 소개 · 줍깅 여부 · 보기만 할 까닭 · 돌고래 안내 · 공식 링크 · 사진 출처를 직접 고칩니다. 고친 내용은 바다 지도(`/coast`)와 풍덩이 답에 곧바로 쓰입니다.
+
+- **관리자 판별은 서버가 합니다.** 서버 환경변수 `ADMIN_EMAILS`(쉼표로 구분)에 적힌 이메일로 구글 로그인한 사람만 통과합니다. 이메일은 Supabase 가 토큰으로 확인해 준 값만 씁니다. 화면에서 메뉴를 숨기는 것은 편의일 뿐입니다.
+- 토큰이 없거나 틀리면 `401`, 로그인했지만 관리자가 아니면 `403` (`/admin/me` 만 예외 — 누구나 로그인하면 `admin: false/true` 로 답).
+- `GET /admin/me` → `{ "email": "a@b.com", "admin": false }`
+- `GET /admin/coast/spots?q=함덕&area=북쪽&kind=해변` → `{ "items": [CoastSpot…], "total": n }`. `q`(최대 40자)는 `id` · 이름 · 한 줄 소개 · 이야기 · 돌고래 안내에 그 글자가 들어 있는지(대소문자 무시). 섬 한 바퀴 순서.
+- `POST /admin/coast/spots` 요청 = `CoastSpot` 모양(`id` · `num` · `name` · `kind` · `area` · `gugun_nm` · `lat` · `lng` 는 꼭). → 만든 `CoastSpot` (`201`). 같은 `id` 가 있으면 `409`.
+- `PATCH /admin/coast/spots/{id}` 요청 = 바꿀 칸만 (`id` 는 못 바꿈). → 고친 `CoastSpot`. 없으면 `404`.
+- `DELETE /admin/coast/spots/{id}` → `{ "deleted": "hamdeok" }`. 없으면 `404`. 되돌릴 수 없으니 화면은 한 번 더 묻습니다.
+- 값 검사(어기면 `422`): `id` 는 영어 소문자 · 숫자 · `-` 2~40자, `kind` 는 해변 · 명소 · 포구, `area` 는 북쪽 · 동쪽 · 남쪽 · 서쪽, `gugun_nm` 은 제주시 · 서귀포시, `lat` 33.0~34.0 · `lng` 126.0~127.0(제주 둘레), `link_addr` · `image_source_url` 은 `https://` 로 시작하거나 빈칸, `image_url` 은 `/` 또는 `https://` 로 시작하거나 빈칸.
+- 고치면 풍덩이가 기억해 둔 장소 목록을 비워 다음 답부터 새 내용을 씁니다.
 
 ### POST /chat/key-check
 

@@ -43,6 +43,7 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.chat_rows = []  # 풍덩이 사용 기록 — 진짜 DB 처럼 시각(created_at)을 붙여 둡니다
         self.consents = []  # 동의 기록 {user_id, policy_version, agreed_at}
+        self.coast = [dict(c) for c in COAST]  # 관리자가 고칠 수 있게 테스트마다 따로 복사
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -53,7 +54,7 @@ class FakeRepo:
 
     # 해안 장소 (아래 COAST 를 씁니다)
     def list_coast_spots(self, area=None, kind=None, plogging=None, dolphin=None):
-        rows = [dict(c) for c in COAST]
+        rows = [dict(c) for c in self.coast]
         if area is not None:
             rows = [c for c in rows if c["area"] == area]
         if kind is not None:
@@ -65,10 +66,28 @@ class FakeRepo:
         return sorted(rows, key=lambda c: c["num"])  # 진짜 repo 처럼 num 순서
 
     def get_coast_spot(self, spot_id):
-        return next((dict(c) for c in COAST if c["id"] == spot_id), None)
+        return next((dict(c) for c in self.coast if c["id"] == spot_id), None)
 
     def count_coast_spots(self):
-        return len(COAST)
+        return len(self.coast)
+
+    def add_coast_spot(self, row):
+        if self.get_coast_spot(row["id"]) is not None:  # 진짜 DB 의 primary key 처럼
+            raise ValueError("duplicate key")
+        self.coast.append(dict(row))
+        return dict(row)
+
+    def update_coast_spot(self, spot_id, fields):
+        for c in self.coast:
+            if c["id"] == spot_id:
+                c.update(fields)
+                return dict(c)
+        return None
+
+    def delete_coast_spot(self, spot_id):
+        before = len(self.coast)
+        self.coast = [c for c in self.coast if c["id"] != spot_id]
+        return len(self.coast) < before
 
     def get_consent(self, user_id, version):
         return next((dict(c) for c in self.consents if c["user_id"] == user_id and c["policy_version"] == version), None)

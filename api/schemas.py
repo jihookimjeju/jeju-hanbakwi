@@ -123,3 +123,66 @@ class ChatReply(BaseModel):
     links: list[ChatLink]
     key_source: Literal["server", "user", "none"]  # 무료(서버 키) / 내 키 / AI 안 씀
     free_left: int
+
+
+# ---------------------------------------------------------------- 관리자: 해안 장소 고치기
+# 값 검사를 여기서 해 두면 주소 · 서비스는 "이미 바른 값"만 받습니다. 어기면 FastAPI 가 422.
+_HTTPS = r"^(https://\S+)?$"           # https 주소이거나 빈칸
+_PHOTO = r"^((/|https://)\S*)?$"       # 웹 안의 경로(/coast/..) 이거나 https 주소, 또는 빈칸
+CoastKind = Literal["해변", "명소", "포구"]
+CoastArea = Literal["북쪽", "동쪽", "남쪽", "서쪽"]
+Gugun = Literal["제주시", "서귀포시"]
+
+
+class CoastSpotPatch(BaseModel):
+    """고칠 칸만 보냅니다. id 는 바꿀 수 없습니다(지도 주소 /coast?spot=id 가 깨지지 않게)."""
+
+    num: int | None = Field(default=None, ge=1, le=999)
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    kind: CoastKind | None = None
+    area: CoastArea | None = None
+    gugun_nm: Gugun | None = None
+    beach_knd: str | None = Field(default=None, max_length=40)
+    beach_wid: int | None = Field(default=None, ge=0, le=100000)
+    beach_len: int | None = Field(default=None, ge=0, le=100000)
+    lat: float | None = Field(default=None, ge=33.0, le=34.0)    # 제주 둘레 밖이면 지도에 엉뚱하게 찍혀서
+    lng: float | None = Field(default=None, ge=126.0, le=127.0)
+    one_liner: str | None = Field(default=None, max_length=200)
+    plogging: bool | None = None
+    view_only: str | None = Field(default=None, max_length=300)
+    story: str | None = Field(default=None, max_length=1000)
+    dolphin: str | None = Field(default=None, max_length=300)
+    link_addr: str | None = Field(default=None, max_length=300, pattern=_HTTPS)
+    link_nm: str | None = Field(default=None, max_length=40)
+    image_url: str | None = Field(default=None, max_length=300, pattern=_PHOTO)
+    image_credit: str | None = Field(default=None, max_length=200)
+    image_source_url: str | None = Field(default=None, max_length=300, pattern=_HTTPS)
+    image_is_example: bool | None = None
+
+
+class CoastSpotIn(CoastSpotPatch):
+    """새 해안 장소. 꼭 있어야 하는 칸은 필수로 다시 적습니다."""
+
+    id: str = Field(pattern=r"^[a-z0-9-]{2,40}$")   # 지도 주소에 쓰여 영어 소문자 · 숫자 · - 만
+    num: int = Field(ge=1, le=999)
+    name: str = Field(min_length=1, max_length=60)
+    kind: CoastKind
+    area: CoastArea
+    gugun_nm: Gugun
+    lat: float = Field(ge=33.0, le=34.0)
+    lng: float = Field(ge=126.0, le=127.0)
+    beach_knd: str = Field(default="", max_length=40)
+    one_liner: str = Field(default="", max_length=200)
+    plogging: bool = False
+    link_addr: str = Field(default="", max_length=300, pattern=_HTTPS)
+    link_nm: str = Field(default="", max_length=40)
+    image_is_example: bool = False
+
+
+class AdminMe(BaseModel):
+    email: str | None = None
+    admin: bool
+
+
+class Deleted(BaseModel):
+    deleted: str

@@ -9,6 +9,9 @@
   list_coast_spots(area, kind, plogging, dolphin) → 해안 장소 목록 (num 순서)
   get_coast_spot(spot_id) → 해안 장소 한 곳 또는 None
   count_coast_spots() → 해안 장소 수
+  add_coast_spot(row) → 만든 한 곳 (관리자)
+  update_coast_spot(spot_id, fields) → 고친 한 곳 또는 None (관리자)
+  delete_coast_spot(spot_id) → 지웠으면 True, 없었으면 False (관리자)
   add_chat_usage(who, key_source) → 풍덩이 답 한 번 적기 (who: 사용자 ID 또는 익명 id · IP 해시)
   count_chat_usage(column, value, since, key_source) → 풍덩이 기록 수
   get_consent(user_id, version) → 동의 한 줄 또는 None
@@ -71,6 +74,22 @@ class SupabaseRepo:
     def get_coast_spot(self, spot_id: str):
         result = self.db.table("coast_spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 해안 장소 고치기 (관리자 — routers/admin.py) ----------
+    def add_coast_spot(self, row: dict) -> dict:
+        return self.db.table("coast_spots").insert(row).execute().data[0]
+
+    def update_coast_spot(self, spot_id: str, fields: dict):
+        """보낸 칸만 고칩니다. updated_at 도 지금으로. 그런 id 가 없으면 None."""
+        from datetime import datetime, timezone
+
+        fields = {**fields, "updated_at": datetime.now(timezone.utc).isoformat()}
+        result = self.db.table("coast_spots").update(fields).eq("id", spot_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_coast_spot(self, spot_id: str) -> bool:
+        result = self.db.table("coast_spots").delete().eq("id", spot_id).execute()
+        return bool(result.data)
 
     # ---------- 풍덩이 챗봇 사용 기록 (005_chat_usage.sql · 006_chat_anon.sql) ----------
     # who 는 {"user_id": ...} (로그인) 또는 {"anon_hash": ..., "ip_hash": ...} (로그인 안 함).

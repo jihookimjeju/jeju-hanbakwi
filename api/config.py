@@ -29,6 +29,9 @@ class Settings:
     # 로그인 안 한 사람의 IP · 익명 id 를 해시할 때 섞는 비밀 값. 비우면 SUPABASE_SERVICE_ROLE_KEY 를 대신 씁니다.
     chat_hash_secret = _env("CHAT_HASH_SECRET")
 
+    # 관리자 이메일(쉼표로 구분). 이 이메일로 구글 로그인한 사람만 /admin 주소를 쓸 수 있습니다.
+    admin_emails = [e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()]
+
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
