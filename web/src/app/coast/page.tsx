@@ -14,6 +14,7 @@ import { NearbyToilets } from "@/components/NearbyToilets";
 import { SpotLeisure } from "@/components/SpotLeisure";
 import { SpotPhoto } from "@/components/SpotPhoto";
 import { OfficialLinks } from "@/components/OfficialLinks";
+import { PageHero, heroTab } from "@/components/PageHero";
 import { chip } from "@/components/ui";
 import { COAST } from "@/lib/brand";
 import { useCoastPlaces } from "@/hooks/useCoastPlaces";
@@ -53,28 +54,29 @@ function CoastMapView() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-2xl font-extrabold md:text-3xl">해안 지도</h1>
-        <p className="text-muted">{COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.</p>
-        <DataSourceNote status={status} reason={reason} onRetry={retry} />
-      </section>
-
-      <div className="space-y-2">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="종류">
+      <PageHero title="해안 지도" lead={`${COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.`}>
+        {/* 종류는 제목 띠 아래 밑줄 탭으로 (웹사이트의 분류 탭처럼) */}
+        <div className="no-scrollbar -mx-4 -mb-5 flex gap-5 overflow-x-auto px-4" role="group" aria-label="종류">
           {TABS.map((t) => (
-            <button key={t} type="button" className={chip(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
-              {t === "해수욕장" ? "지정 해수욕장" : t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "🐬 돌고래 보이는 곳" : t}
+            <button key={t} type="button" className={heroTab(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
+              {t === "해수욕장" ? "지정 해수욕장" : t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "돌고래 보이는 곳" : t}
             </button>
           ))}
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="지역">
+      </PageHero>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4" role="group" aria-label="지역">
+          <span className="shrink-0 text-sm font-semibold text-muted">지역</span>
           {(["전체", ...AREA_ORDER] as const).map((a) => (
             <button key={a} type="button" className={chip(a === area)} onClick={() => setArea(a)} aria-pressed={a === area}>
               {a}
             </button>
           ))}
         </div>
+        <span className="text-sm text-muted">{list.length}곳</span>
       </div>
+      <DataSourceNote status={status} reason={reason} onRetry={retry} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* 지도: 넓은 화면에서는 오른쪽에 붙어 따라옵니다 */}

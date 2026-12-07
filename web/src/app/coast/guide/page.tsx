@@ -2,6 +2,7 @@
 import { AlertTriangle, ExternalLink, Eye, Flame, LifeBuoy, Recycle, ShowerHead, Waves, type LucideIcon } from "lucide-react";
 import { OfficialLinks } from "@/components/OfficialLinks";
 import { KeepTabs } from "@/components/KeepTabs";
+import { PageHero } from "@/components/PageHero";
 import { COAST } from "@/lib/brand";
 import { HAENYEO_WORDS, NOTICES, type Notice } from "@/lib/coast-data";
 import { DIVE_RULES, RISKY_PLACES, SAFETY_LINKS } from "@/lib/haenyeo";
@@ -21,11 +22,14 @@ const ICONS: Record<Notice["icon"], LucideIcon> = {
 export default function GuidePage() {
   return (
     <div className="space-y-8">
-      <KeepTabs />
-      <section className="space-y-2">
-        <h1 className="text-2xl font-extrabold md:text-3xl">바다에서 지킬 것</h1>
-        <p className="text-muted">Good manners for Jeju&apos;s coast — 바다도 지키고, 나도 지키는 약속이에요.</p>
-      </section>
+      <PageHero
+        title="바다에서 지킬 것"
+        crumbs={[{ href: "/coast/guide", label: "바다 지키기" }]}
+        leadEn="Good manners for Jeju's coast"
+        lead="바다도 지키고, 나도 지키는 약속이에요."
+      >
+        <KeepTabs />
+      </PageHero>
 
       <ul className="grid gap-4 md:grid-cols-2">
         {NOTICES.map((n) => {

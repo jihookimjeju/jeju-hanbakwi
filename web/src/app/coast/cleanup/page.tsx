@@ -1,6 +1,7 @@
 // 해안쓰레기 줍는 법: 모래 해변이라 다르게 해야 하는 것 → 준비물 → 위험한 쓰레기 → 나누기 → 버리기 → 함께 줍는 단체
 import Link from "next/link";
 import { KeepTabs } from "@/components/KeepTabs";
+import { PageHero } from "@/components/PageHero";
 import { CalendarDays, ExternalLink, Footprints, ShieldAlert, Users } from "lucide-react";
 import { COAST_SPOTS } from "@/lib/coast-data";
 import { CLEANUP_COURSES, CLEANUP_GEAR, CLEANUP_GROUPS, CLEANUP_LINKS, DANGER_ITEMS, DROP_OFF, FIND_MORE, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "@/lib/cleanup";
@@ -11,12 +12,14 @@ export const metadata = { title: "줍깅 방법" };
 export default function CleanupPage() {
   return (
     <div className="space-y-8">
-      <KeepTabs />
-      <section className="space-y-2">
-        <h1 className="text-2xl font-extrabold md:text-3xl">해안쓰레기, 이렇게 주워요</h1>
-        <p lang="en" className="text-xs text-secondary">How to pick up litter on a sandy beach</p>
-        <p className="text-muted">모래 해변은 길이나 공원과 달라요. 모래는 남기고 쓰레기만, 생물은 지키면서 줍는 방법이에요.</p>
-      </section>
+      <PageHero
+        title="해안쓰레기, 이렇게 주워요"
+        crumbs={[{ href: "/coast/guide", label: "바다 지키기" }]}
+        leadEn="How to pick up litter on a sandy beach"
+        lead="모래 해변은 길이나 공원과 달라요. 모래는 남기고 쓰레기만, 생물은 지키면서 줍는 방법이에요."
+      >
+        <KeepTabs />
+      </PageHero>
 
       <section aria-label="모래 해변에서 줍는 법" className="space-y-3">
         <h2 className="text-lg font-bold">🏖️ 모래 해변이라서 다르게 하는 것</h2>
@@ -138,20 +141,25 @@ export default function CleanupPage() {
           <CalendarDays size={20} className="text-leaf" aria-hidden="true" /> 함께하는 줍깅 일정
         </h2>
         <p className="text-sm text-muted">{PLOGGING_SCHEDULE.why}</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        {/* 제주플로깅 원문 일정 화면을 그대로 띄움 — 내용을 옮기지 않아 늘 최신이고, 신청도 이 안에서 원문으로 이어져요 */}
+        <iframe
+          src={PLOGGING_SCHEDULE.embedUrl}
+          title="제주플로깅 단체 플로깅 일정 (원문)"
+          loading="lazy"
+          allow="geolocation"
+          className="h-[520px] w-full rounded-card border border-line bg-surface md:h-[640px]"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           {PLOGGING_SCHEDULE.links.map((l) => (
-            <li key={l.url}>
-              <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm hover:border-secondary">
-                <span>
-                  <span className="block font-semibold text-secondary">{l.label}</span>
-                  <span className="text-muted">{l.what}</span>
-                </span>
-                <ExternalLink size={16} className="shrink-0 text-muted" aria-hidden="true" />
-              </a>
-            </li>
+            <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-secondary hover:underline">
+              {l.label} <ExternalLink size={14} aria-hidden="true" />
+            </a>
           ))}
-        </ul>
-        <p className="text-xs text-muted">출처: {PLOGGING_SCHEDULE.source}</p>
+          <a href={PLOGGING_SCHEDULE.guide.url} target="_blank" rel="noopener noreferrer" className="text-muted underline">
+            {PLOGGING_SCHEDULE.guide.label}
+          </a>
+        </div>
+        <p className="text-xs text-muted">출처: {PLOGGING_SCHEDULE.source} · 화면이 비어 보이면 &lsquo;새 창에서 크게 보기&rsquo;를 눌러 주세요.</p>
       </section>
 
       <section id="groups" aria-label="함께 줍는 제주 단체" className="scroll-mt-4 space-y-3">

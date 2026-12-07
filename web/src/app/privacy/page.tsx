@@ -1,18 +1,16 @@
 // 개인정보 처리방침 전문. 글은 lib/privacy.ts (docs/privacy-policy.md 와 같은 내용).
+import { PageHero } from "@/components/PageHero";
 import { PRIVACY_CONTACT_URL, PRIVACY_EFFECTIVE, PRIVACY_VERSION, POLICY_INTRO, POLICY_SECTIONS } from "@/lib/privacy";
 
 export const metadata = { title: "개인정보 처리방침" };
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6 text-sm leading-relaxed">
-      <section className="space-y-2">
-        <h1 className="text-2xl font-extrabold md:text-3xl">개인정보 처리방침</h1>
-        <p className="text-muted">
-          버전 {PRIVACY_VERSION} · 시행일 {PRIVACY_EFFECTIVE}
-        </p>
-        <p className="rounded-card bg-mist p-3 text-muted">{POLICY_INTRO}</p>
-      </section>
+    <div className="space-y-6 text-sm leading-relaxed">
+      <PageHero title="개인정보 처리방침" lead={`버전 ${PRIVACY_VERSION} · 시행일 ${PRIVACY_EFFECTIVE}`} />
+      {/* 긴 글은 읽기 좋은 폭(3xl)으로 가운데에 */}
+      <div className="mx-auto max-w-3xl space-y-6">
+      <p className="rounded-card bg-surface p-4 text-muted">{POLICY_INTRO}</p>
 
       {POLICY_SECTIONS.map((section) => (
         <section key={section.title} className="space-y-3">
@@ -59,6 +57,7 @@ export default function PrivacyPage() {
           {PRIVACY_CONTACT_URL} ↗
         </a>
       </p>
+      </div>
     </div>
   );
 }

@@ -7,9 +7,10 @@ export const metadata: Metadata = { title: COAST.title, description: COAST.descr
 
 export default function CoastLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="space-y-6">
+    <>
       <LearningBadge />
-      {children}
-    </div>
+      {/* pt-6: 화면 맨 위의 제목 띠(PageHero)는 이 여백을 지워 학습용 띠에 바로 붙고, 제목 띠가 없는 화면은 띄워 둡니다 */}
+      <div className="pt-6">{children}</div>
+    </>
   );
 }

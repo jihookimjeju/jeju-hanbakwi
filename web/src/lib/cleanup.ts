@@ -178,9 +178,10 @@ export const KEEPER_TALKS: Speech[] = [
 // - 운영 쪽 승낙(또는 공개 API)을 받으면 서버(api)가 가져오도록 바꿀 수 있어요 (docs/api.md '줍깅 일정').
 export const PLOGGING_SCHEDULE = {
   source: "제주플로깅 (jejuplogging.kr)",
-  why: "제주플로깅 이용약관에 따라 일정 내용은 옮겨 싣지 않고 원문으로 안내해요. 일정은 내 위치 기준 한 달 안의 단체 플로깅이 보여요.",
-  links: [
-    { label: "단체 플로깅 일정 보기", what: "모집중 · 대기 · 모집종료, 장소 · 날짜 · 인원", url: "https://jejuplogging.kr/plogging/plgsch/prjlist.htm" },
-    { label: "제주플로깅 이용안내", what: "참여 · 신청 방법", url: "https://jejuplogging.kr/plogging/sitehelper/guide.htm" },
-  ],
+  why: "제주플로깅 이용약관에 따라 일정 내용은 옮겨 싣지 않고, 제주플로깅 원문 화면을 그대로 띄워 보여 드려요. 신청은 원문에서 해요.",
+  // 원문 화면을 이 화면 안에 띄웁니다(iframe). 내용을 복사하지 않아 늘 최신 일정이에요. (원문이 띄우기를 막으면 아래 링크로)
+  embedUrl: "https://jejuplogging.kr/plogging/plgsch/prjlist.htm",
+  // 예전에는 '일정 보기' · '이용안내' 두 카드였는데 같은 곳처럼 보여서 일정 하나로 줄이고, 이용안내는 작은 글 링크로 둡니다.
+  links: [{ label: "새 창에서 크게 보기", what: "모집중 · 대기 · 모집종료, 장소 · 날짜 · 인원", url: "https://jejuplogging.kr/plogging/plgsch/prjlist.htm" }],
+  guide: { label: "참여 · 신청 방법 (제주플로깅 이용안내)", url: "https://jejuplogging.kr/plogging/sitehelper/guide.htm" },
 };
