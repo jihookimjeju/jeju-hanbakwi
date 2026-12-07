@@ -11,6 +11,7 @@ import { BeachInfoCard } from "@/components/BeachInfoCard";
 import { CoastMap } from "@/components/CoastMap";
 import { DataSourceNote } from "@/components/DataSourceNote";
 import { NearbyToilets } from "@/components/NearbyToilets";
+import { SpotLeisure } from "@/components/SpotLeisure";
 import { SpotPhoto } from "@/components/SpotPhoto";
 import { OfficialLinks } from "@/components/OfficialLinks";
 import { chip } from "@/components/ui";
@@ -120,6 +121,7 @@ function CoastMapView() {
                     </ul>
                   </div>
                 )}
+                <SpotLeisure spotId={selected.id} />
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link
                     href={`/coast/3d?spot=${selected.id}`}
