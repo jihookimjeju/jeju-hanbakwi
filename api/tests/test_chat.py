@@ -190,6 +190,23 @@ def test_busy_model_falls_back_to_second_model(monkeypatch):
     assert tried == ["main-model", "spare-model", "spare-model"]
 
 
+def test_timeout_also_falls_back_to_second_model(monkeypatch):
+    # 붐빈 모델이 503 대신 답 없이 붙잡고 있다가 시간 초과로 끝나는 경우도 예비 모델로
+    tried = []
+
+    def fake_post(url, headers, json, timeout):
+        tried.append(url.split("/models/")[1].split(":")[0])
+        if len(tried) == 1:
+            raise httpx.ReadTimeout("늦음")
+        return httpx.Response(200, request=httpx.Request("POST", url), json={"candidates": [{"content": {"parts": [{"text": "예비 답"}]}}]})
+
+    monkeypatch.setattr(settings, "gemini_model", "main-model")
+    monkeypatch.setattr(settings, "gemini_fallback_model", "spare-model")
+    monkeypatch.setattr(chat.httpx, "post", fake_post)
+    assert chat.ask_gemini("지시", [], "질문", "test-key") == "예비 답"
+    assert tried == ["main-model", "spare-model"]
+
+
 def test_spots_are_remembered_and_db_failure_is_not_retried_every_time():
     class CountingRepo:
         calls = 0

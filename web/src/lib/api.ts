@@ -1,6 +1,6 @@
 // 서버(FastAPI)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. (AGENTS.md)
 // 서버 주소는 web/.env.local 의 NEXT_PUBLIC_API_URL (예: http://localhost:8000)
-import { adminErrorFrom, searchQuery, type AdminSpotPage } from "./admin";
+import { adminErrorFrom, searchQuery, type AdminSpotPage, type AiApplyResult, type AiChange, type AiPlan } from "./admin";
 import { chatErrorFrom, type ChatReply, type ChatUsage } from "./chat";
 import type { ConsentStatus } from "./consent";
 import { placeFromApi, type CoastPlace, type CoastSpotDto } from "./coast-place";
@@ -83,10 +83,10 @@ export async function deleteConsent(token: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------- 관리자 (/admin — 로그인 + 관리자만)
-async function adminFetch<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+async function adminFetch<T>(token: string, path: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<T> {
   if (!API_URL) throw new Error("서버 주소(NEXT_PUBLIC_API_URL)가 설정되지 않았어요.");
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(`${API_URL}${path}`, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw adminErrorFrom(res.status, await res.json().catch(() => null));
   return (await res.json()) as T;
 }
@@ -109,6 +109,17 @@ export function createAdminSpot(token: string, body: Record<string, unknown>): P
 /** PATCH /admin/coast/spots/{id} → 바뀐 칸만 고치기 */
 export function updateAdminSpot(token: string, id: string, fields: Record<string, unknown>): Promise<CoastSpotDto> {
   return adminFetch(token, `/admin/coast/spots/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(fields) });
+}
+
+/** POST /admin/ai/plan → AI 에게 시킨 바꿀 내용 미리 보기 (DB 는 그대로). AI 는 생각할 시간이 필요해 오래 기다립니다. */
+export function planAdminAi(token: string, instruction: string): Promise<AiPlan> {
+  return adminFetch(token, "/admin/ai/plan", { method: "POST", body: JSON.stringify({ instruction }) }, CHAT_TIMEOUT_MS);
+}
+
+/** POST /admin/ai/apply → 고른 바꿀 내용 반영. 줄마다 결과 */
+export async function applyAdminAi(token: string, changes: AiChange[]): Promise<AiApplyResult[]> {
+  const body = await adminFetch<{ results: AiApplyResult[] }>(token, "/admin/ai/apply", { method: "POST", body: JSON.stringify({ changes }) }, 15000);
+  return body.results;
 }
 
 /** DELETE /admin/coast/spots/{id} → 지우기 */

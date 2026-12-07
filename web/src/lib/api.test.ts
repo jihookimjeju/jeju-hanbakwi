@@ -171,3 +171,27 @@ describe("관리자 주소", () => {
     await expect(api.searchAdminSpots("tok", "", "", "")).rejects.toMatchObject({ status: 403, message: "관리자만 쓸 수 있습니다." });
   });
 });
+
+describe("관리자 AI", () => {
+  it("plan 은 지시를, apply 는 고른 바꿀 내용을 토큰과 함께 보낸다", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ summary: "s", changes: [], dropped: [] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{ action: "delete", id: "dodu", ok: true, error: null }] })));
+    vi.stubGlobal("fetch", fetchMock);
+    const api = await loadApi("http://localhost:8000");
+    expect((await api.planAdminAi("tok", "정리해 줘")).summary).toBe("s");
+    const change = { action: "delete" as const, id: "dodu", fields: {}, reason: "" };
+    expect((await api.applyAdminAi("tok", [change]))[0].ok).toBe(true);
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/admin/ai/plan");
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST", body: JSON.stringify({ instruction: "정리해 줘" }) });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tok");
+    expect(fetchMock.mock.calls[1][1].body).toBe(JSON.stringify({ changes: [change] }));
+  });
+
+  it("키가 없으면(503) 서버 문구를 담은 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "서버에 Gemini 키가 없어 AI 에게 시킬 수 없어요." }), { status: 503 })));
+    const api = await loadApi("http://localhost:8000");
+    await expect(api.planAdminAi("tok", "x")).rejects.toMatchObject({ status: 503 });
+  });
+});

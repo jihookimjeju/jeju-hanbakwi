@@ -149,16 +149,24 @@ def ask_gemini(system: str, history: list[dict], message: str, api_key: str) -> 
     ready = [m for m in models if _busy_until.get(m, 0) <= time.monotonic()]
     models = ready or models[-1:]
     for i, model in enumerate(models):
-        res = httpx.post(
-            GEMINI_URL.format(model=model),
-            headers={"x-goog-api-key": api_key},  # 키는 주소(쿼리)에 넣지 않고 머리말로
-            json={
-                "systemInstruction": {"parts": [{"text": system}]},
-                "contents": contents,
-                "generationConfig": {"temperature": 0.4, "maxOutputTokens": 2048},
-            },
-            timeout=30,
-        )
+        try:
+            res = httpx.post(
+                GEMINI_URL.format(model=model),
+                headers={"x-goog-api-key": api_key},  # 키는 주소(쿼리)에 넣지 않고 머리말로
+                json={
+                    "systemInstruction": {"parts": [{"text": system}]},
+                    "contents": contents,
+                    "generationConfig": {"temperature": 0.4, "maxOutputTokens": 2048},
+                },
+                timeout=30,
+            )
+        except httpx.TimeoutException:
+            # 붐빈 모델은 503 대신 답 없이 붙잡고 있을 때도 있어요. 그것도 '붐빔'으로 보고 예비 모델로.
+            if i < len(models) - 1:
+                print(f"[chat] {model} 시간 초과 → 예비 모델")
+                _busy_until[model] = time.monotonic() + BUSY_SKIP_SEC
+                continue
+            raise
         if res.status_code in BUSY and i < len(models) - 1:
             print(f"[chat] {model} 응답 {res.status_code} → 예비 모델")
             _busy_until[model] = time.monotonic() + BUSY_SKIP_SEC

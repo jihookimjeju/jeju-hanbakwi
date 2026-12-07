@@ -4,6 +4,7 @@
 // 관리자만 들어올 수 있게 서버(/admin)가 막습니다(ADMIN_EMAILS). 이 화면은 서버가 답한 대로 보여 주기만 해요.
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { AiAssistant } from "@/components/admin/AiAssistant";
 import { SpotEditor } from "@/components/admin/SpotEditor";
 import { btnOutline, btnPrimary, card, chip, inputClass } from "@/components/ui";
 import { useAdminSpots } from "@/hooks/useAdminSpots";
@@ -65,6 +66,8 @@ export default function AdminPage() {
         <h1 className="text-2xl font-extrabold md:text-3xl">{ADMIN.title}</h1>
         <p className="text-sm text-muted">{ADMIN.description}</p>
       </section>
+
+      {auth.token && <AiAssistant token={auth.token} onApplied={admin.reloadList} />}
 
       <section className="space-y-3" aria-label="검색">
         <input

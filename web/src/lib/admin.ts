@@ -144,3 +144,54 @@ export function searchQuery(q: string, area: string, kind: string, cursor: strin
   const text = params.toString();
   return text ? `?${text}` : "";
 }
+
+// ---------------------------------------------------------------- AI 에게 시키기 (docs/api.md 의 /admin/ai)
+
+export interface AiChange {
+  action: "create" | "update" | "delete";
+  id: string;
+  fields: Record<string, unknown>;
+  reason: string;
+}
+
+export interface AiPlan {
+  summary: string;
+  changes: AiChange[];
+  dropped: { action: string; id: string; why: string }[];
+}
+
+export interface AiApplyResult {
+  action: string;
+  id: string;
+  ok: boolean;
+  error: string | null;
+}
+
+/** 칸 이름을 화면 말로 (모르는 칸은 그대로) */
+export const FIELD_LABEL: Record<string, string> = {
+  num: "순서 번호", name: "이름", kind: "종류", area: "지역", gugun_nm: "시", beach_knd: "특징", lat: "위도", lng: "경도",
+  one_liner: "한 줄 소개", plogging: "줍깅", view_only: "보기만 할 까닭", story: "이야기", dolphin: "돌고래 안내",
+  link_addr: "링크 주소", link_nm: "링크 이름",
+};
+
+export const ACTION_LABEL: Record<AiChange["action"], string> = { create: "추가", update: "고치기", delete: "지우기" };
+
+/** 값 하나를 화면 글자로: true/false → 예/아니요, 빈 값 → (비움) */
+export function showValue(value: unknown): string {
+  if (value === true) return "예";
+  if (value === false) return "아니요";
+  if (value === null || value === undefined || value === "") return "(비움)";
+  return String(value);
+}
+
+/** 바꿀 내용 한 줄의 칸들 → ["한 줄 소개: 옥빛 바다", …] (미리 보기에 보여 줄 글) */
+export function describeFields(fields: Record<string, unknown>): string[] {
+  return Object.entries(fields).map(([k, v]) => `${FIELD_LABEL[k] ?? k}: ${showValue(v)}`);
+}
+
+/** 반영 결과 요약: "3개 반영 · 1개 실패" */
+export function applySummary(results: AiApplyResult[]): string {
+  const ok = results.filter((r) => r.ok).length;
+  const failed = results.length - ok;
+  return failed ? `${ok}개 반영 · ${failed}개 실패` : `${ok}개 반영했어요`;
+}

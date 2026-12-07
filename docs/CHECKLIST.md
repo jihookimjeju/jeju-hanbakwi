@@ -333,6 +333,7 @@ teacher/step-2 의 서버(api) · 로컬 DB(dev) · DB 표(supabase) · 웹 탐�
 | 바꾼 것 | 단위 테스트 | 로컬 확인 |
 |---|---|---|
 | 서버: `POST /admin/ai/plan`(지시 + 지금 DB 장소 목록 → Gemini(서버 키, `chat.ask_gemini` 의 예비 모델 · 붐빔 건너뛰기 재사용) → JSON → 서버가 다시 검사 → `changes` · `dropped(까닭)`, DB 그대로), `POST /admin/ai/apply`(고른 것만, 줄마다 다시 검사 후 `services/admin.py` 로 반영, 줄마다 결과). AI 가 못 바꾸는 칸: 사진 `image_*` · `source` · 해변폭 · 길이. 최대 20개. 층: `routers/admin.py` → `services/admin_ai.py` | ✅ pytest 93건(새 11): 로그인 없으면 401 · 일반 사용자 403 · 키 없으면 503 · 미리 보기는 DB 안 바꿈 · DB 목록을 AI 에게 줌 · 없는 장소 · 이미 있는 id · 사진 칸 · 제주 밖 좌표 · 빈 고치기 · 모르는 할 일 · `javascript:` 링크는 버리고 까닭 · 코드 울타리 안 JSON 읽기 · 엉뚱한 답 · AI 오류 502 · 20개까지 · 반영은 줄마다 결과(앞에서 지운 것 다시 지우기 실패 · 사진 칸 다시 막음) | ✅ 진짜 Gemini + 로컬 Docker DB 로 plan 만 실행(DB 안 바뀜): "함덕 · 협재 한 줄 소개 짧게, 없는장소 지워" → 두 곳 update 만 제안, 없는 장소 지우기는 AI 가 안 넣음. 기본 모델 503 → 예비 모델로 16초 |
+| 웹: 관리자 화면 'AI 에게 시키기' 칸(`components/admin/AiAssistant.tsx` → `hooks/useAdminAi.ts` → `lib/api.ts` 의 `planAdminAi` 40초 · `applyAdminAi` 15초). 미리 보기 체크박스로 골라 반영, 서버가 버린 제안은 까닭과 함께 접어 보여 줌, 반영 뒤 목록 다시 불러오기. 서버: 기본 모델이 시간 초과로 끝나도 예비 모델로(`chat.ask_gemini`), AI 요약은 '~하려고 해요' 제안 말투 | ✅ vitest 188건(새: 칸 이름 · 값 보이기 · 결과 요약 · plan/apply 주소 · 토큰 머리글), pytest 시간 초과 → 예비 모델 1건, lint · tsc · build 통과 | ✅ 375px 화면 + 진짜 Gemini + 로컬 Docker DB: 'zz-ai-test 추가' 제안 → 반영 → 목록 41곳, 'zz-ai-test 지워' 제안 → 반영 → 40곳. 요청한 사진 주소는 AI 가 넣지 않음. 가로 넘침 없음 |
 
 ## 커서 페이징 검사 · 적용 (my-jeju, 2026-12-07)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminErrorFrom, appendPage, bodyFromForm, changedFields, emptyForm, formFromSpot, searchQuery, validateForm, type SpotForm } from "./admin";
+import { adminErrorFrom, appendPage, applySummary, bodyFromForm, describeFields, showValue, changedFields, emptyForm, formFromSpot, searchQuery, validateForm, type SpotForm } from "./admin";
 import type { CoastSpotDto } from "./coast-place";
 
 const SPOT: CoastSpotDto = {
@@ -72,5 +72,24 @@ describe("adminErrorFrom", () => {
     expect(adminErrorFrom(409, { detail: "같은 id 의 장소가 이미 있습니다." }).message).toContain("같은 id");
     expect(adminErrorFrom(403, null)).toMatchObject({ status: 403, message: "관리자만 쓸 수 있어요." });
     expect(adminErrorFrom(422, { detail: [{ loc: ["body", "lat"] }] }).message).toContain("받지 않는");
+  });
+});
+
+describe("AI 미리 보기 글", () => {
+  it("칸 이름을 화면 말로, 값은 예/아니요 · (비움)으로", () => {
+    expect(describeFields({ one_liner: "옥빛 바다", plogging: true, view_only: "", weird: 3 })).toEqual([
+      "한 줄 소개: 옥빛 바다",
+      "줍깅: 예",
+      "보기만 할 까닭: (비움)",
+      "weird: 3",
+    ]);
+    expect(showValue(false)).toBe("아니요");
+  });
+
+  it("반영 결과를 한 줄로 줄인다", () => {
+    const ok = { action: "update", id: "a", ok: true, error: null };
+    const bad = { action: "delete", id: "b", ok: false, error: "없는 장소예요" };
+    expect(applySummary([ok, ok])).toBe("2개 반영했어요");
+    expect(applySummary([ok, bad])).toBe("1개 반영 · 1개 실패");
   });
 });
