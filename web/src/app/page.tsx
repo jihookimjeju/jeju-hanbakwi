@@ -63,7 +63,7 @@ export default function HomePage() {
           <h2 id="benefits-title" className="text-2xl font-extrabold md:text-3xl">
             미리 풍덩 빠지면, 이런 점이 편해요
           </h2>
-          <p className="max-w-2xl text-muted">여행 계획을 세울 때 여러 사이트를 오가며 찾던 바다 정보를 한곳에서 보고, 직접 와서는 바다를 아끼며 즐길 수 있게 돕습니다.</p>
+          <p className="text-muted">여행 계획을 세울 때 여러 사이트를 오가며 찾던 바다 정보를 한곳에서 보고,<br className="hidden md:inline" /> 직접 와서는 바다를 아끼며 즐길 수 있게 돕습니다.</p>
         </div>
         <ol className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {HOME_BENEFITS.map((b, i) => (
@@ -73,7 +73,14 @@ export default function HomePage() {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span>
-                <span className="block text-lg font-bold">{b.title}</span>
+                <span className="block text-lg font-bold">
+                  {b.title.split(b.hl).map((part, k, arr) => (
+                    <span key={k}>
+                      {part}
+                      {k < arr.length - 1 && <mark className="rounded bg-secondary/15 px-1 text-secondary">{b.hl}</mark>}
+                    </span>
+                  ))}
+                </span>
                 <span className="mt-1 block text-muted">{b.text}</span>
               </span>
             </li>

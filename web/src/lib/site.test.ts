@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COAST_SPOTS } from "./coast-data";
-import { SITE_MENUS, featuredBeaches, homeStats, isActiveMenu } from "./site";
+import { HOME_BENEFITS, SITE_MENUS, featuredBeaches, homeStats, isActiveMenu } from "./site";
 
 describe("site 메뉴", () => {
   it("하위 화면에서도 해당 메뉴를 지금 보는 곳으로", () => {
@@ -40,5 +40,11 @@ describe("featuredBeaches", () => {
 
   it("빈 목록이면 빈 결과", () => {
     expect(featuredBeaches([])).toEqual([]);
+  });
+});
+
+describe("첫 화면 편리함 제목 강조", () => {
+  it("강조 낱말은 제목 안에 있다", () => {
+    for (const b of HOME_BENEFITS) expect(b.title, b.title).toContain(b.hl);
   });
 });
