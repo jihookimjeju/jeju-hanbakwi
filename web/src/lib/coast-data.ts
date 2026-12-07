@@ -121,11 +121,11 @@ export interface OfficialLink {
 export const OFFICIAL_LINKS: OfficialLink[] = [
   { label: "한국해양교통안전공단 제주 운항현황", what: "오늘 배가 뜨나요? (연안여객선 운항 · 통제)", url: "https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G" },
   { label: "기상청 바다날씨", what: "풍랑 · 강풍 특보, 파고", url: "https://www.weather.go.kr/w/ocean/forecast/sea-forecast.do" },
-  { label: "비짓제주 (제주관광공사)", what: "관광지 운영 안내 · 축제", url: "https://www.visitjeju.net" },
+  { label: "비짓제주 (제주관광공사)", what: "축제 · 행사 목록", url: "https://www.visitjeju.net/kr/festival/list" },
   { label: "바다누리 해양정보 서비스", what: "물때 · 조석 예보", url: "https://www.khoa.go.kr/oceangrid/khoa/intro.do" },
   { label: "한국천문연구원 일출일몰시각계산", what: "해 뜨는 · 지는 시각 (날짜 · 주소로 조회)", url: "https://astro.kasi.re.kr/life/pageView/9" },
   { label: "제주어왓 (제주어대사전, 시험 운영 중)", what: "제주어 단어 뜻 찾기", url: "https://www.jeju.go.kr/jejueo/index.htm" },
-  { label: "공공데이터포털", what: "'공중화장실' 검색으로 화장실 위치 확인", url: "https://www.data.go.kr" },
+  { label: "공공데이터포털", what: "전국공중화장실 표준데이터 (위치 · 개방시간)", url: "https://www.data.go.kr/data/15012892/standard.do" },
 ];
 
 // 이 화면이 담은 제주 이야기: 해녀와 제주어

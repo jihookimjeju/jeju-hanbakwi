@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, CLEANUP_LINKS, DROP_OFF, KEEPER_TALKS, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "./cleanup";
-import { COAST_SPOTS } from "./coast-data";
+import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, CLEANUP_LINKS, DROP_OFF, FIND_MORE, KEEPER_TALKS, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "./cleanup";
+import { COAST_SPOTS, OFFICIAL_LINKS } from "./coast-data";
+import { SAFETY_LINKS } from "./haenyeo";
 
 describe("해안쓰레기 줍는 법", () => {
   it("모래 해변 방법과 분리 기준이 비어 있지 않다", () => {
@@ -92,3 +93,12 @@ describe("참고 링크는 대문이 아니라 내용 페이지로", () => {
     expect(jeju?.url).toContain("/nature/environment/reform.htm");
   });
 });
+
+describe("공식 링크도 대문이 아닌 내용 페이지", () => {
+  it("OFFICIAL_LINKS · FIND_MORE 는 경로가 있고, 확인된 페이지를 가리킨다", () => {
+    for (const l of OFFICIAL_LINKS) expect(new URL(l.url).pathname.length, l.label).toBeGreaterThan(1);
+    expect(FIND_MORE.link.url).toContain("/vols/search.do");
+    expect(SAFETY_LINKS.find((l) => l.url.includes("weather.go.kr"))?.url).toContain("/special-report/");
+  });
+});
+

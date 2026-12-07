@@ -68,7 +68,7 @@ export function toSampleBeach(s: CoastSpot, num: number): SampleBeach {
     beachWid: null,
     beachLen: null,
     beachKnd: kindOf(s),
-    linkAddr: "https://www.visitjeju.net",
+    linkAddr: "https://www.visitjeju.net/kr/detail/list?menuId=DOM_000001718000000000&cate1cd=cate0000000002",
     linkNm: "비짓제주",
     beachImg: photo?.file ?? "", // 그 장소 사진이 없으면 빈칸 (예시 사진은 쓰지 않음)
     linkTel: null,

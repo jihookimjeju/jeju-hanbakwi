@@ -155,7 +155,7 @@ export const SAFETY_LINKS = [
   { label: "해양경찰청", what: "연안 안전 · 사고 신고(122) 안내", url: "https://www.kcg.go.kr" },
   { label: "생활안전지도 (행정안전부)", what: "지역의 안전 정보 지도", url: "https://www.safemap.go.kr" },
   { label: "바다누리 해양정보 서비스", what: "물때 · 파도 · 바다 상황", url: "https://www.khoa.go.kr/oceangrid/khoa/intro.do" },
-  { label: "기상청 날씨누리", what: "풍랑 특보 · 바다 날씨", url: "https://www.weather.go.kr" },
+  { label: "기상청 날씨누리", what: "풍랑 · 강풍 특보 (종합)", url: "https://www.weather.go.kr/w/special-report/overall.do" },
 ];
 
 // 해녀 이야기 — 사실만, 출처와 함께. (2026-12-07 확인)

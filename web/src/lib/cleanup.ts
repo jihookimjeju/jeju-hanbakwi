@@ -147,7 +147,7 @@ export const CLEANUP_GROUPS: CleanupGroup[] = [
 /** 혼자 찾아보는 방법 (봉사 모임 찾기) */
 export const FIND_MORE = {
   text: "1365 자원봉사포털에서 '제주 해변 정화'를 찾아보면 지역의 정화 봉사 모임을 더 찾을 수 있어요.",
-  link: { label: "1365 자원봉사포털", url: "https://www.1365.go.kr" },
+  link: { label: "1365 자원봉사 통합검색", url: "https://www.1365.go.kr/vols/search.do" },
 };
 
 export interface Speech {

@@ -64,7 +64,7 @@ TOPIC_LINKS: list[dict] = [
     {"words": ["물때", "조석", "썰물", "밀물", "만조"], "label": "바다누리 물때 · 조석 예보", "url": "https://www.khoa.go.kr/oceangrid/khoa/intro.do"},
     {"words": ["일출", "일몰", "해돋이", "노을"], "label": "한국천문연구원 일출일몰시각", "url": "https://astro.kasi.re.kr/life/pageView/9"},
     {"words": ["해녀"], "label": "제주해녀박물관", "url": "https://www.jeju.go.kr/haenyeo/index.htm"},
-    {"words": ["축제", "개장", "요금", "체험", "몇 월", "몇월", "언제"], "label": "비짓제주 (관광지 운영 · 축제)", "url": "https://www.visitjeju.net"},
+    {"words": ["축제", "개장", "요금", "체험", "몇 월", "몇월", "언제"], "label": "비짓제주 축제 · 행사 목록", "url": "https://www.visitjeju.net/kr/festival/list"},
     {"words": ["돌고래"], "label": "해양생태계법 개정이유 (국가법령정보센터)", "url": "https://law.go.kr/LSW/lsRvsRsnListP.do?lsId=010298&chrClsCd=010102"},
 ]
 
