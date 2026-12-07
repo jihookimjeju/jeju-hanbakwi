@@ -17,11 +17,6 @@ export interface CoastPhoto {
 const WIKI = "https://commons.wikimedia.org/wiki/File:";
 // 한국관광공사 사진은 개별 사진 주소가 없어 한국관광콘텐츠랩 첫 화면으로 보냅니다(거기서 장소 이름으로 검색)
 const KTO_LAB = "https://conlab.visitkorea.or.kr/TAP/#/";
-// 비짓제주(제주관광공사) 사진: 공공누리 · 공개 라이선스 표시가 없고 이용약관 제14조에 '무단 복제 · 배포는 사전 동의 필요'라고 돼 있어요.
-// 사용자가 동의 없이 출처만 밝혀 쓰기로 해서(2026-12-07) 쓰되, 이용 조건 미확인(⏳)을 라이선스 칸에 그대로 보여 줍니다.
-const VJ = "https://www.visitjeju.net/kr/detail/view?contentsid=";
-const VJ_AUTHOR = "ⓒ제주관광공사 비짓제주";
-const VJ_LICENSE = "이용 조건 미확인(제주관광공사 동의 필요)";
 
 const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   hamdeok: { file: "/coast/free/hamdeok.jpg", subject: "함덕해수욕장", author: "Hong Da Hyeon", license: "CC0", source: `${WIKI}Hamdeok_Beach.jpg` },
@@ -62,12 +57,6 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   nonjimul: { file: "/coast/nonjimul.jpg", subject: "논짓물 바닷가 물놀이장", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
   "hallim-port": { file: "/coast/hallim-port.jpg", subject: "한림항 방파제의 빨간 등대", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
   "gimnyeong-port": { file: "/coast/gimnyeong-port.jpg", subject: "김녕항 둘레 바닷가", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
-  // 2026-12-07 비짓제주 갤러리에서 고른 그 장소 사진 (페이지 제목 · 주소로 장소 확인, 눈으로 봄)
-  naedo: { file: "/coast/naedo.jpg", subject: "알작지 몽돌 해안과 푸른 바다", author: VJ_AUTHOR, license: VJ_LICENSE, source: `${VJ}CNTS_000000000018411` },
-  hwasun: { file: "/coast/hwasun.jpg", subject: "화순금모래해수욕장과 산방산", author: VJ_AUTHOR, license: VJ_LICENSE, source: `${VJ}CONT_000000000500701` },
-  hamo: { file: "/coast/hamo.jpg", subject: "하모해수욕장의 모래밭과 바다", author: VJ_AUTHOR, license: VJ_LICENSE, source: `${VJ}CNTS_000000000020931` },
-  beophwan: { file: "/coast/beophwan.jpg", subject: "법환포구에 댄 고깃배", author: VJ_AUTHOR, license: VJ_LICENSE, source: `${VJ}CNTS_000000000018406` },
-  wimi: { file: "/coast/wimi.jpg", subject: "위미항의 잔잔한 바다와 배", author: VJ_AUTHOR, license: VJ_LICENSE, source: `${VJ}CNTS_000000000019194` },
 };
 
 /** 장소 id → 그 장소의 실제 사진. 없으면 null (화면은 바다색 대체 그림을 그림). */

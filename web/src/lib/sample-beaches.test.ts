@@ -49,16 +49,15 @@ describe("사진과 출처", () => {
   it("모든 사진에 찍은 사람 · 라이선스 · 원본 링크가 있고, 파일이 public 폴더에 있다", () => {
     for (const p of ALL_PHOTOS) {
       expect(p.author).not.toBe("");
-      // 위키미디어 공용(CC) · 한국관광공사(공공누리) 사진, 그리고 이용 조건 미확인으로 표시한 비짓제주 사진
-      expect(p.license).toMatch(/^(CC0|퍼블릭 도메인|CC BY(-SA)? \d\.\d|공공누리 제[1-4]유형|이용 조건 미확인\(제주관광공사 동의 필요\))$/);
-      expect(p.source).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|conlab\.visitkorea\.or\.kr\/|www\.visitjeju\.net\/kr\/detail\/view\?contentsid=)/);
-      if (p.license.startsWith("이용 조건 미확인")) expect(p.author).toBe("ⓒ제주관광공사 비짓제주"); // 출처 표기
+      // 위키미디어 공용(CC) 또는 한국관광공사(공공누리) 사진만 씁니다
+      expect(p.license).toMatch(/^(CC0|퍼블릭 도메인|CC BY(-SA)? \d\.\d|공공누리 제[1-4]유형)$/);
+      expect(p.source).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|conlab\.visitkorea\.or\.kr\/)/);
       if (p.license.startsWith("공공누리")) expect(p.author).toBe("ⓒ한국관광공사"); // 공공누리는 출처 표기 필수
       expect(existsSync(join(process.cwd(), "public", p.file))).toBe(true);
     }
   });
 
-  it("37곳은 그 장소의 실제 사진, 못 찾은 3곳은 사진 없음 (예시 사진은 쓰지 않음)", () => {
+  it("32곳은 그 장소의 실제 사진, 못 찾은 8곳은 사진 없음 (예시 사진은 쓰지 않음)", () => {
     expect(photoFor("hamdeok")?.example).toBe(false);
     expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
     expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg", license: "공공누리 제3유형" }); // 변경 금지 → 받은 그대로
@@ -66,11 +65,10 @@ describe("사진과 출처", () => {
     expect(photoFor("moseulpo")).toMatchObject({ example: false, file: "/coast/moseulpo.jpg" }); // 2026-12-07 실제 사진으로
     expect(photoFor("bomok")).toMatchObject({ example: false, author: "Cultureolleh" });
     expect(photoFor("hado")).toMatchObject({ file: "/coast/hado.jpg", author: "ⓒ한국관광공사" });
-    expect(photoFor("naedo")).toMatchObject({ file: "/coast/naedo.jpg", license: "이용 조건 미확인(제주관광공사 동의 필요)" });
-    for (const id of ["jongdal", "hwabuk", "aewol-port"]) expect(photoFor(id)).toBeNull(); // 비짓제주에도 그 장소 페이지가 없음
+    expect(photoFor("hamo")).toBeNull();
     expect(photoFor("없는곳")).toBeNull();
     expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample)).toEqual([]);
-    expect(SAMPLE_BEACHES.filter((b) => b.beachImg === "")).toHaveLength(3);
+    expect(SAMPLE_BEACHES.filter((b) => b.beachImg === "")).toHaveLength(8);
     expect(ALL_PHOTOS.filter((p) => p.example || p.file.includes("example"))).toEqual([]);
   });
 });
