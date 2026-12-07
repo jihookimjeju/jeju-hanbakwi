@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SORT_GUIDE } from "./cleanup";
 import { COAST_SPOTS } from "./coast-data";
 import {
+  MARKER_EMOJI,
   BINS,
   binFor,
   DRIFT_KINDS,
@@ -172,5 +173,12 @@ describe("sampleColors", () => {
 
   it("바다도 모래도 없으면 null", () => {
     expect(sampleColors(Array(4 * 4 * 4).fill(0), 4)).toEqual({ sea: null, sand: null });
+  });
+});
+
+describe("MARKER_EMOJI", () => {
+  it("모든 장소 종류에 기호가 있다(빠지면 지도에 빈 핀이 생김)", () => {
+    for (const spot of COAST_SPOTS) expect(MARKER_EMOJI[spot.kind]).toBeTruthy();
+    expect(MARKER_EMOJI.포구).toBe("⛵");
   });
 });

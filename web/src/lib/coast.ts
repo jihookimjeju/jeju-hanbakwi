@@ -31,6 +31,9 @@ export function outlinePoints(width: number, height: number) {
 }
 
 // ── 목록 거르기 ───────────────────────────────────────────
+/** 지도 핀의 그림 기호. 동그라미 · 네모보다 종류가 한눈에 보이게 이모지를 씁니다. 범례도 이 표를 씁니다. */
+export const MARKER_EMOJI: Record<CoastSpot["kind"], string> = { 해변: "⛱️", 포구: "⛵", 명소: "📸" };
+
 export type SpotTab = "전체" | "해수욕장" | "플로깅" | "포구" | "돌고래";
 
 // <T extends CoastSpot>: 사진 · 공공데이터 항목이 더 붙은 장소(CoastPlace)도 그대로 받아 그대로 돌려줍니다
