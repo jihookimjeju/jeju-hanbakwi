@@ -133,11 +133,12 @@ export default function StoryPage() {
         <FestivalCards />
       </section>
 
-      <section id="village" aria-label={VILLAGE.title} className="scroll-mt-4 space-y-3">
-        <h2 className="text-lg font-bold">{VILLAGE.title}</h2>
-        <p className="text-sm text-muted">{VILLAGE.lead} ({VILLAGE_SOURCE}, {VILLAGE_BASE_DATE} 기준)</p>
-        <Link href="/coast/village" className="inline-flex items-center rounded-pill bg-secondary px-4 py-2 text-sm font-semibold text-white">
-          체험장 {VILLAGE_PLACES.length}곳 둘러보기
+      <section id="village" aria-label={VILLAGE.title} className="scroll-mt-4 space-y-3 rounded-card bg-secondary p-6 text-white">
+        <h2 className="text-xl font-extrabold">🏄 {VILLAGE.title}</h2>
+        <p className="text-white/90">{VILLAGE.lead}</p>
+        <p className="text-xs text-white/80">{VILLAGE_SOURCE}, {VILLAGE_BASE_DATE} 기준</p>
+        <Link href="/coast/village" className="inline-flex items-center rounded-pill bg-white px-5 py-2.5 text-sm font-bold text-secondary hover:bg-mist">
+          체험장 {VILLAGE_PLACES.length}곳 둘러보기 →
         </Link>
       </section>
 

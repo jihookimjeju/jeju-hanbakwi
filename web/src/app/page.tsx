@@ -1,9 +1,9 @@
 // 첫 화면: 웹사이트처럼 위에서 아래로 읽히게 — 큰 첫 그림 → 이런 점이 편해요 → 숫자 → 둘러보기 → 먼저 가 볼 해변.
 // 제주 바다에만 집중하려고 일반 관광지 탐색(오름 · 숲 · 폭포 등)과 검색은 뺐습니다.
 import Link from "next/link";
-import { ArrowRight, BookOpen, Box, Map, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Box, Map, ShieldCheck, Waves, type LucideIcon } from "lucide-react";
 import { HeroSea } from "@/components/sea/HeroSea";
-import { BRAND, COAST } from "@/lib/brand";
+import { BRAND, COAST, VILLAGE } from "@/lib/brand";
 import { spotHref } from "@/lib/chat";
 import { COAST_SPOTS } from "@/lib/coast-data";
 import { HOME_BENEFITS, featuredBeaches, homeStats } from "@/lib/site";
@@ -52,14 +52,15 @@ export default function HomePage() {
       <section aria-labelledby="benefits-title" className="space-y-6">
         <div className="space-y-2">
           <h2 id="benefits-title" className="text-2xl font-extrabold md:text-3xl">
-            제주 바다, 가기 전에 이런 점이 편해요
+            미리 풍덩 빠지면, 이런 점이 편해요
           </h2>
           <p className="max-w-2xl text-muted">여행 계획을 세울 때 여러 사이트를 오가며 찾던 바다 정보를 한곳에서 보고, 직접 와서는 바다를 아끼며 즐길 수 있게 돕습니다.</p>
         </div>
         <ol className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {HOME_BENEFITS.map((b, i) => (
             <li key={b.title} className="flex gap-4 border-t border-line pt-5">
-              <span className="text-2xl font-extrabold text-secondary" aria-hidden="true">
+              {/* w-9 · tabular-nums: 숫자 너비가 달라도(01 · 03) 제목 줄이 맞도록 */}
+              <span className="w-9 shrink-0 text-2xl font-extrabold tabular-nums text-secondary" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span>
@@ -107,6 +108,18 @@ export default function HomePage() {
               </Link>
             </li>
           ))}
+          {/* 마을 해양레저 체험장: 메뉴에 없는 화면이라 눈에 띄는 넓은 카드로 */}
+          <li className="sm:col-span-2">
+            <Link href="/coast/village" className="group flex gap-4 rounded-card bg-secondary p-6 text-white hover:bg-secondary/90">
+              <Waves size={28} className="shrink-0" aria-hidden="true" />
+              <span className="flex-1">
+                <span className="flex items-center gap-1 text-lg font-bold">
+                  {VILLAGE.title} <ArrowRight size={18} aria-hidden="true" />
+                </span>
+                <span className="mt-1 block text-white/90">{VILLAGE.lead}</span>
+              </span>
+            </Link>
+          </li>
         </ul>
       </section>
 
