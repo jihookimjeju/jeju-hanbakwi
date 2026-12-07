@@ -117,6 +117,8 @@
 | POST | `/admin/coast/spots` | 관리자 | 해안 장소 추가 (같은 `id` 가 있으면 409) |
 | PATCH | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 고치기 (보낸 칸만, 없으면 404) |
 | DELETE | `/admin/coast/spots/{id}` | 관리자 | 해안 장소 지우기 (없으면 404) |
+| POST | `/admin/ai/plan` | 관리자 | AI(Gemini)에게 지시 → 바꿀 내용 **미리 보기** (DB 는 그대로) |
+| POST | `/admin/ai/apply` | 관리자 | 미리 보기에서 고른 바꿀 내용을 반영 |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -287,6 +289,29 @@ TourAPI 로 서버에서 불러오는 방식 검토 (2026-12-07):
 - `DELETE /admin/coast/spots/{id}` → `{ "deleted": "hamdeok" }`. 없으면 `404`. 되돌릴 수 없으니 화면은 한 번 더 묻습니다.
 - 값 검사(어기면 `422`): `id` 는 영어 소문자 · 숫자 · `-` 2~40자, `kind` 는 해변 · 명소 · 포구, `area` 는 북쪽 · 동쪽 · 남쪽 · 서쪽, `gugun_nm` 은 제주시 · 서귀포시, `lat` 33.0~34.0 · `lng` 126.0~127.0(제주 둘레), `link_addr` · `image_source_url` 은 `https://` 로 시작하거나 빈칸, `image_url` 은 `/` 또는 `https://` 로 시작하거나 빈칸.
 - 고치면 풍덩이가 기억해 둔 장소 목록을 비워 다음 답부터 새 내용을 씁니다.
+
+### 관리자 — AI 에게 시키기 (POST /admin/ai/plan · /admin/ai/apply)
+
+관리자가 "함덕 한 줄 소개를 더 짧게", "서쪽 포구들 줍깅 표시 정리" 처럼 글로 시키면, 서버가 Gemini(서버 키 `GEMINI_API_KEY`)에 지금 DB 의 해안 장소 목록과 함께 묻고 **바꿀 내용 목록**을 돌려줍니다. 화면은 Gemini 를 직접 부르지 않습니다.
+
+- 두 주소 모두 관리자만(`401` · `403`, 위 관리자 규칙과 같음). 서버에 Gemini 키가 없으면 `503`, AI 가 응답하지 않거나 답을 읽지 못하면 `502`.
+- **두 단계**: `plan` 은 DB 를 바꾸지 않습니다. 관리자가 미리 보기에서 고른 것만 `apply` 로 보내야 바뀝니다.
+- `POST /admin/ai/plan` 요청 `{ "instruction": "…" }`(1~500자) → 
+
+```json
+{
+  "summary": "AI 가 한 일 한두 줄",
+  "changes": [
+    { "action": "update", "id": "hamdeok", "fields": { "one_liner": "…" }, "reason": "…" },
+    { "action": "create", "id": "gimnyeong2", "fields": { "num": 41, "name": "…", "kind": "해변", "area": "동쪽", "gugun_nm": "제주시", "lat": 33.5, "lng": 126.7 }, "reason": "…" },
+    { "action": "delete", "id": "dodu", "fields": {}, "reason": "…" }
+  ],
+  "dropped": [ { "action": "update", "id": "nowhere", "why": "없는 장소예요" } ]
+}
+```
+
+- 서버가 AI 의 답을 다시 검사해 어긋난 것은 `changes` 에서 빼고 `dropped` 에 까닭을 적습니다: 없는 장소를 고치거나 지우기, 이미 있는 id 로 추가, 값 규칙(위 관리자 값 검사와 같음) 위반, **AI 가 바꿀 수 없는 칸**(사진 `image_*` · `source` — 출처를 지어낼 수 있어서), 바꿀 칸이 없는 고치기. 한 번에 최대 20개.
+- `POST /admin/ai/apply` 요청 `{ "changes": [ 위 changes 중 고른 것 ] }`(1~20개) → `{ "results": [ { "action": "update", "id": "hamdeok", "ok": true, "error": null } ] }`. 반영 직전에 같은 검사를 다시 합니다(그사이 지워진 장소 등). 하나가 실패해도 나머지는 반영하고 `ok: false` 와 까닭을 돌려줍니다.
 
 ### POST /chat/key-check
 

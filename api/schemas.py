@@ -193,3 +193,44 @@ class AdminCoastPage(BaseModel):
 
 class Deleted(BaseModel):
     deleted: str
+
+
+# ---------------------------------------------------------------- 관리자: AI 에게 시키기 (/admin/ai)
+class AiPlanIn(BaseModel):
+    instruction: str = Field(min_length=1, max_length=500)
+
+
+class AiChange(BaseModel):
+    """바꿀 내용 한 줄. fields 의 칸 · 값은 서버(services/admin_ai.py)가 다시 검사합니다."""
+
+    action: Literal["create", "update", "delete"]
+    id: str = Field(min_length=1, max_length=40)
+    fields: dict = {}
+    reason: str = Field(default="", max_length=300)
+
+
+class AiDropped(BaseModel):
+    action: str
+    id: str
+    why: str
+
+
+class AiPlan(BaseModel):
+    summary: str
+    changes: list[AiChange]
+    dropped: list[AiDropped]
+
+
+class AiApplyIn(BaseModel):
+    changes: list[AiChange] = Field(min_length=1, max_length=20)
+
+
+class AiResult(BaseModel):
+    action: str
+    id: str
+    ok: bool
+    error: str | None = None
+
+
+class AiApplyOut(BaseModel):
+    results: list[AiResult]

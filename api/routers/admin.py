@@ -10,8 +10,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user, get_current_user, is_admin
 from repo import get_repo
-from schemas import AdminCoastPage, AdminMe, CoastSpot, CoastSpotIn, CoastSpotPatch, Deleted, User
-from services import admin
+from schemas import AdminCoastPage, AdminMe, AiApplyIn, AiApplyOut, AiPlan, AiPlanIn, CoastSpot, CoastSpotIn, CoastSpotPatch, Deleted, User
+from services import admin, admin_ai, chat
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
 
@@ -58,3 +58,16 @@ def delete_coast(spot_id: str, repo=Depends(get_repo)):
     if not admin.delete(repo, spot_id):
         raise HTTPException(status_code=404, detail="해안 장소를 찾을 수 없습니다.")
     return {"deleted": spot_id}
+
+
+# ---------------------------------------------------------------- AI 에게 시키기 (미리 보기 → 고른 것만 반영)
+
+@router.post("/ai/plan", response_model=AiPlan, dependencies=[Depends(get_admin_user)])
+def ai_plan(body: AiPlanIn, repo=Depends(get_repo), ask=Depends(chat.get_ask)):
+    # DB 는 바꾸지 않고 바꿀 내용만 돌려줍니다
+    return admin_ai.plan(repo, body.instruction, ask)
+
+
+@router.post("/ai/apply", response_model=AiApplyOut, dependencies=[Depends(get_admin_user)])
+def ai_apply(body: AiApplyIn, repo=Depends(get_repo)):
+    return admin_ai.apply(repo, [c.model_dump() for c in body.changes])
