@@ -24,7 +24,7 @@ export function CoastMap({
         {[60, 140, 220, 300, 380].map((y) => (
           <path key={y} d={`M0 ${y} q 50 -10 100 0 t 100 0 t 100 0 t 100 0 t 100 0 t 100 0 t 100 0 t 100 0`} fill="none" stroke="#cfe9e4" strokeWidth="2" />
         ))}
-        <polygon points={outlinePoints(W, H)} fill="#e3f1e3" stroke="#0a7fa6" strokeWidth="3" strokeLinejoin="round" />
+        <polygon points={outlinePoints(W, H)} fill="#e3f1e3" />
         {/* 한라산 자리 표시 */}
         <circle cx={project(126.53, 33.36, W, H).x} cy={project(126.53, 33.36, W, H).y} r="14" fill="#d9e6d2" />
         <text x={project(126.53, 33.36, W, H).x} y={project(126.53, 33.36, W, H).y + 34} textAnchor="middle" fontSize="13" fill="#6b7280">
