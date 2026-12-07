@@ -3,25 +3,21 @@
 import Link from "next/link";
 import { Moon } from "lucide-react";
 import { FestivalCards } from "@/components/FestivalCards";
-import { HaenyeoTimeline } from "@/components/HaenyeoTimeline";
-import { OfficialLinks } from "@/components/OfficialLinks";
 import { PageHero, heroTab } from "@/components/PageHero";
 import { SeaLifeGuide } from "@/components/SeaLifeGuide";
 import { SeafoodCards } from "@/components/sea/SeafoodCards";
 import { NIGHT_SQUID } from "@/lib/sea-life";
 import { VILLAGE } from "@/lib/brand";
 import { VILLAGE_BASE_DATE, VILLAGE_PLACES, VILLAGE_SOURCE } from "@/lib/village-leisure";
-import Image from "next/image";
-import { AI_IMAGE_3D_NOTE, AI_IMAGE_NOTE, AI_IMAGES, DEM_FOOTNOTE, JEJU_STORIES } from "@/lib/jeju-stories";
+import { AI_IMAGE_3D_NOTE, JEJU_STORIES } from "@/lib/jeju-stories";
 
 export const metadata = { title: "바다 이야기" };
 
 const JUMPS = [
   { href: "#life", label: "바다 생물" },
-  { href: "#haenyeo", label: "해녀 이야기" },
+  { href: "#tales", label: "제주 이야기" },
   { href: "#seafood", label: "해녀가 캐는 것" },
   { href: "#night", label: "한치배 밤바다" },
-  { href: "#tales", label: "제주 이야기" },
   { href: "#festivals", label: "바다 축제" },
   { href: "#village", label: "해양레저 체험장" },
 ];
@@ -45,10 +41,22 @@ export default function StoryPage() {
         <SeaLifeGuide />
       </section>
 
-      <section id="haenyeo" aria-label="해녀 이야기" className="scroll-mt-4 space-y-3">
-        <h2 className="text-lg font-bold">해녀 이야기</h2>
-        <p className="text-sm text-muted">산소통 없이 숨을 참고 바다에 들어가는 제주 해녀. 해마다 있었던 일을 출처와 함께 모았어요.</p>
-        <HaenyeoTimeline />
+      <section id="tales" aria-label="제주 바다 이야기 한 꼭지" className="scroll-mt-4 space-y-3">
+        <h2 className="text-lg font-bold">제주 바다 이야기 한 꼭지</h2>
+        <p className="text-sm text-muted">해녀 · 신화 · 포구 문화. 전승은 마을과 자료마다 조금씩 달라요.</p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {JEJU_STORIES.map((s) => (
+            <li key={s.title} className="space-y-1.5 rounded-card border border-line bg-surface p-4">
+              <p className="font-bold">{s.emoji} {s.title}</p>
+              <p className="text-sm">{s.story}</p>
+              <p className="text-xs text-secondary">어울리는 곳: {s.places}</p>
+              {s.caution && <p className="text-xs text-muted">⚠️ {s.caution}</p>}
+              <a href={s.source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline">
+                출처: {s.source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div id="seafood" className="scroll-mt-4">
@@ -82,51 +90,6 @@ export default function StoryPage() {
         </div>
       </section>
 
-      <section id="tales" aria-label="제주 바다 이야기 한 꼭지" className="scroll-mt-4 space-y-3">
-        <h2 className="text-lg font-bold">제주 바다 이야기 한 꼭지</h2>
-        <p className="text-sm text-muted">해녀 · 신화 · 포구 문화. 전승은 마을과 자료마다 조금씩 달라요.</p>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {JEJU_STORIES.map((s) => (
-            <li key={s.title} className="space-y-1.5 rounded-card border border-line bg-surface p-4">
-              <p className="font-bold">{s.emoji} {s.title}</p>
-              <p className="text-sm">{s.story}</p>
-              <p className="text-xs text-secondary">어울리는 곳: {s.places}</p>
-              {s.caution && <p className="text-xs text-muted">⚠️ {s.caution}</p>}
-              <a href={s.source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline">
-                출처: {s.source.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="ai-scenes" aria-label="AI 실사화 예시 이미지" className="scroll-mt-4 space-y-3">
-        <h2 className="text-lg font-bold">하늘과 바다에서 본 서남부 · 포구 (AI 실사화 이미지)</h2>
-        <p className="text-sm text-muted">{AI_IMAGE_NOTE}</p>
-        <p className="text-sm text-muted">
-          {AI_IMAGE_3D_NOTE}{" "}
-          <Link href="/coast/3d" className="font-semibold text-secondary underline">
-            바당마당 3D 보기
-          </Link>
-        </p>
-        <ul className="grid gap-3 md:grid-cols-3">
-          {AI_IMAGES.map((img) => (
-            <li key={img.file}>
-              <figure className="space-y-1.5 overflow-hidden rounded-card border border-line bg-surface">
-                <div className="relative aspect-video">
-                  <Image src={img.file} alt={`${img.title} (AI 실사화 근사 이미지)`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
-                </div>
-                <figcaption className="space-y-0.5 px-3 pb-3 text-xs">
-                  <b className="block text-sm text-ink">{img.title}</b>
-                  <span className="block text-muted">{img.credit}</span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-        <p className="text-[11px] text-muted">{DEM_FOOTNOTE}</p>
-      </section>
-
       <section id="festivals" aria-label="제주 바다 축제" className="scroll-mt-4 space-y-3">
         <h2 className="text-lg font-bold">제주 바다 축제</h2>
         <p className="text-sm text-muted">날짜는 해마다 바뀌어서 <b>예년 무렵</b>만 적었어요. 꼭 공식 안내로 확인하세요.</p>
@@ -142,7 +105,11 @@ export default function StoryPage() {
         </Link>
       </section>
 
-      <OfficialLinks />
+      {/* 3D 풍경의 참고 이미지 출처 안내(약속된 문구)는 한 줄로만 남깁니다 */}
+      <p className="text-xs text-muted">
+        {AI_IMAGE_3D_NOTE}{" "}
+        <Link href="/coast/3d" className="font-semibold text-secondary underline">바당마당 3D 보기</Link>
+      </p>
     </div>
   );
 }
