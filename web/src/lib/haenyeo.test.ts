@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creatureById, CREATURES, HAENYEO_TALKS, HAENYEO_THINGS, haenyeoThingById, RISKY_PLACES, SAFETY_LINKS, SEAFOOD } from "./haenyeo";
+import { creatureById, CREATURES, HAENYEO_FACTS, HAENYEO_TALKS, HAENYEO_THINGS, haenyeoThingById, RISKY_PLACES, SAFETY_LINKS, SEAFOOD } from "./haenyeo";
 
 describe("해녀 숨비의 대답", () => {
   it("질문마다 제주어 대답과 표준어 풀이가 함께 있다", () => {
@@ -41,5 +41,25 @@ describe("물놀이 안전", () => {
   it("위험한 곳의 유형과 공식 링크가 있다", () => {
     expect(RISKY_PLACES.length).toBeGreaterThan(0);
     expect(SAFETY_LINKS.every((l) => l.url.startsWith("https://"))).toBe(true);
+  });
+});
+
+describe("해녀 이야기 (사실 · 출처)", () => {
+  it("모두 https 출처가 있고, 해마다 한 줄씩 차례대로", () => {
+    expect(HAENYEO_FACTS.length).toBeGreaterThanOrEqual(6);
+    for (const f of HAENYEO_FACTS) {
+      expect(f.source.url).toMatch(/^https:\/\//);
+      expect(f.source.label).not.toBe("");
+      expect(f.body).not.toBe("");
+    }
+    const years = HAENYEO_FACTS.map((f) => Number(f.year));
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+  });
+
+  it("유네스코 2016 · 국가무형유산 2017 · FAO 2023 이 들어 있다", () => {
+    const byYear = Object.fromEntries(HAENYEO_FACTS.map((f) => [f.year, f.title]));
+    expect(byYear["2016"]).toContain("유네스코");
+    expect(byYear["2017"]).toContain("국가무형유산");
+    expect(byYear["2023"]).toContain("FAO");
   });
 });

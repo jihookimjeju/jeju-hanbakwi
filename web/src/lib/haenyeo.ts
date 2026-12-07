@@ -157,3 +157,51 @@ export const SAFETY_LINKS = [
   { label: "바다누리 해양정보 서비스", what: "물때 · 파도 · 바다 상황", url: "https://www.khoa.go.kr/oceangrid/khoa/intro.do" },
   { label: "기상청 날씨누리", what: "풍랑 특보 · 바다 날씨", url: "https://www.weather.go.kr" },
 ];
+
+// 해녀 이야기 — 사실만, 출처와 함께. (2026-12-07 확인)
+// 숫자는 발표한 때가 바뀌면 달라지므로 "언제 기준"을 늘 같이 적습니다.
+export interface HaenyeoFact {
+  year: string; // 언제 (예: "2016")
+  title: string;
+  body: string;
+  source: { label: string; url: string };
+}
+
+export const HAENYEO_FACTS: HaenyeoFact[] = [
+  {
+    year: "1932",
+    title: "제주해녀항일운동",
+    body: "일제의 하수인이 된 해녀조합이 해산물을 빼앗자, 1932년 1월 해녀들이 세화 장터에서 시위를 시작했어요. 1,000명 넘는 해녀가 함께한, 1930년대 가장 큰 항일운동 가운데 하나예요.",
+    source: { label: "문화체육관광부 정책기자단 기사", url: "https://www.mcst.go.kr/site/s_policy/comm/studentNews/studentNewsView.jsp?pSeq=4993" },
+  },
+  {
+    year: "2015",
+    title: "국가중요어업유산 제1호",
+    body: "'제주해녀어업'이 우리나라 국가중요어업유산 제1호로 지정됐어요.",
+    source: { label: "뉴스서울 — 해양수산부 '제주해녀어업' 세계중요농어업유산 등재", url: "https://newsseoul.co.kr/news/view/1065604214137382" },
+  },
+  {
+    year: "2016",
+    title: "유네스코 인류무형문화유산",
+    body: "'제주해녀문화'가 유네스코 인류무형문화유산에 올랐어요. 물질 기술뿐 아니라 안녕을 비는 잠수굿, 배 위에서 부르던 해녀노래, 어머니에서 딸로 이어지는 앎이 함께 인정받았어요.",
+    source: { label: "UNESCO — Culture of Jeju Haenyeo (women divers)", url: "https://ich.unesco.org/en/RL/culture-of-jeju-haenyeo-women-divers-01068" },
+  },
+  {
+    year: "2017",
+    title: "국가무형유산 '해녀'",
+    body: "2017년 5월 '해녀'가 국가무형문화재(지금 이름: 국가무형유산) 제132호가 됐어요.",
+    source: { label: "국가기록원 기록으로 보는 해녀", url: "https://theme.archives.go.kr/next/koreaOfRecord/SeaLady.do" },
+  },
+  {
+    year: "2023",
+    title: "세계중요농업유산 (FAO)",
+    body: "2023년 11월 '제주해녀어업'이 유엔식량농업기구(FAO) 세계중요농업유산에 올랐어요. 주로 여성이 산소통 없이 숨을 참고 들어가 해산물을 따는 전통 어업으로 인정받았어요.",
+    source: { label: "FAO 세계중요농업유산 — Jeju Haenyeo Fisheries System", url: "https://sfcs.fao.org/giahs/giahs-around-the-world/korea-jeju-haenyeo-fisheries-system/en" },
+  },
+  {
+    year: "2025",
+    title: "줄어드는 해녀",
+    body: "2025년 말 제주의 현직 해녀는 2,371명으로, 2015년 4,377명에서 크게 줄었어요. 10명 중 6명 넘게(63%)가 70세 이상이에요.",
+    source: { label: "파이낸셜뉴스 (제주도해녀협회 등 자료)", url: "https://www.fnnews.com/news/202608301236440073" },
+  },
+];

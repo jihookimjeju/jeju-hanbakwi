@@ -1,8 +1,9 @@
-// 바다 이야기: 제주 바다 생물 도감 → 해녀가 캐는 바다 것들 → 한치배 밤바다 → 해양 축제
+// 바다 이야기: 제주 바다 생물 도감 → 해녀 이야기 → 해녀가 캐는 바다 것들 → 한치배 밤바다 → 해양 축제
 // 위 메뉴를 늘리지 않으려고 '알아보는' 내용을 한 화면에 모았고, 맨 위 바로가기로 원하는 곳으로 내려갑니다.
 import Link from "next/link";
 import { Moon } from "lucide-react";
 import { FestivalCards } from "@/components/FestivalCards";
+import { HaenyeoTimeline } from "@/components/HaenyeoTimeline";
 import { OfficialLinks } from "@/components/OfficialLinks";
 import { SeaLifeGuide } from "@/components/SeaLifeGuide";
 import { SeafoodCards } from "@/components/sea/SeafoodCards";
@@ -14,6 +15,7 @@ export const metadata = { title: "바다 이야기" };
 
 const JUMPS = [
   { href: "#life", label: "🐬 바다 생물" },
+  { href: "#haenyeo", label: "🤿 해녀 이야기" },
   { href: "#seafood", label: "🐚 해녀가 캐는 것" },
   { href: "#night", label: "🌙 한치배 밤바다" },
   { href: "#tales", label: "📜 제주 이야기" },
@@ -25,7 +27,7 @@ export default function StoryPage() {
     <div className="space-y-10">
       <section className="space-y-3">
         <h1 className="text-2xl font-extrabold md:text-3xl">바다 이야기</h1>
-        <p className="text-muted">제주 바다에 사는 생물, 해녀가 캐는 것, 밤바다 풍경과 축제를 한곳에 모았어요.</p>
+        <p className="text-muted">제주 바다에 사는 생물, 해녀 이야기와 해녀가 캐는 것, 밤바다 풍경과 축제를 한곳에 모았어요.</p>
         <nav aria-label="바로가기" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
           {JUMPS.map((j) => (
             <a key={j.href} href={j.href} className="shrink-0 rounded-pill border border-line bg-surface px-3.5 py-2 text-sm font-semibold hover:border-secondary">
@@ -38,6 +40,12 @@ export default function StoryPage() {
       <section id="life" aria-label="제주 바다 생물" className="scroll-mt-4 space-y-3">
         <h2 className="text-lg font-bold">제주 바다 생물 도감</h2>
         <SeaLifeGuide />
+      </section>
+
+      <section id="haenyeo" aria-label="해녀 이야기" className="scroll-mt-4 space-y-3">
+        <h2 className="text-lg font-bold">해녀 이야기</h2>
+        <p className="text-sm text-muted">산소통 없이 숨을 참고 바다에 들어가는 제주 해녀. 해마다 있었던 일을 출처와 함께 모았어요.</p>
+        <HaenyeoTimeline />
       </section>
 
       <div id="seafood" className="scroll-mt-4">
