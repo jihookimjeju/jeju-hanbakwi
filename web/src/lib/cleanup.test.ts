@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, DROP_OFF, KEEPER_TALKS, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "./cleanup";
+import { CLEANUP_COURSES, cleanupCourseFor, CLEANUP_GROUPS, CLEANUP_LINKS, DROP_OFF, KEEPER_TALKS, PLOGGING_SCHEDULE, SAND_STEPS, SORT_GUIDE } from "./cleanup";
 import { COAST_SPOTS } from "./coast-data";
 
 describe("해안쓰레기 줍는 법", () => {
@@ -75,5 +75,20 @@ describe("함께하는 줍깅 일정 (제주플로깅 원문 안내)", () => {
   it("일정 날짜를 옮겨 싣지 않는다", () => {
     const text = JSON.stringify(PLOGGING_SCHEDULE);
     expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}|\d+:\d\d/);
+  });
+});
+
+describe("참고 링크는 대문이 아니라 내용 페이지로", () => {
+  it("주소에 경로가 있어 그 내용이 있는 페이지로 바로 이어진다", () => {
+    for (const l of CLEANUP_LINKS) {
+      const u = new URL(l.url);
+      expect(u.protocol).toBe("https:");
+      expect(u.pathname.length, `${l.label} 은 대문 주소예요`).toBeGreaterThan(1);
+    }
+  });
+
+  it("클린하우스 안내는 제주도청 배출 안내 페이지", () => {
+    const jeju = CLEANUP_LINKS.find((l) => l.url.includes("jeju.go.kr"));
+    expect(jeju?.url).toContain("/nature/environment/reform.htm");
   });
 });

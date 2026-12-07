@@ -71,9 +71,12 @@ export function cleanupCourseFor(spotId: string): CleanupCourse | null {
   return CLEANUP_COURSES[spotId] ?? null;
 }
 
+// 대문(첫 화면) 주소가 아니라 '그 내용이 있는 페이지'로 바로 이어 줍니다. (2026-12-07 에 열리는 것을 확인)
+// - 제주도청 '재활용품 요일별 배출제' 페이지: 클린하우스 · 요일별 배출 안내 · 분리배출 방법
+// - 비짓제주 '관광지' 목록: 비짓제주에는 해수욕장만 모아 둔 칸이 따로 없어, 관광지 목록에서 해변 · 포구를 찾아요
 export const CLEANUP_LINKS = [
-  { label: "제주특별자치도", what: "쓰레기 배출 요일 · 클린하우스 안내", url: "https://www.jeju.go.kr" },
-  { label: "비짓제주 (제주관광공사)", what: "해수욕장 · 관광지 안내", url: "https://www.visitjeju.net" },
+  { label: "제주특별자치도 — 클린하우스 · 요일별 배출 안내", what: "쓰레기 배출 요일 · 분리배출 방법", url: "https://www.jeju.go.kr/nature/environment/reform.htm" },
+  { label: "비짓제주 — 관광지 목록", what: "해변 · 포구 등 관광지 안내", url: "https://www.visitjeju.net/kr/detail/list?menuId=DOM_000001718000000000&cate1cd=cate0000000002" },
 ];
 
 // 제주에서 해안 · 바닷속 쓰레기를 줍는 단체 · 캠페인 · 제도. (학습용 소개 — 단체와 협의한 내용이 아닙니다)
