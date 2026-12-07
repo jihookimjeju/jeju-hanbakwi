@@ -57,6 +57,14 @@ const PLACE_PHOTOS: Record<string, Omit<CoastPhoto, "example">> = {
   nonjimul: { file: "/coast/nonjimul.jpg", subject: "논짓물 바닷가 물놀이장", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
   "hallim-port": { file: "/coast/hallim-port.jpg", subject: "한림항 방파제의 빨간 등대", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
   "gimnyeong-port": { file: "/coast/gimnyeong-port.jpg", subject: "김녕항 둘레 바닷가", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  // 2026-12-07 한국관광콘텐츠랩 관광정보 사진 (그 장소 페이지의 사진을 눈으로 보고 고름). 제3유형은 파일을 고치지 않고 받은 그대로
+  naedo: { file: "/coast/naedo.jpg", subject: "알작지 몽돌 해안과 바다", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  jongdal: { file: "/coast/jongdal.jpg", subject: "종달항(두문포항) 방파제와 맑은 물", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  hwabuk: { file: "/coast/hwabuk.jpg", subject: "화북포구 방파제의 빨간 등대", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  beophwan: { file: "/coast/beophwan.jpg", subject: "법환포구에 댄 고깃배", author: "ⓒ한국관광공사", license: "공공누리 제1유형", source: KTO_LAB },
+  hwasun: { file: "/coast/hwasun.jpg", subject: "화순금모래해수욕장의 모래와 산방산", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  hamo: { file: "/coast/hamo.jpg", subject: "하모해변의 모래밭과 바다", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
+  wimi: { file: "/coast/wimi.jpg", subject: "위미항에 댄 고깃배", author: "ⓒ한국관광공사", license: "공공누리 제3유형", source: KTO_LAB },
 };
 
 /** 장소 id → 그 장소의 실제 사진. 없으면 null (화면은 바다색 대체 그림을 그림). */

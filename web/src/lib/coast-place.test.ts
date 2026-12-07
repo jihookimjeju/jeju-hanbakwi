@@ -29,7 +29,7 @@ describe("서버 응답 → 화면 모양", () => {
     const list = samplePlaces();
     expect(list.filter((p) => p.photo?.url.includes("example"))).toEqual([]);
     expect(list.filter((p) => p.photo === null).map((p) => p.id).sort()).toEqual(
-      ["aewol-port", "beophwan", "hamo", "hwabuk", "hwasun", "jongdal", "naedo", "wimi"],
+      ["aewol-port"],
     );
   });
 

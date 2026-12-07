@@ -57,7 +57,7 @@ describe("사진과 출처", () => {
     }
   });
 
-  it("32곳은 그 장소의 실제 사진, 못 찾은 8곳은 사진 없음 (예시 사진은 쓰지 않음)", () => {
+  it("39곳은 그 장소의 실제 사진, 못 찾은 1곳(애월항)은 사진 없음 (예시 사진은 쓰지 않음)", () => {
     expect(photoFor("hamdeok")?.example).toBe(false);
     expect(photoFor("samyang")).toMatchObject({ example: false, file: "/coast/samyang.jpg" });
     expect(photoFor("gwangchigi")).toMatchObject({ example: false, file: "/coast/gwangchigi.jpg", license: "공공누리 제3유형" }); // 변경 금지 → 받은 그대로
@@ -65,10 +65,13 @@ describe("사진과 출처", () => {
     expect(photoFor("moseulpo")).toMatchObject({ example: false, file: "/coast/moseulpo.jpg" }); // 2026-12-07 실제 사진으로
     expect(photoFor("bomok")).toMatchObject({ example: false, author: "Cultureolleh" });
     expect(photoFor("hado")).toMatchObject({ file: "/coast/hado.jpg", author: "ⓒ한국관광공사" });
-    expect(photoFor("hamo")).toBeNull();
+    expect(photoFor("naedo")).toMatchObject({ file: "/coast/naedo.jpg", license: "공공누리 제1유형", author: "ⓒ한국관광공사" });
+    expect(photoFor("hwasun")).toMatchObject({ license: "공공누리 제3유형" }); // 변경 금지 → 받은 그대로
+    expect(photoFor("hamo")).toMatchObject({ file: "/coast/hamo.jpg", license: "공공누리 제3유형" });
+    expect(photoFor("aewol-port")).toBeNull(); // 한국관광공사 · 위키미디어 · 비짓제주 어디서도 그 장소 사진을 못 찾음
     expect(photoFor("없는곳")).toBeNull();
     expect(SAMPLE_BEACHES.filter((b) => b.imageIsExample)).toEqual([]);
-    expect(SAMPLE_BEACHES.filter((b) => b.beachImg === "")).toHaveLength(8);
+    expect(SAMPLE_BEACHES.filter((b) => b.beachImg === "")).toHaveLength(1);
     expect(ALL_PHOTOS.filter((p) => p.example || p.file.includes("example"))).toEqual([]);
   });
 });
