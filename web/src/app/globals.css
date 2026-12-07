@@ -43,3 +43,25 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* 첫 화면 제목의 '풍덩': 물에 뛰어들어 눌렸다가 통통 튀며 가라앉는 움직임을 3초마다 되풀이합니다.
+   움직임을 줄이도록 설정한 사람에게는 멈춰 둡니다(접근성). */
+@keyframes splash-bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  10% { transform: translateY(-18px) scale(0.94, 1.1); }
+  26% { transform: translateY(7px) scale(1.18, 0.78); }
+  40% { transform: translateY(-9px) scale(0.97, 1.05); }
+  54% { transform: translateY(3px) scale(1.06, 0.93); }
+  68% { transform: translateY(-3px) scale(1, 1); }
+  82% { transform: translateY(0) scale(1, 1); }
+}
+.splash-word {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: splash-bounce 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-word {
+    animation: none;
+  }
+}

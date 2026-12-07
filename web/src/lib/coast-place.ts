@@ -51,6 +51,12 @@ export interface CoastPlace extends CoastSpot {
   photo: PlacePhoto | null;
 }
 
+/** 웹에 들어 있는 그 장소 사진 → 화면 모양 (없으면 null) */
+function webPhoto(id: string): PlacePhoto | null {
+  const p = photoFor(id);
+  return p ? { url: p.file, credit: `${p.author} · ${p.license}`, sourceUrl: p.source, example: false } : null;
+}
+
 /** 서버 응답 한 줄 → 화면 모양 */
 export function placeFromApi(d: CoastSpotDto): CoastPlace {
   return {
@@ -71,10 +77,11 @@ export function placeFromApi(d: CoastSpotDto): CoastPlace {
     beachKind: d.beach_knd,
     beachWidth: d.beach_wid,
     beachLength: d.beach_len,
-    // 예시 사진(다른 곳 사진)은 보여 주지 않아요. 옛 DB 에 예시 사진이 남아 있어도 '사진 없음'으로
+    // 예시 사진(다른 곳 사진)은 보여 주지 않아요. DB 에 사진이 없거나 옛 예시 사진이면(seed 를 아직 다시 안 넣은 때)
+    // 웹에 들어 있는 그 장소 사진(coast-photos.ts)으로 채웁니다. DB 가 있으면 DB 쪽이 먼저예요.
     photo: d.image_url && !d.image_is_example
       ? { url: d.image_url, credit: d.image_credit ?? "", sourceUrl: d.image_source_url ?? "", example: d.image_is_example }
-      : null,
+      : webPhoto(d.id),
   };
 }
 
@@ -82,7 +89,6 @@ export function placeFromApi(d: CoastSpotDto): CoastPlace {
 export function samplePlaces(): CoastPlace[] {
   return COAST_SPOTS.map((s) => {
     const b = sampleBeachFor(s.id);
-    const p = photoFor(s.id);
     return {
       ...s,
       designated: s.designated ?? false,
@@ -91,7 +97,7 @@ export function samplePlaces(): CoastPlace[] {
       beachKind: b?.beachKnd ?? "",
       beachWidth: b?.beachWid ?? null,
       beachLength: b?.beachLen ?? null,
-      photo: p ? { url: p.file, credit: `${p.author} · ${p.license}`, sourceUrl: p.source, example: false } : null,
+      photo: webPhoto(s.id),
     };
   });
 }

@@ -25,7 +25,7 @@ export function SpotLeisure({ spotId }: { spotId: string }) {
       </ul>
       {villageCount > 0 && (
         <Link href={`/coast/village?spot=${spotId}`} className="block text-xs font-semibold text-secondary underline">
-          근처 마을 체험장 {villageCount}곳 보기 (제주관광공사, {VILLAGE_BASE_DATE} 기준)
+          근처 해양레저 체험장 {villageCount}곳 보기 (제주관광공사, {VILLAGE_BASE_DATE} 기준)
         </Link>
       )}
     </section>

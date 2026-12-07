@@ -34,7 +34,7 @@ export const VILLAGE_BASE_DATE = data.baseDate; // "2022-09-30"
 
 export const VILLAGE_KINDS: VillageKind[] = ["서핑·보드", "다이빙·스노클링", "낚시·요트", "카약", "보트·제트", "기타"];
 
-/** 마을 체험장을 해안 장소와 이어 줄 때 쓰는 거리 (m) */
+/** 해양레저 체험장을 해안 장소와 이어 줄 때 쓰는 거리 (m) */
 export const VILLAGE_NEAR_RADIUS = 2000;
 
 /** 두 지점 사이 거리(m) — 하버사인 */

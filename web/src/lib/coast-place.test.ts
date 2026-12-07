@@ -19,9 +19,10 @@ describe("서버 응답 → 화면 모양", () => {
     expect(p.photo).toEqual({ url: "/coast/free/hamdeok.jpg", credit: "Hong Da Hyeon · CC0", sourceUrl: HAMDEOK.image_source_url, example: false });
   });
 
-  it("사진이 없거나 예시 사진(다른 곳 사진)이면 photo 는 null — 화면은 대체 그림", () => {
-    expect(placeFromApi({ ...HAMDEOK, image_url: null }).photo).toBeNull();
-    expect(placeFromApi({ ...HAMDEOK, image_url: "/coast/free/example-sand.jpg", image_is_example: true }).photo).toBeNull();
+  it("DB 에 사진이 없거나 예시 사진(다른 곳 사진)이면 웹에 있는 그 장소 사진으로, 웹에도 없으면 null", () => {
+    expect(placeFromApi({ ...HAMDEOK, image_url: null }).photo?.url).toBe("/coast/free/hamdeok.jpg");
+    expect(placeFromApi({ ...HAMDEOK, image_url: "/coast/free/example-sand.jpg", image_is_example: true }).photo?.url).toBe("/coast/free/hamdeok.jpg");
+    expect(placeFromApi({ ...HAMDEOK, id: "없는곳", image_url: null }).photo).toBeNull();
     expect(placeFromApi(HAMDEOK).photo?.url).toBe("/coast/free/hamdeok.jpg");
   });
 

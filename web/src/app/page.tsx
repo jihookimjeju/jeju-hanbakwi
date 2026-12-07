@@ -33,7 +33,16 @@ export default function HomePage() {
           <div className="absolute inset-0">
             <div className="mx-auto flex h-full max-w-6xl flex-col justify-center gap-4 px-4 text-white">
               <p className="text-sm font-semibold tracking-wide opacity-90">{COAST.title} · 제주 해안 관광 미리 보기</p>
-              <h1 className="max-w-2xl text-3xl font-extrabold leading-tight drop-shadow md:text-5xl">{BRAND.tagline}</h1>
+              <h1 className="max-w-2xl text-3xl font-extrabold leading-tight drop-shadow md:text-5xl">
+                {/* 쉼표 앞 · 뒤를 두 줄로: '제주 해안 미리 보기'가 어중간하게 꺾이지 않게 */}
+                {BRAND.tagline.split(", ").map((part, i, all) => (
+                  <span key={part} className="block">
+                    {/* '풍덩' 만 통통 튀게: globals.css 의 splash-word */}
+                    {part.split("풍덩").flatMap((chunk, k, arr) => [chunk, k < arr.length - 1 ? <span key={k} className="splash-word">풍덩</span> : null])}
+                    {i < all.length - 1 && ","}
+                  </span>
+                ))}
+              </h1>
               <p className="max-w-xl text-base opacity-95 drop-shadow md:text-lg">{BRAND.description}</p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link href="/coast" className="rounded-card bg-primary px-5 py-3 font-bold text-white hover:bg-primary-dark">

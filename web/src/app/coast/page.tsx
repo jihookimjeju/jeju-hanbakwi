@@ -81,7 +81,7 @@ function CoastMapView() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* 지도: 넓은 화면에서는 오른쪽에 붙어 따라옵니다 */}
         <div className="lg:order-2">
-          <div ref={detailRef} className="scroll-mt-4 space-y-4 lg:sticky lg:top-4">
+          <div ref={detailRef} className="scroll-mt-4 space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
             <CoastMap spots={list} selectedId={selectedId} onSelect={setSelectedId} />
             {selected ? (
               <article className="space-y-3 rounded-card border border-line bg-surface p-5">

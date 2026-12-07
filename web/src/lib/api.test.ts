@@ -21,7 +21,7 @@ describe("fetchCoastPlaces", () => {
     const { fetchCoastPlaces } = await loadApi("http://localhost:8000/");
     const places = await fetchCoastPlaces();
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/coast/spots"); // 끝의 / 는 하나로
-    expect(places[0]).toMatchObject({ id: "bomok", lon: 126.6, viewOnly: "일터예요", photo: null });
+    expect(places[0]).toMatchObject({ id: "bomok", lon: 126.6, viewOnly: "일터예요", photo: { url: "/coast/bomok.jpg" } }); // DB 에 사진이 없어 웹 사진으로 채움
   });
 
   it("서버가 오류를 돌려주면 오류를 던진다", async () => {

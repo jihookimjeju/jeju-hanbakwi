@@ -23,7 +23,7 @@ const JUMPS = [
   { href: "#night", label: "한치배 밤바다" },
   { href: "#tales", label: "제주 이야기" },
   { href: "#festivals", label: "바다 축제" },
-  { href: "#village", label: "마을 체험장" },
+  { href: "#village", label: "해양레저 체험장" },
 ];
 
 export default function StoryPage() {

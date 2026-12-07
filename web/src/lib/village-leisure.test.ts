@@ -72,7 +72,7 @@ describe("거리", () => {
     const list = [mk({ id: "far", lat: 33.5 }), mk({ id: "near2", lat: 33.4015 }), mk({ id: "near1", lat: 33.4005 })];
     expect(villageNear({ lat: 33.4, lon: 126.3 }, 2000, list).map((x) => x.place.id)).toEqual(["near1", "near2"]);
   });
-  it("월정리 해변 둘레에는 마을 체험장이 있고, 모르는 장소는 0", () => {
+  it("월정리 해변 둘레에는 해양레저 체험장이 있고, 모르는 장소는 0", () => {
     expect(villageCountNear("woljeong")).toBeGreaterThan(0);
     expect(villageCountNear("없는곳")).toBe(0);
   });
