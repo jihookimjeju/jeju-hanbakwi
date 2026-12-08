@@ -173,8 +173,8 @@ function CoastMapView() {
             <section key={g.area} className="space-y-2">
               <h2 className="flex items-center gap-2 font-bold">
                 <span className="grid size-6 place-items-center rounded-full bg-secondary text-xs text-white">{i + 1}</span>
-                {formatCoastSectionTitle(g.area, locale)}
-                <span className="text-sm font-normal text-muted">{formatSpotCount(g.spots.length, locale)}</span>
+                {formatCoastSectionTitle(g.area, lang)}
+                <span className="text-sm font-normal text-muted">{formatSpotCount(g.spots.length, lang)}</span>
               </h2>
               <ul className="space-y-2">
                 {g.spots.map((s) => (
@@ -192,7 +192,7 @@ function CoastMapView() {
                         <span className="block font-semibold">{s.name}</span>
                         <span className="block text-sm text-muted">{s.oneLine}</span>
                         <span className="mt-1 flex flex-wrap gap-1 text-xs">
-                          <span className="rounded-pill bg-mist px-2 py-0.5">{translateKind(s.kind, locale)}</span>
+                          <span className="rounded-pill bg-mist px-2 py-0.5">{translateKind(s.kind, lang)}</span>
                           {s.designated && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">지정 해수욕장</span>}
                           {s.plogging && <span className="rounded-pill bg-leaf/10 px-2 py-0.5 text-leaf">줍깅</span>}
                           {s.dolphin && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">🐬 돌고래</span>}
@@ -211,5 +211,6 @@ function CoastMapView() {
     </div>
   );
 }
+
 
 
