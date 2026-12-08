@@ -23,7 +23,13 @@ export type Feature =
   | "산방산" // 화순금모래: 해변 뒤로 솟은 큰 산
   | "몽돌 해안" // 알작지: 둥근 자갈이 깔린 물가
   | "해변 숲" // 하모: 모래밭 뒤 초록 나무
-  | "물놀이 터"; // 논짓물: 바닷가 돌계단 물놀이 터
+  | "물놀이 터" // 논짓물: 바닷가 돌계단 물놀이 터
+  | "방파제" // 등대 없이 길게 뻗은 둑 (종달 · 김녕항 · 애월항 · 보목)
+  | "여객선" // 성산포항 · 모슬포항의 큰 배
+  | "새연교" // 서귀포항: 새섬으로 이어지는 흰 돛 모양 다리
+  | "박수기정 절벽" // 대평포구 옆 높은 절벽
+  | "연북정" // 조천포구 옆 정자
+  | "차귀도"; // 자구내포구 앞바다의 바위섬
 
 /** 새로 더한 해안 장소(처음 16곳 이후)의 모습. 장소마다 사진을 눈으로 보고 눈에 띄는 것만 골랐어요. */
 export interface BeachLook {
@@ -41,6 +47,16 @@ const DEFAULT_LOOK: BeachLook = {
   sand: "#efe3c8",
   features: [],
   note: "제주 바닷가",
+};
+
+// 장소 사진 · 자료가 없어 따로 꾸미지 못한 곳은 지어내지 않고 장소 종류에 맞는 기본 풍경을 쓰고, 그렇다고 알려 줍니다(generic).
+const DEFAULT_PORT_LOOK: BeachLook = {
+  deep: "#1b7ea6",
+  shallow: "#5ab4c8",
+  sand: "#5a5a5e",
+  features: ["방파제", "고깃배"],
+  note: "이 포구는 사진 자료가 없어 포구 기본 모습(방파제 · 고깃배)으로 보여 줘요",
+  generic: true,
 };
 
 export const BEACH_LOOKS: Record<string, BeachLook> = {
@@ -70,6 +86,22 @@ export const BEACH_LOOKS: Record<string, BeachLook> = {
   nonjimul: { deep: "#26708f", shallow: "#5ea9b8", sand: "#8a8d8e", features: ["물놀이 터"], note: "바닷가 돌계단으로 내려가는 물놀이 터" },
   hwangwoochi: { deep: "#1e7aa8", shallow: "#5fb5c6", sand: "#4a4a4e", features: ["현무암 해안"], note: "검고 납작한 바위가 깔린 물가" },
   hamo: { deep: "#3a8fa8", shallow: "#8cc9c4", sand: "#d9b06f", features: ["해변 숲"], note: "누런 모래밭 뒤로 초록 나무가 이어진 해변" },
+  // ↓ 2026-12-08 더한 포구 15곳 — 각 포구 사진을 보고 정함. 사진에 안 보이는 것은 넣지 않았어요.
+  seongsanpo: { deep: "#2a87a8", shallow: "#6fb0c8", sand: "#8a8a8a", features: ["고깃배", "여객선"], note: "고깃배가 빽빽이 선 항구 · 큰 배" },
+  jongdal: { deep: "#1a96b0", shallow: "#7fdcc8", sand: "#6a6a66", features: ["방파제", "고깃배"], note: "맑은 물 · 방파제 사이 작은 항구" },
+  "gimnyeong-port": { deep: "#2a86b8", shallow: "#78b5d8", sand: "#5c5a58", features: ["방파제"], note: "잔잔한 물에 하늘이 비치는 마을 포구" },
+  jocheon: { deep: "#3a8ab0", shallow: "#8abcd0", sand: "#6e6a52", features: ["연북정"], note: "돌담과 풀밭 옆 정자 · 옛 포구" },
+  hwabuk: { deep: "#2a82b0", shallow: "#7ab4d4", sand: "#8e8a84", features: ["방파제 · 빨간 등대"], note: "넓은 방파제 끝의 빨간 등대" },
+  "aewol-port": { deep: "#1d5fa0", shallow: "#4f8fc4", sand: "#5a5a5e", features: ["방파제", "고깃배"], note: "짙푸른 물 · 작은 배가 선 항구" },
+  "hallim-port": { deep: "#3a7aa0", shallow: "#8aa8c0", sand: "#5a5a5e", features: ["방파제 · 빨간 등대"], note: "해 질 녘 방파제 끝의 빨간 등대" },
+  "chagwido-port": { deep: "#2c6e8f", shallow: "#8fb0b8", sand: "#4a4642", features: ["차귀도"], note: "앞바다에 바위섬이 늘어선 노을 포구" },
+  moseulpo: { deep: "#3a7fa6", shallow: "#8cb8d4", sand: "#7a7a7c", features: ["여객선"], note: "큰 배가 대는 부두" },
+  "hwasun-port": { deep: "#1a78b0", shallow: "#6fb4dc", sand: "#8a8a86", features: ["방파제 · 빨간 등대"], note: "테트라포드 위 빨간 등대" },
+  daepyeong: { deep: "#3a6a90", shallow: "#8a9ab0", sand: "#4e4a4c", features: ["박수기정 절벽"], note: "바다 곁에 병풍처럼 선 높은 절벽" },
+  beophwan: { deep: "#2a8ab8", shallow: "#7ac0e0", sand: "#9a9690", features: ["고깃배"], note: "알록달록한 고깃배가 줄지어 선 포구" },
+  "seogwipo-port": { deep: "#2a7a98", shallow: "#7aa8b8", sand: "#5a5a52", features: ["새연교", "고깃배"], note: "숲 사이 항구 · 멀리 흰 돛 모양 다리" },
+  bomok: { deep: "#1a6fa8", shallow: "#5fa6d0", sand: "#706c66", features: ["고깃배", "방파제"], note: "좁은 물길에 고깃배가 모인 포구" },
+  wimi: { deep: "#2a8cc0", shallow: "#78bce0", sand: "#8a8680", features: ["고깃배"], note: "부두를 따라 고깃배가 줄지은 어항" },
 };
 
 // 3D 풍경을 누르면 보여 줄 설명. 운항 시간 · 요금 · 개방 여부처럼 바뀌는 것은 적지 않았어요.
@@ -104,6 +136,12 @@ export const FEATURE_INFO: Record<Feature, FeatureInfo> = {
   "몽돌 해안": { name: "몽돌 해안", emoji: "🪨", what: "파도에 오래 닳아 둥글어진 돌(몽돌)이 깔린 물가예요. 파도가 밀려갈 때 돌 구르는 소리가 나요.", tip: "몽돌은 해변의 일부라 가져가지 않아요. 젖은 돌은 미끄러워요." },
   "해변 숲": { name: "해변 숲", emoji: "🌲", what: "모래밭 뒤로 초록 나무가 줄지어 서 있어요. 바닷바람과 모래를 막아 주는 숲으로 쓰이는 곳이 많아요.", tip: "숲과 풀은 모래를 붙잡아 줘요. 들어가 밟지 않아요." },
   "물놀이 터": { name: "바닷가 물놀이 터", emoji: "💧", what: "바닷가의 돌계단을 따라 물로 내려가는 물놀이 터예요. 땅에서 솟는 용천수가 바다와 만나는 곳이라고 알려져 있어요.", tip: "계단과 바위는 미끄러워요. 어린이는 어른과 함께, 이용 방법은 현장 안내를 따라요." },
+  방파제: { name: "방파제", emoji: "🧱", what: "파도를 막아 배를 지키는 길쭉한 둑이에요. 바깥쪽에는 큰 콘크리트 덩어리(테트라포드)를 쌓아 두기도 해요.", tip: "파도가 높은 날 방파제 위로 올라가지 않아요. 테트라포드 위는 더 위험해요." },
+  여객선: { name: "여객선", emoji: "🚢", what: "섬으로 사람을 태워 나르는 큰 배예요. 항구마다 가는 섬과 배 시간이 달라요.", tip: "배 시간 · 요금은 바뀌어요. 공식 안내에서 확인해요." },
+  새연교: { name: "새연교", emoji: "🌉", what: "서귀포항 앞 새섬으로 이어지는 다리예요. 돛을 닮은 높은 흰 탑이 서 있는 모습이 눈에 띄어요.", tip: "다리 위는 바닷바람이 세요. 사진은 안전한 자리에서 찍어요." },
+  "박수기정 절벽": { name: "박수기정", emoji: "🏔️", what: "대평포구 옆에 병풍처럼 서 있는 높은 절벽이에요. '박수'는 샘물, '기정'은 절벽을 뜻하는 제주어로 알려져 있어요.", tip: "절벽 아래는 돌이 떨어질 수 있어요. 정해진 길로 걸어요." },
+  연북정: { name: "연북정", emoji: "🏯", what: "조천포구 옆 바닷가에 서 있는 정자예요. 붉은 기둥과 기와지붕이 돌담 옆에서 눈에 띄어요.", tip: "옛 건물이라 올라가는 규칙은 현장 안내를 따라요." },
+  차귀도: { name: "차귀도", emoji: "🏝️", what: "자구내포구 앞바다에 떠 있는 무인도예요. 바위섬 몇 개가 나란히 이어진 모습이에요.", tip: "섬에 들어가는 배 · 허용 여부는 공식 안내로 확인해요." },
 };
 
 /** 3D 에서 풍경을 누르면 오는 id("scene:비양도")로 설명을 찾습니다 */
@@ -113,8 +151,9 @@ export function featureInfoById(id: string): FeatureInfo | null {
   return FEATURE_INFO[id.slice("scene:".length) as Feature] ?? null;
 }
 
-export function lookFor(spotId: string): BeachLook {
-  return BEACH_LOOKS[spotId] ?? DEFAULT_LOOK;
+/** 장소 id 의 모습. 모르는 장소는 종류에 맞는 기본 모습(포구는 방파제 · 고깃배), 그 밖에는 빈 바닷가 */
+export function lookFor(spotId: string, kind?: string): BeachLook {
+  return BEACH_LOOKS[spotId] ?? (kind === "포구" ? DEFAULT_PORT_LOOK : DEFAULT_LOOK);
 }
 
 /** 물가(z = 0)에서 먼바다로 갈수록 얕은 물 색 → 깊은 물 색. 0(물가) ~ 1(깊음) 사이 비율 */

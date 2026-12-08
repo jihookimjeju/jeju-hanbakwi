@@ -375,6 +375,67 @@ export function makeScenery(features: Feature[]): Scenery {
         add(water, 11, 0.12, -4.5);
         break;
       }
+      case "방파제": {
+        // 오른쪽으로 길게 뻗은 둑과 바깥쪽 테트라포드, 왼쪽의 짧은 둑 (등대 없이)
+        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 28), mat("#9ca3af")), 15, 0.4, -12);
+        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 12), mat("#9ca3af")), -16, 0.4, -5);
+        const armor = mat("#a8a29e", { roughness: 1 });
+        for (let i = 0; i < 12; i++) {
+          const t = tetrapod(armor);
+          t.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+          add(t, 16.9 + (i % 2) * 0.5, 0.2 + (i % 3) * 0.15, -1 - i * 2);
+        }
+        break;
+      }
+      case "여객선": {
+        // 큰 흰 배 (고깃배 모양을 키우고 파랑 줄)
+        const ferry = boat("#1d4e89");
+        ferry.scale.setScalar(2.2);
+        ferry.rotation.y = Math.PI / 2 - 0.2;
+        floaters.push(add(ferry, 12, 0, -10));
+        break;
+      }
+      case "새연교": {
+        // 먼 바다 쪽 낮은 다리 + 돛 모양의 흰 탑 (서귀포항 앞 새섬 다리)
+        add(new THREE.Mesh(new THREE.BoxGeometry(24, 0.5, 1.4), mat("#e5e7eb")), -22, 1.2, -26);
+        add(new THREE.Mesh(new THREE.ConeGeometry(0.8, 9, 4), mat("#f8fafc")), -22, 5, -26);
+        for (let i = -2; i <= 2; i++) {
+          const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 7, 4), mat("#f1f5f9"));
+          wire.rotation.z = i * 0.28;
+          add(wire, -22 + i * 2.2, 4.4, -26);
+        }
+        break;
+      }
+      case "박수기정 절벽": {
+        // 오른쪽 바닷가에 선 높고 긴 절벽 + 꼭대기의 초록
+        add(new THREE.Mesh(new THREE.BoxGeometry(8, 13, 26), mat("#8a5a3c", { roughness: 1 })), 26, 6, -16);
+        add(new THREE.Mesh(new THREE.BoxGeometry(8.4, 1.2, 26.4), mat("#4f7d43")), 26, 13.2, -16);
+        break;
+      }
+      case "연북정": {
+        // 왼쪽 풀밭 위의 정자: 붉은 기둥 네 개 + 기와지붕 + 낮은 돌담
+        const pavilion = new THREE.Group();
+        const red = mat("#b91c1c");
+        for (const [x, z] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) {
+          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3, 8), red);
+          pillar.position.set(x, 1.5, z);
+          pavilion.add(pillar);
+        }
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.4, 4), mat("#3f3f46"));
+        roof.position.y = 3.7;
+        roof.rotation.y = Math.PI / 4;
+        pavilion.add(roof);
+        add(pavilion, -12, 0, 0);
+        add(new THREE.Mesh(new THREE.BoxGeometry(14, 1, 0.8), mat("#3f3f46", { roughness: 1 })), -18, 0.5, -2.5);
+        break;
+      }
+      case "차귀도": {
+        // 먼바다의 바위섬 셋 (사진: 자구내포구에서 본 차귀도)
+        add(hill(5, 5, "#3f4a45"), -8, -0.5, -52);
+        add(hill(3, 4.2, "#3f4a45"), 3, -0.5, -55);
+        add(hill(2.4, 3.4, "#3f4a45"), 9, -0.5, -53);
+        break;
+      }
       case "용천수 노천탕": {
         // 돌담을 둥글게 두른 맑은 물 (해변 왼쪽 모래밭)
         const pool = new THREE.Group();

@@ -26,6 +26,27 @@ describe("해변마다 다른 모습", () => {
     expect(lookFor("hamo").sand).not.toBe(lookFor("samyang").sand);
   });
 
+  it("장소 40곳 모두 모습이 있고, 포구마다 사진을 본 특징(등대 · 배 · 방파제 · 절벽 등)이 있다", () => {
+    for (const s of COAST_SPOTS) {
+      expect(BEACH_LOOKS[s.id], s.id).toBeDefined();
+      expect(BEACH_LOOKS[s.id].generic, s.id).toBeUndefined(); // 모두 사진을 보고 꾸민 곳
+    }
+    for (const s of COAST_SPOTS.filter((x) => x.kind === "포구")) {
+      expect(BEACH_LOOKS[s.id].features.length, s.id).toBeGreaterThan(0);
+    }
+    expect(lookFor("daepyeong").features).toContain("박수기정 절벽");
+    expect(lookFor("seogwipo-port").features).toContain("새연교");
+    expect(lookFor("hallim-port").features).toContain("방파제 · 빨간 등대");
+  });
+
+  it("사진 자료가 없는 새 포구는 지어내지 않고 포구 기본 모습 + '기본 모습' 표시(generic)", () => {
+    const look = lookFor("새포구", "포구");
+    expect(look.features).toEqual(["방파제", "고깃배"]);
+    expect(look.generic).toBe(true);
+    expect(look.note).toContain("기본 모습");
+    expect(lookFor("새해변", "해변").features).toEqual([]); // 해변은 풍경을 지어내지 않음
+  });
+
   it("해변마다 모습이 서로 달라 보인다 (물빛 · 모래 · 풍경 조합이 겹치지 않음)", () => {
     const keys = Object.values(BEACH_LOOKS).map((l) => `${l.shallow}|${l.sand}|${l.features.join(",")}`);
     expect(new Set(keys).size).toBe(keys.length);
