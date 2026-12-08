@@ -2,6 +2,9 @@
 
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { localizePlace, translateArea, translateKind, translateTab, formatCoastSectionTitle, formatSpotCount } from "@/i18n/spotI18n";
+
+
+
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
 // 장소를 고르면 아래에 소개 · 돌고래 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
 // 장소 데이터는 서버(GET /coast/spots)에서 받고, 서버에 닿지 못하면 웹 샘플로 대신합니다. (hooks/useCoastPlaces)
@@ -24,6 +27,9 @@ import type { Area } from "@/lib/coast-data";
 import { placeById } from "@/lib/coast-place";
 import { DOLPHIN_RULE, linksFor } from "@/lib/spot-links";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
+
+
+
 const TABS: SpotTab[] = ["전체", "해수욕장", "플로깅", "포구", "돌고래"];
 // 주소의 ?spot=장소 를 읽으려면(useSearchParams) Suspense 로 감싸야 해요 (Next.js 안내)
 export default function CoastMapPage() {
@@ -201,5 +207,7 @@ function CoastMapView() {
     </div>
   );
 }
+
+
 
 
