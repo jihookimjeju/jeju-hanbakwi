@@ -41,15 +41,16 @@ function lighthouse(color: string, height = 5) {
  */
 function boat(trim: string) {
   const g = new THREE.Group();
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 3.2), mat(trim));
+  // 깜빡임(z-fighting) 방지: 서로 겹친 면이 같은 자리에 놓이지 않게 아랫배는 조금 짧게, 뱃머리는 몸통 안쪽에서 시작해요.
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 3.1), mat(trim));
   lower.position.y = -0.05;
   const upper = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 3.2), mat("#f1ede4"));
   upper.position.y = 0.32;
-  // 뱃머리: 앞쪽으로 좁아지는 삼각기둥
-  const bowShape = new THREE.Shape([new THREE.Vector2(-0.8, 0), new THREE.Vector2(0.8, 0), new THREE.Vector2(0, 1.1)]);
-  const bow = new THREE.Mesh(new THREE.ExtrudeGeometry(bowShape, { depth: 0.75, bevelEnabled: false }), mat("#f1ede4"));
-  bow.rotation.x = -Math.PI / 2;
-  bow.position.set(0, -0.2, 1.6);
+  // 뱃머리: 앞(+z)쪽으로 좁아지는 삼각기둥. rotation.x = +90° 라야 뾰족한 끝이 앞을 봐요.
+  const bowShape = new THREE.Shape([new THREE.Vector2(-0.78, 0), new THREE.Vector2(0.78, 0), new THREE.Vector2(0, 1.1)]);
+  const bow = new THREE.Mesh(new THREE.ExtrudeGeometry(bowShape, { depth: 0.7, bevelEnabled: false }), mat("#ebe6da"));
+  bow.rotation.x = Math.PI / 2;
+  bow.position.set(0, 0.5, 1.55);
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.85, 1.0), mat("#f5f1e8"));
   cabin.position.set(0, 0.95, -0.5);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1), mat("#9fd3c7"));
