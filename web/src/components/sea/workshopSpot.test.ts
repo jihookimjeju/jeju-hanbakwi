@@ -8,7 +8,7 @@ import { makeScenery } from "./scenery";
 import { chooseWorkshopSpot, TRASH_AREA, WORKSHOP_SIZE, workshopObstacles } from "./workshopSpot";
 
 function setup(spotId: string) {
-  const scenery = makeScenery(BEACH_LOOKS[spotId].features);
+  const scenery = makeScenery(BEACH_LOOKS[spotId].features, BEACH_LOOKS[spotId].variant ?? 0);
   const bulteok = makeBulteok();
   bulteok.group.position.set(7, 0, 7.5); // SeaScene 과 같은 자리
   return { scenery, bulteok };

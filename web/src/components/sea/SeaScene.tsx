@@ -423,7 +423,7 @@ export function SeaScene(props: Props) {
       scenery.group.traverse((o) => {
         if (o instanceof THREE.Mesh) o.geometry.dispose(); // 버린 풍경의 도형 메모리 돌려주기
       });
-      scenery = makeScenery(next.features);
+      scenery = makeScenery(next.features, next.variant ?? 0);
       land.add(scenery.group);
       placeWorkshop(); // 새 풍경과 겹치지 않게 공방 좌판 자리 다시 고르기
       applyLook();

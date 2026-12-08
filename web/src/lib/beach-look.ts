@@ -29,7 +29,11 @@ export type Feature =
   | "새연교" // 서귀포항: 새섬으로 이어지는 흰 돛 모양 다리
   | "박수기정 절벽" // 대평포구 옆 높은 절벽
   | "연북정" // 조천포구 옆 정자
-  | "차귀도"; // 자구내포구 앞바다의 바위섬
+  | "차귀도" // 자구내포구 앞바다의 바위섬
+  | "지미봉" // 종달항 가까운 오름
+  | "범섬" // 법환포구 앞바다의 섬
+  | "섶섬" // 보목포구 앞바다의 작은 섬
+  | "한라산"; // 위미항 멀리 보이는 큰 산
 
 /** 새로 더한 해안 장소(처음 16곳 이후)의 모습. 장소마다 사진을 눈으로 보고 눈에 띄는 것만 골랐어요. */
 export interface BeachLook {
@@ -38,6 +42,7 @@ export interface BeachLook {
   sand: string; // 모래 · 바닥 색
   features: Feature[];
   note: string; // 화면에 보여 줄 한 줄 특징
+  variant?: number; // 같은 풍경 부품을 좌우 · 방파제 길이 · 배 수와 색으로 다르게 배치하는 구도 번호
   generic?: boolean; // 그 장소의 사진 · 자료가 없어 장소 종류에 맞춰 둔 기본 풍경인가
 }
 
@@ -87,21 +92,21 @@ export const BEACH_LOOKS: Record<string, BeachLook> = {
   hwangwoochi: { deep: "#1e7aa8", shallow: "#5fb5c6", sand: "#4a4a4e", features: ["현무암 해안"], note: "검고 납작한 바위가 깔린 물가" },
   hamo: { deep: "#3a8fa8", shallow: "#8cc9c4", sand: "#d9b06f", features: ["해변 숲"], note: "누런 모래밭 뒤로 초록 나무가 이어진 해변" },
   // ↓ 2026-12-08 더한 포구 15곳 — 각 포구 사진을 보고 정함. 사진에 안 보이는 것은 넣지 않았어요.
-  seongsanpo: { deep: "#2a87a8", shallow: "#6fb0c8", sand: "#8a8a8a", features: ["고깃배", "여객선"], note: "고깃배가 빽빽이 선 항구 · 큰 배" },
-  jongdal: { deep: "#1a96b0", shallow: "#7fdcc8", sand: "#6a6a66", features: ["방파제", "고깃배"], note: "맑은 물 · 방파제 사이 작은 항구" },
-  "gimnyeong-port": { deep: "#2a86b8", shallow: "#78b5d8", sand: "#5c5a58", features: ["방파제"], note: "잔잔한 물에 하늘이 비치는 마을 포구" },
-  jocheon: { deep: "#3a8ab0", shallow: "#8abcd0", sand: "#6e6a52", features: ["연북정"], note: "돌담과 풀밭 옆 정자 · 옛 포구" },
-  hwabuk: { deep: "#2a82b0", shallow: "#7ab4d4", sand: "#8e8a84", features: ["방파제 · 빨간 등대"], note: "넓은 방파제 끝의 빨간 등대" },
-  "aewol-port": { deep: "#1d5fa0", shallow: "#4f8fc4", sand: "#5a5a5e", features: ["방파제", "고깃배"], note: "짙푸른 물 · 작은 배가 선 항구" },
-  "hallim-port": { deep: "#3a7aa0", shallow: "#8aa8c0", sand: "#5a5a5e", features: ["방파제 · 빨간 등대"], note: "해 질 녘 방파제 끝의 빨간 등대" },
-  "chagwido-port": { deep: "#2c6e8f", shallow: "#8fb0b8", sand: "#4a4642", features: ["차귀도"], note: "앞바다에 바위섬이 늘어선 노을 포구" },
-  moseulpo: { deep: "#3a7fa6", shallow: "#8cb8d4", sand: "#7a7a7c", features: ["여객선"], note: "큰 배가 대는 부두" },
-  "hwasun-port": { deep: "#1a78b0", shallow: "#6fb4dc", sand: "#8a8a86", features: ["방파제 · 빨간 등대"], note: "테트라포드 위 빨간 등대" },
-  daepyeong: { deep: "#3a6a90", shallow: "#8a9ab0", sand: "#4e4a4c", features: ["박수기정 절벽"], note: "바다 곁에 병풍처럼 선 높은 절벽" },
-  beophwan: { deep: "#2a8ab8", shallow: "#7ac0e0", sand: "#9a9690", features: ["고깃배"], note: "알록달록한 고깃배가 줄지어 선 포구" },
-  "seogwipo-port": { deep: "#2a7a98", shallow: "#7aa8b8", sand: "#5a5a52", features: ["새연교", "고깃배"], note: "숲 사이 항구 · 멀리 흰 돛 모양 다리" },
-  bomok: { deep: "#1a6fa8", shallow: "#5fa6d0", sand: "#706c66", features: ["고깃배", "방파제"], note: "좁은 물길에 고깃배가 모인 포구" },
-  wimi: { deep: "#2a8cc0", shallow: "#78bce0", sand: "#8a8680", features: ["고깃배"], note: "부두를 따라 고깃배가 줄지은 어항" },
+  seongsanpo: { deep: "#2a87a8", shallow: "#6fb0c8", sand: "#8a8a8a", variant: 0, features: ["고깃배", "여객선", "성산일출봉"], note: "고깃배가 빽빽이 선 항구 · 큰 배" },
+  jongdal: { deep: "#1a96b0", shallow: "#7fdcc8", sand: "#6a6a66", variant: 1, features: ["방파제", "고깃배", "지미봉"], note: "맑은 물 · 방파제 사이 작은 항구" },
+  "gimnyeong-port": { deep: "#2a86b8", shallow: "#78b5d8", sand: "#5c5a58", variant: 2, features: ["방파제"], note: "잔잔한 물에 하늘이 비치는 마을 포구" },
+  jocheon: { deep: "#3a8ab0", shallow: "#8abcd0", sand: "#6e6a52", variant: 3, features: ["연북정"], note: "돌담과 풀밭 옆 정자 · 옛 포구" },
+  hwabuk: { deep: "#2a82b0", shallow: "#7ab4d4", sand: "#8e8a84", variant: 4, features: ["방파제 · 빨간 등대"], note: "넓은 방파제 끝의 빨간 등대" },
+  "aewol-port": { deep: "#1d5fa0", shallow: "#4f8fc4", sand: "#5a5a5e", variant: 5, features: ["방파제", "고깃배"], note: "짙푸른 물 · 작은 배가 선 항구" },
+  "hallim-port": { deep: "#3a7aa0", shallow: "#8aa8c0", sand: "#5a5a5e", variant: 6, features: ["방파제 · 빨간 등대", "비양도"], note: "해 질 녘 방파제 끝의 빨간 등대" },
+  "chagwido-port": { deep: "#2c6e8f", shallow: "#8fb0b8", sand: "#4a4642", variant: 7, features: ["차귀도"], note: "앞바다에 바위섬이 늘어선 노을 포구" },
+  moseulpo: { deep: "#3a7fa6", shallow: "#8cb8d4", sand: "#7a7a7c", variant: 8, features: ["여객선", "방파제"], note: "큰 배가 대는 부두" },
+  "hwasun-port": { deep: "#1a78b0", shallow: "#6fb4dc", sand: "#8a8a86", variant: 9, features: ["방파제 · 빨간 등대", "산방산"], note: "테트라포드 위 빨간 등대" },
+  daepyeong: { deep: "#3a6a90", shallow: "#8a9ab0", sand: "#4e4a4c", variant: 10, features: ["박수기정 절벽"], note: "바다 곁에 병풍처럼 선 높은 절벽" },
+  beophwan: { deep: "#2a8ab8", shallow: "#7ac0e0", sand: "#9a9690", variant: 11, features: ["고깃배", "범섬"], note: "알록달록한 고깃배가 줄지어 선 포구" },
+  "seogwipo-port": { deep: "#2a7a98", shallow: "#7aa8b8", sand: "#5a5a52", variant: 12, features: ["새연교", "고깃배"], note: "숲 사이 항구 · 멀리 흰 돛 모양 다리" },
+  bomok: { deep: "#1a6fa8", shallow: "#5fa6d0", sand: "#706c66", variant: 13, features: ["고깃배", "방파제", "섶섬"], note: "좁은 물길에 고깃배가 모인 포구" },
+  wimi: { deep: "#2a8cc0", shallow: "#78bce0", sand: "#8a8680", variant: 14, features: ["고깃배", "한라산"], note: "부두를 따라 고깃배가 줄지은 어항" },
 };
 
 // 3D 풍경을 누르면 보여 줄 설명. 운항 시간 · 요금 · 개방 여부처럼 바뀌는 것은 적지 않았어요.
@@ -141,6 +146,10 @@ export const FEATURE_INFO: Record<Feature, FeatureInfo> = {
   새연교: { name: "새연교", emoji: "🌉", what: "서귀포항 앞 새섬으로 이어지는 다리예요. 돛을 닮은 높은 흰 탑이 서 있는 모습이 눈에 띄어요.", tip: "다리 위는 바닷바람이 세요. 사진은 안전한 자리에서 찍어요." },
   "박수기정 절벽": { name: "박수기정", emoji: "🏔️", what: "대평포구 옆에 병풍처럼 서 있는 높은 절벽이에요. '박수'는 샘물, '기정'은 절벽을 뜻하는 제주어로 알려져 있어요.", tip: "절벽 아래는 돌이 떨어질 수 있어요. 정해진 길로 걸어요." },
   연북정: { name: "연북정", emoji: "🏯", what: "조천포구 옆 바닷가에 서 있는 정자예요. 붉은 기둥과 기와지붕이 돌담 옆에서 눈에 띄어요.", tip: "옛 건물이라 올라가는 규칙은 현장 안내를 따라요." },
+  지미봉: { name: "지미봉", emoji: "⛰️", what: "종달리 바닷가에 솟은 작은 오름이에요. 종달항 가까이에서 올려다보여요.", tip: "오르는 길 · 개방 여부는 공식 안내로 확인해요." },
+  범섬: { name: "범섬", emoji: "🏝️", what: "법환포구 앞바다에 떠 있는 섬이에요. 포구에서 마주 보여요.", tip: "섬에 들어가는 배 · 허용 여부는 공식 안내로 확인해요." },
+  섶섬: { name: "섶섬", emoji: "🏝️", what: "보목포구 앞바다에 마주 보이는 작은 섬이에요. 초록 숲이 덮여 있어요.", tip: "포구에서 바라보기만 해요. 들어가는 방법은 공식 안내로 확인해요." },
+  한라산: { name: "한라산", emoji: "🏔️", what: "제주 한가운데 솟은 가장 높은 산이에요. 바닷가 어디서나 멀리 보이는 곳이 많아요.", tip: "맑은 날 바다 건너 멀리 바라봐요. 오르는 길은 공식 안내로 확인해요." },
   차귀도: { name: "차귀도", emoji: "🏝️", what: "자구내포구 앞바다에 떠 있는 무인도예요. 바위섬 몇 개가 나란히 이어진 모습이에요.", tip: "섬에 들어가는 배 · 허용 여부는 공식 안내로 확인해요." },
 };
 

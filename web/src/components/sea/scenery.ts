@@ -160,10 +160,15 @@ export interface Scenery {
 }
 
 /** features 목록대로 풍경을 만듭니다. 해변을 바꾸면 통째로 새로 만듭니다. */
-export function makeScenery(features: Feature[]): Scenery {
+export function makeScenery(features: Feature[], variant = 0): Scenery {
   const group = new THREE.Group();
   const floaters: THREE.Object3D[] = [];
-  const rand = seeded(7);
+  const rand = seeded(7 + variant * 13);
+  // 같은 풍경 부품이라도 포구마다 구도가 달라 보이게: 좌우 뒤집기 · 방파제 길이 · 배 수와 색을 구도 번호(variant)로 바꿉니다
+  const sx = variant % 2 === 1 ? -1 : 1;
+  const wallLen = 20 + (variant % 3) * 4;
+  const boatPalette = ["#2f6b5a", "#1d4e89", "#3f7d4f", "#b45309", "#7c3aed", "#0e7490"];
+  const boatCount = 2 + (variant % 3);
   // 풍경 하나마다 묶음(part)을 만들고 이름표 id 를 붙여, 어느 조각을 눌러도 무엇인지 알 수 있게 합니다
   let part = group;
   const add = (obj: THREE.Object3D, x: number, y: number, z: number) => {
@@ -288,31 +293,31 @@ export function makeScenery(features: Feature[]): Scenery {
         break;
       }
       case "방파제 · 빨간 등대": {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 26), mat("#9ca3af"));
-        add(wall, 15, 0.4, -12);
-        add(lighthouse("#dc2626", 4), 15, 1.1, -25);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, wallLen), mat("#9ca3af"));
+        add(wall, 15 * sx, 0.4, -wallLen / 2 + 1);
+        add(lighthouse("#dc2626", 4), 15 * sx, 1.1, -wallLen + 1);
         // 반대편 짧은 방파제의 하얀 등대
         const wall2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 12), mat("#9ca3af"));
-        add(wall2, -16, 0.4, -5);
-        add(lighthouse("#f8fafc", 3.5), -16, 1.1, -11);
+        add(wall2, -16 * sx, 0.4, -5);
+        add(lighthouse("#f8fafc", 3.5), -16 * sx, 1.1, -11);
         // 방파제 바깥쪽(바다 쪽)에 줄지어 쌓인 테트라포드 (예시 이미지 '포구'처럼)
         const tetraMat = mat("#a8a29e", { roughness: 1 });
         for (let i = 0; i < 14; i++) {
           const t = tetrapod(tetraMat);
           t.rotation.set(rand() * 3, rand() * 3, rand() * 3);
-          add(t, 16.9 + (i % 2) * 0.5, 0.2 + (i % 3) * 0.15, -1 - i * 1.8);
+          add(t, (16.9 + (i % 2) * 0.5) * sx, 0.2 + (i % 3) * 0.15, -1 - i * 1.8);
         }
         // 안쪽 부두의 쇠말뚝 (배를 묶는 곳)
-        [-3, -7, -11].forEach((z) => add(bollard(), 13.6, 1.1, z));
+        [-3, -7, -11].forEach((z) => add(bollard(), 13.6 * sx, 1.1, z));
         break;
       }
       case "고깃배": {
         // 아랫배 색만 조금씩 다른 제주 고깃배 셋 (초록이 가장 흔한 모습)
-        (["#2f6b5a", "#1d4e89", "#3f7d4f"] as const).forEach((c, i) => {
-          const b = add(boat(c), 11 - i * 2.2, 0, -5 - i * 3.5);
-          b.rotation.y = 0.15 * i;
+        for (let i = 0; i < boatCount; i++) {
+          const b = add(boat(boatPalette[(variant + i) % boatPalette.length]), (11 - i * 2.2) * sx, 0, -5 - i * 3.5);
+          b.rotation.y = 0.15 * i * sx;
           floaters.push(b);
-        });
+        }
         break;
       }
       case "무지개 해안도로": {
@@ -377,13 +382,13 @@ export function makeScenery(features: Feature[]): Scenery {
       }
       case "방파제": {
         // 오른쪽으로 길게 뻗은 둑과 바깥쪽 테트라포드, 왼쪽의 짧은 둑 (등대 없이)
-        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 28), mat("#9ca3af")), 15, 0.4, -12);
-        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 12), mat("#9ca3af")), -16, 0.4, -5);
+        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, wallLen + 4), mat("#9ca3af")), 15 * sx, 0.4, -(wallLen + 4) / 2 + 2);
+        add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 12), mat("#9ca3af")), -16 * sx, 0.4, -5);
         const armor = mat("#a8a29e", { roughness: 1 });
         for (let i = 0; i < 12; i++) {
           const t = tetrapod(armor);
           t.rotation.set(rand() * 3, rand() * 3, rand() * 3);
-          add(t, 16.9 + (i % 2) * 0.5, 0.2 + (i % 3) * 0.15, -1 - i * 2);
+          add(t, (16.9 + (i % 2) * 0.5) * sx, 0.2 + (i % 3) * 0.15, -1 - i * 2);
         }
         break;
       }
@@ -392,7 +397,7 @@ export function makeScenery(features: Feature[]): Scenery {
         const ferry = boat("#1d4e89");
         ferry.scale.setScalar(2.2);
         ferry.rotation.y = Math.PI / 2 - 0.2;
-        floaters.push(add(ferry, 12, 0, -10));
+        floaters.push(add(ferry, 12 * sx, 0, -10));
         break;
       }
       case "새연교": {
@@ -434,6 +439,27 @@ export function makeScenery(features: Feature[]): Scenery {
         add(hill(5, 5, "#3f4a45"), -8, -0.5, -52);
         add(hill(3, 4.2, "#3f4a45"), 3, -0.5, -55);
         add(hill(2.4, 3.4, "#3f4a45"), 9, -0.5, -53);
+        break;
+      }
+      case "지미봉": {
+        // 종달항 가까운 바닷가 오름 (왼쪽 뒤)
+        add(hill(8, 6, "#6b9a4e"), -26, 0, -8);
+        break;
+      }
+      case "범섬": {
+        // 법환포구 앞바다의 섬: 바위 + 풀 얹은 꼭대기
+        add(hill(6, 5, "#4a4f45"), 14, -0.5, -46);
+        add(hill(4.2, 2, "#6b9a4e"), 14, 3.2, -46);
+        break;
+      }
+      case "섶섬": {
+        // 보목포구 앞바다의 작은 섬 (숲 덮인 초록)
+        add(hill(5, 4, "#3f7d3a"), -12, -0.5, -44);
+        break;
+      }
+      case "한라산": {
+        // 아주 멀리 낮고 넓게 솟은 큰 산 (흐린 푸른 빛)
+        add(hill(48, 14, "#7a9aa8"), 6, 0, -95);
         break;
       }
       case "용천수 노천탕": {
