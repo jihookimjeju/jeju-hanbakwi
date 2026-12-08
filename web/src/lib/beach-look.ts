@@ -19,14 +19,20 @@ export type Feature =
   | "무지개 해안도로" // 도두: 알록달록 해안 방호벽
   | "도두봉" // 도두 뒤 작은 오름
   | "곶 · 하얀 등대" // 섭지코지: 바다로 뻗은 언덕 위 등대
-  | "용천수 노천탕"; // 곽지: 돌담 두른 용천수
+  | "용천수 노천탕" // 곽지: 돌담 두른 용천수
+  | "산방산" // 화순금모래: 해변 뒤로 솟은 큰 산
+  | "몽돌 해안" // 알작지: 둥근 자갈이 깔린 물가
+  | "해변 숲" // 하모: 모래밭 뒤 초록 나무
+  | "물놀이 터"; // 논짓물: 바닷가 돌계단 물놀이 터
 
+/** 새로 더한 해안 장소(처음 16곳 이후)의 모습. 장소마다 사진을 눈으로 보고 눈에 띄는 것만 골랐어요. */
 export interface BeachLook {
   deep: string; // 먼바다 색
   shallow: string; // 물가 얕은 물 색
   sand: string; // 모래 · 바닥 색
   features: Feature[];
   note: string; // 화면에 보여 줄 한 줄 특징
+  generic?: boolean; // 그 장소의 사진 · 자료가 없어 장소 종류에 맞춰 둔 기본 풍경인가
 }
 
 const DEFAULT_LOOK: BeachLook = {
@@ -54,6 +60,16 @@ export const BEACH_LOOKS: Record<string, BeachLook> = {
   samyang: { deep: "#1a86aa", shallow: "#6cc8cc", sand: "#3a3634", features: ["현무암 해안"], note: "검은 모래 해변" },
   seopjikoji: { deep: "#1a7fa8", shallow: "#62c2c8", sand: "#6b6256", features: ["곶 · 하얀 등대", "현무암 해안", "성산일출봉"], note: "바다로 뻗은 언덕과 하얀 등대" },
   geumneung: { deep: "#18a8a2", shallow: "#9af2dc", sand: "#fbf5e6", features: ["비양도", "파라솔"], note: "얕고 잔잔한 물빛 · 앞바다 비양도" },
+  // ↓ 2026-12-08 더한 해변 9곳 — 각 장소 사진(public/coast)을 보고 정함. 사진에 안 보이는 것은 넣지 않았어요.
+  sinyang: { deep: "#3f8aa8", shallow: "#8fb7c4", sand: "#cdb892", features: ["현무암 해안"], note: "잿빛 도는 얕은 물과 갈색 모래, 해안 풀숲" },
+  hwasun: { deep: "#1a86a6", shallow: "#6fc3cf", sand: "#c8a06a", features: ["산방산"], note: "황금빛 모래 뒤로 솟은 산방산" },
+  sehwa: { deep: "#1a9ac0", shallow: "#7fe6d8", sand: "#f1e8d4", features: ["현무암 해안"], note: "옥빛 물과 검은 현무암" },
+  hado: { deep: "#1c8fa8", shallow: "#7fd6c6", sand: "#e6d8b8", features: ["현무암 해안"], note: "잔잔하고 얕은 옥빛 물" },
+  "udo-seobin": { deep: "#2a9fb8", shallow: "#8fe3dc", sand: "#ddd0b4", features: [], note: "연한 모래 위로 부서지는 옥빛 파도" },
+  naedo: { deep: "#3d7f9a", shallow: "#7fb2c2", sand: "#6b6a68", features: ["몽돌 해안", "현무암 해안"], note: "둥근 몽돌이 깔린 회색 물가" },
+  nonjimul: { deep: "#26708f", shallow: "#5ea9b8", sand: "#8a8d8e", features: ["물놀이 터"], note: "바닷가 돌계단으로 내려가는 물놀이 터" },
+  hwangwoochi: { deep: "#1e7aa8", shallow: "#5fb5c6", sand: "#4a4a4e", features: ["현무암 해안"], note: "검고 납작한 바위가 깔린 물가" },
+  hamo: { deep: "#3a8fa8", shallow: "#8cc9c4", sand: "#d9b06f", features: ["해변 숲"], note: "누런 모래밭 뒤로 초록 나무가 이어진 해변" },
 };
 
 // 3D 풍경을 누르면 보여 줄 설명. 운항 시간 · 요금 · 개방 여부처럼 바뀌는 것은 적지 않았어요.
@@ -84,6 +100,10 @@ export const FEATURE_INFO: Record<Feature, FeatureInfo> = {
   "무지개 해안도로": { name: "무지개 해안도로", emoji: "🌈", what: "도두 바닷가 도로의 방호벽을 무지개색으로 칠해 놓은 곳이에요. 바다와 함께 사진을 찍는 명소예요.", tip: "차가 다니는 길이에요. 사진은 인도에서 안전하게 찍어요." },
   "곶 · 하얀 등대": { name: "섭지코지와 등대", emoji: "🗼", what: "바다 쪽으로 길게 뻗은 땅(곶)이에요. 언덕 위 하얀 등대에 오르면 바다 건너 성산일출봉이 보여요.", tip: "바닷가 바위 끝은 바람이 세요. 산책로를 따라 걸어요." },
   "용천수 노천탕": { name: "곽지 용천수 노천탕", emoji: "💧", what: "한라산에 내린 빗물이 땅속을 흘러 바닷가에서 솟아나는 물(용천수)을 돌담으로 둘러 만든 노천탕이에요. 여름에도 물이 차가워요.", tip: "여는 기간 · 이용 방법은 현장 안내를 따라요." },
+  산방산: { name: "산방산", emoji: "⛰️", what: "종을 엎어 놓은 모양의 큰 산이에요. 화순 · 사계 바닷가 어디서든 눈에 띄는 제주 남서쪽의 상징이에요.", tip: "해변에서 바라보기만 해요. 오르는 길 · 시간은 공식 안내로 확인해요." },
+  "몽돌 해안": { name: "몽돌 해안", emoji: "🪨", what: "파도에 오래 닳아 둥글어진 돌(몽돌)이 깔린 물가예요. 파도가 밀려갈 때 돌 구르는 소리가 나요.", tip: "몽돌은 해변의 일부라 가져가지 않아요. 젖은 돌은 미끄러워요." },
+  "해변 숲": { name: "해변 숲", emoji: "🌲", what: "모래밭 뒤로 초록 나무가 줄지어 서 있어요. 바닷바람과 모래를 막아 주는 숲으로 쓰이는 곳이 많아요.", tip: "숲과 풀은 모래를 붙잡아 줘요. 들어가 밟지 않아요." },
+  "물놀이 터": { name: "바닷가 물놀이 터", emoji: "💧", what: "바닷가의 돌계단을 따라 물로 내려가는 물놀이 터예요. 땅에서 솟는 용천수가 바다와 만나는 곳이라고 알려져 있어요.", tip: "계단과 바위는 미끄러워요. 어린이는 어른과 함께, 이용 방법은 현장 안내를 따라요." },
 };
 
 /** 3D 에서 풍경을 누르면 오는 id("scene:비양도")로 설명을 찾습니다 */

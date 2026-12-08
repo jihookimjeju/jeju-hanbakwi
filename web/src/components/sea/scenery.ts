@@ -332,6 +332,49 @@ export function makeScenery(features: Feature[]): Scenery {
         add(lighthouse("#f8fafc", 4), 23, 4.4, -20);
         break;
       }
+      case "산방산": {
+        // 해변 뒤 먼 곳에 홀로 솟은 산 (사진: 화순금모래해수욕장에서 본 산방산)
+        add(sanbangsan(), -30, 0, -46);
+        break;
+      }
+      case "몽돌 해안": {
+        // 물가에 깔린 둥근 회색 돌 (납작한 공)
+        const grays = ["#8b8a88", "#6f6e6c", "#a3a19d", "#5f5e5c"];
+        for (let i = 0; i < 40; i++) {
+          const r = 0.25 + rand() * 0.35;
+          const stone = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat(grays[i % grays.length]));
+          stone.scale.y = 0.6;
+          add(stone, -26 + rand() * 52, r * 0.3, -1.5 + rand() * 4.5);
+        }
+        break;
+      }
+      case "해변 숲": {
+        // 모래밭 양옆 가장자리에 줄지어 선 초록 나무 (카메라 뒤쪽에 두면 안 보여서 옆으로)
+        const leaf = mat("#3f7d3a");
+        const trunk = mat("#5b4636");
+        for (let i = 0; i < 14; i++) {
+          const tree = new THREE.Group();
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 1.6, 6), trunk);
+          t.position.y = 0.8;
+          const top = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 + rand() * 0.7), leaf);
+          top.position.y = 2.4;
+          tree.add(t, top);
+          const side = i % 2 === 0 ? -1 : 1;
+          add(tree, side * (15 + (i >> 1) * 2.2 + rand()), 0, 1 + (i >> 1) * 1.8 + rand());
+        }
+        break;
+      }
+      case "물놀이 터": {
+        // 바닷가로 내려가는 콘크리트 돌계단 + 아래 맑은 물 (오른쪽 물가)
+        const concrete = mat("#9ca3a8", { flatShading: false });
+        for (let i = 0; i < 4; i++) {
+          const step = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 3), concrete);
+          add(step, 11, 0.2 + (3 - i) * 0.35, 3 - i * 1.6); // 물 쪽으로 갈수록 낮아지는 계단
+        }
+        const water = new THREE.Mesh(new THREE.BoxGeometry(7, 0.1, 5), mat("#7dd3fc", { flatShading: false, emissive: "#38bdf8", emissiveIntensity: 0.15 }));
+        add(water, 11, 0.12, -4.5);
+        break;
+      }
       case "용천수 노천탕": {
         // 돌담을 둥글게 두른 맑은 물 (해변 왼쪽 모래밭)
         const pool = new THREE.Group();

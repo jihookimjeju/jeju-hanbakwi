@@ -17,6 +17,15 @@ describe("해변마다 다른 모습", () => {
     }
   });
 
+  it("해변(kind 해변) 장소는 모두 장소에 맞춘 모습이 있다 — 처음 16곳 이후 더한 9곳 포함", () => {
+    for (const s of COAST_SPOTS.filter((x) => x.kind === "해변")) {
+      expect(BEACH_LOOKS[s.id], s.id).toBeDefined();
+    }
+    expect(lookFor("hwasun").features).toEqual(["산방산"]); // 사진에 산방산만 보임(형제섬은 없음)
+    expect(lookFor("naedo").features).toContain("몽돌 해안");
+    expect(lookFor("hamo").sand).not.toBe(lookFor("samyang").sand);
+  });
+
   it("해변마다 모습이 서로 달라 보인다 (물빛 · 모래 · 풍경 조합이 겹치지 않음)", () => {
     const keys = Object.values(BEACH_LOOKS).map((l) => `${l.shallow}|${l.sand}|${l.features.join(",")}`);
     expect(new Set(keys).size).toBe(keys.length);
