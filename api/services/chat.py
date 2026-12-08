@@ -48,7 +48,7 @@ def system_prompt(spots: list[dict]) -> str:
 
 답하는 법:
 - 한국어, 친절한 해요체, 400자 안팎. 굵은 글씨(**) 같은 마크다운 기호는 쓰지 말고, 목록은 '- '로.
-- 해양레저 · 줍깅(플로깅) · 쓰레기 버리는 곳 · 해녀 · 바다 보기 좋은 달을 안내해.
+- 해양레저 · 줍깅(플로깅) · 쓰레기 버리는 곳 · 해녀 · 용천수 · 바다 보기 좋은 달을 안내해.
 - '코스'를 물으면 아래 장소 중 2~4곳을 섬 한 바퀴 방향(북 → 동 → 남 → 서)에 맞춰 순서대로, 곳마다 할 일 한 줄로 짜 줘.
 - 장소 이름은 아래 목록의 이름 그대로 써. 목록에 없는 장소는 추천하지 마.
 - 날짜 · 시간 · 요금 · 전화번호는 숫자로 적지 말고 "공식 링크에서 확인하세요"라고 해. (링크는 화면이 답 아래에 붙여 줘)
@@ -60,6 +60,8 @@ def system_prompt(spots: list[dict]) -> str:
 {K.CLEANUP}
 
 {K.HAENYEO}
+
+{K.SPRING}
 
 {K.SEASONS}
 
@@ -91,6 +93,7 @@ def pick_links(text: str, spot_ids: list[str]) -> list[dict]:
 
 
 LEISURE_WORDS = ("카약", "SUP", "서핑", "요트", "테우")
+SPRING_WORDS = ("용천수", "노천탕", "물칸")  # '산물' · '물통'은 '해산물' · '물통(병)'에도 걸려서 뺐어요
 
 
 AREAS = ("북쪽", "동쪽", "남쪽", "서쪽")
@@ -116,6 +119,8 @@ def guide_answer(message: str, spots: list[dict]) -> str:
             parts.append("줍깅하기 좋은 곳: " + ", ".join(good))
     if "해녀" in message:
         parts.append(K.HAENYEO)
+    if any(w in message for w in SPRING_WORDS):
+        parts.append(K.SPRING)
     if any(w in message for w in ("몇 월", "몇월", "언제", "계절", "좋은 달", "여름", "겨울", "봄", "가을")):
         parts.append(K.SEASONS)
     if not parts and any(w in message for w in ("레저", "물놀이", *LEISURE_WORDS)):
@@ -128,8 +133,8 @@ def guide_answer(message: str, spots: list[dict]) -> str:
         parts.append("바다 레저를 할 수 있는 곳:\n" + "\n".join(leisure))
     if not parts:
         parts.append(
-            "해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 바다 보기 좋은 달을 물어봐 주세요. "
-            "예: '○○해변에서 뭐 해요?', '줍깅하고 쓰레기는 어디에 버려요?'"
+            "해양레저 · 줍깅 · 쓰레기 버리는 곳 · 해녀 · 용천수 · 바다 보기 좋은 달을 물어봐 주세요. "
+            "예: '○○해변에서 뭐 해요?', '줍깅하고 쓰레기는 어디에 버려요?', '용천수가 뭐예요?'"
         )
     return "\n\n".join(parts) + "\n\n운항 · 요금 · 개방 여부는 공식 링크에서 확인하세요."
 

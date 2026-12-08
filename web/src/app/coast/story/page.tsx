@@ -9,13 +9,14 @@ import { SeafoodCards } from "@/components/sea/SeafoodCards";
 import { NIGHT_SQUID } from "@/lib/sea-life";
 import { VILLAGE } from "@/lib/brand";
 import { VILLAGE_BASE_DATE, VILLAGE_PLACES, VILLAGE_SOURCE } from "@/lib/village-leisure";
-import { AI_IMAGE_3D_NOTE, JEJU_STORIES } from "@/lib/jeju-stories";
+import { AI_IMAGE_3D_NOTE, JEJU_STORIES, SPRING_STORIES } from "@/lib/jeju-stories";
 
 export const metadata = { title: "바다 이야기" };
 
 const JUMPS = [
   { href: "#life", label: "바다 생물" },
   { href: "#tales", label: "제주 이야기" },
+  { href: "#spring", label: "용천수" },
   { href: "#seafood", label: "해녀가 캐는 것" },
   { href: "#night", label: "한치배 밤바다" },
   { href: "#festivals", label: "바다 축제" },
@@ -57,6 +58,27 @@ export default function StoryPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="spring" aria-label="용천수 이야기" className="scroll-mt-4 space-y-3">
+        <h2 className="text-lg font-bold">💧 바닷가에서 솟는 물, 용천수</h2>
+        <p className="text-sm text-muted">한라산에 내린 물이 바닷가에서 솟는 샘이에요. 개수 · 이용 방법은 자료와 현장마다 달라요.</p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SPRING_STORIES.map((s) => (
+            <li key={s.title} className="space-y-1.5 rounded-card border border-line bg-surface p-4">
+              <p className="font-bold">{s.emoji} {s.title}</p>
+              <p className="text-sm">{s.story}</p>
+              <p className="text-xs text-secondary">어울리는 곳: {s.places}</p>
+              {s.caution && <p className="text-xs text-muted">⚠️ {s.caution}</p>}
+              <a href={s.source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline">
+                출처: {s.source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Link href="/coast/3d?spot=gwakji" className="inline-block rounded-pill bg-secondary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+          바당마당 곽지에서 용천수 노천탕 보기 →
+        </Link>
       </section>
 
       <div id="seafood" className="scroll-mt-4">

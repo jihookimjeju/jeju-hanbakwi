@@ -146,7 +146,7 @@ def test_knowledge_has_no_times_or_prices():
     """운항 시간 · 요금은 자료에 적지 않습니다 (지어내지 않기)."""
     import re
 
-    text = " ".join([*(" ".join(v) for v in K.ACTIVITIES.values()), K.CLEANUP, K.HAENYEO, K.SEASONS])
+    text = " ".join([*(" ".join(v) for v in K.ACTIVITIES.values()), K.CLEANUP, K.HAENYEO, K.SPRING, K.SEASONS])
     assert not re.search(r"\d+\s*원|\d+시\b|\d+:\d\d", text)
 
 
@@ -225,3 +225,22 @@ def test_spots_are_remembered_and_db_failure_is_not_retried_every_time():
     repo.broken = False
     chat.load_spots(repo)
     assert chat.load_spots(repo)[0]["id"] == "hamdeok" and repo.calls == 2
+
+
+def test_guide_spring_topic_and_place_activities():
+    spots = [{"id": "gwakji", "name": "곽지해수욕장"}, {"id": "jocheon", "name": "조천포구"}]
+    body = chat.guide_answer("용천수가 뭐예요?", spots)
+    assert "산물" in body and "현장 안내" in body and "공식 링크에서 확인하세요" in body
+    assert "과물노천탕" in chat.guide_answer("곽지에서 뭐 해요?", spots)
+    assert "조근돈지물" in chat.guide_answer("조천 연북정 어때요?", spots)
+
+
+def test_spring_knowledge_does_not_promise_drinking_or_opening():
+    """마셔도 되는지 · 개방 여부는 자료에 없으니 현장 안내로 미룬다 (지어내지 않기)."""
+    assert "자료에 없어요" in K.SPRING and "현장 안내" in K.SPRING
+    assert "마셔도 됩니다" not in K.SPRING and "누구나 들어갈 수" not in K.SPRING
+
+
+def test_guide_spring_words_do_not_match_seafood():
+    """'해산물'에 '산물'이 들어 있어서, 용천수 안내가 해녀 · 해산물 질문에 끼어들면 안 됩니다."""
+    assert "용천수(산물)" not in chat.guide_answer("해녀가 캐는 해산물이 궁금해요", [])

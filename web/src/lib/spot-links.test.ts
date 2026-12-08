@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COAST_SPOTS } from "./coast-data";
-import { AI_IMAGES, JEJU_STORIES } from "./jeju-stories";
+import { AI_IMAGES, JEJU_STORIES, SPRING_STORIES } from "./jeju-stories";
 import { DOLPHIN_RULE, linksFor, SPOT_LINKS } from "./spot-links";
 
 describe("기업 참고자료 반영 — 공식 링크 · 안전 문구 · 이야기", () => {
@@ -30,10 +30,17 @@ describe("기업 참고자료 반영 — 공식 링크 · 안전 문구 · 이�
   });
 
   it("이야기마다 출처가 있고, AI 실사화 이미지는 파일과 출처 표기가 있다", () => {
-    for (const s of JEJU_STORIES) expect(s.source.url).toMatch(/^https:\/\//);
+    for (const s of [...JEJU_STORIES, ...SPRING_STORIES]) expect(s.source.url).toMatch(/^https:\/\//);
     for (const img of AI_IMAGES) {
       expect(img.credit).toMatch(/^AI 실사화\(근사\) · © 국토교통부 브이월드 · © OpenStreetMap contributors \(ODbL\)/);
       expect(existsSync(join(process.cwd(), "public", img.file))).toBe(true);
     }
+  });
+
+  it("용천수 이야기는 요금 · 시간을 적지 않고, 이용 안내는 현장으로 미룬다", () => {
+    expect(SPRING_STORIES.length).toBeGreaterThanOrEqual(3);
+    const text = SPRING_STORIES.map((s) => `${s.story} ${s.caution ?? ""}`).join(" ");
+    expect(text).not.toMatch(/\d+\s*원|\d+시\b|\d+:\d\d/);
+    expect(text).toContain("현장 안내");
   });
 });
