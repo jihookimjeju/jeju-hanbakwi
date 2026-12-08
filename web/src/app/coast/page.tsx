@@ -166,7 +166,7 @@ function CoastMapView() {
           )}
           {status !== "loading" && groups.length === 0 && (
             <p className="rounded-card border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
-              {locale === "en" ? "No spots match this filter. Try another area or category." : locale === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : locale === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "{lang === "en" ? "No spots match this filter. Try another area or category." : lang === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : lang === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "이 조건에 맞는 장소가 없어요. 다른 지역이나 종류를 골라 보세요."}"}
+              {locale === "en" ? "No spots match this filter. Try another area or category." : locale === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : locale === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "{lang === "en" ? "No spots match this filter. Try another area or category." : lang === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : lang === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "이 조건에 맞는 장소가 없어요. 다른 지역이나 종류를 골라 보세요."}}
             </p>
           )}
           {groups.map((g, i) => (
@@ -211,6 +211,7 @@ function CoastMapView() {
     </div>
   );
 }
+
 
 
 
