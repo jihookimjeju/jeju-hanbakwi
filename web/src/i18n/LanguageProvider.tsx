@@ -1,9 +1,7 @@
-﻿"use client";
+"use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext } from "react";
 import { Locale, MessageKey, messages } from "./messages";
-
-const STORAGE_KEY = "jeju_hanbakwi_locale";
 
 interface LanguageContextValue {
   locale: Locale;
@@ -14,22 +12,9 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ko");
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-    if (saved && saved in messages) {
-      setLocaleState(saved);
-    }
-  }, []);
-
-  const setLocale = (next: Locale) => {
-    setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
-    document.documentElement.lang = next;
-  };
-
-  const t = (key: MessageKey) => messages[locale][key] ?? messages.ko[key];
+  const locale: Locale = "ko";
+  const setLocale = (_next: Locale) => {};
+  const t = (key: MessageKey) => messages.ko[key] ?? String(key);
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t }}>
