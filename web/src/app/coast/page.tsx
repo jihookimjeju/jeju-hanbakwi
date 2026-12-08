@@ -1,7 +1,7 @@
-﻿import { useLanguage } from "@/i18n/LanguageProvider";
-import { localizePlace, translateKind, formatCoastSectionTitle, formatSpotCount } from "@/i18n/spotI18n";
-"use client";
+﻿"use client";
 
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizePlace, translateArea, translateKind, translateTab, formatCoastSectionTitle, formatSpotCount } from "@/i18n/spotI18n";
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
 // 장소를 고르면 아래에 소개 · 돌고래 안내 · '3D 로 미리 보기' 버튼이 나옵니다.
 // 장소 데이터는 서버(GET /coast/spots)에서 받고, 서버에 닿지 못하면 웹 샘플로 대신합니다. (hooks/useCoastPlaces)
@@ -24,9 +24,7 @@ import type { Area } from "@/lib/coast-data";
 import { placeById } from "@/lib/coast-place";
 import { DOLPHIN_RULE, linksFor } from "@/lib/spot-links";
 import { AREA_ORDER, filterSpots, groupByArea, type SpotTab } from "@/lib/coast";
-
 const TABS: SpotTab[] = ["전체", "해수욕장", "플로깅", "포구", "돌고래"];
-
 // 주소의 ?spot=장소 를 읽으려면(useSearchParams) Suspense 로 감싸야 해요 (Next.js 안내)
 export default function CoastMapPage() {
   return (
@@ -35,7 +33,6 @@ export default function CoastMapPage() {
     </Suspense>
   );
 }
-
 function CoastMapView() {
   // 바당마당의 '진짜 OO 찾아가기'처럼 /coast?spot=sagye 로 들어오면 그 장소를 고른 채로 엽니다
   const initialSpot = useSearchParams().get("spot");
@@ -47,15 +44,12 @@ function CoastMapView() {
   useEffect(() => {
     if (initialSpot) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [initialSpot]);
-
   const { places: rawPlaces, status, reason, retry } = useCoastPlaces();
   const { lang } = useLang();
   const places = rawPlaces.map((p) => localizePlace(p, lang));
-
   const list = filterSpots(places, tab, area);
   const groups = groupByArea(list);
   const selected = placeById(places, selectedId);
-
   return (
     <div className="space-y-6">
       <PageHero title={lang === "en" ? "Coast Map" : lang === "ja" ? "海岸マップ" : lang === "zh" ? "海岸地图" : "해안 지도"} lead={`${COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.`}>
@@ -68,7 +62,6 @@ function CoastMapView() {
           ))}
         </div>
       </PageHero>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4" role="group" aria-label="지역">
           <span className="shrink-0 text-sm font-semibold text-muted">지역</span>
@@ -81,7 +74,6 @@ function CoastMapView() {
         <span className="text-sm text-muted">{formatSpotCount(list.length, lang)}</span>
       </div>
       <DataSourceNote status={status} reason={reason} onRetry={retry} />
-
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* 지도: 넓은 화면에서는 오른쪽에 붙어 따라옵니다 */}
         <div className="lg:order-2">
@@ -154,7 +146,6 @@ function CoastMapView() {
             )}
           </div>
         </div>
-
         {/* 목록: 섬 한 바퀴 순서로 묶음 */}
         <div className="space-y-5 lg:order-1">
           {status === "loading" && (
@@ -206,15 +197,9 @@ function CoastMapView() {
           ))}
         </div>
       </div>
-
       <OfficialLinks />
     </div>
   );
 }
-
-
-
-
-
 
 
