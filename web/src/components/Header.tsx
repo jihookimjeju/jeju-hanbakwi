@@ -7,23 +7,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { BRAND } from "@/lib/brand";
+import { useLang } from "@/hooks/useLang";
+import { HEADER_TEXT } from "@/lib/brand";
 import { SITE_MENUS, isActiveMenu } from "@/lib/site";
+import { LangPicker } from "./LangPicker";
 
 export function Header() {
   const path = usePathname();
   // 펼친 메뉴는 '어느 주소에서 열었는지'와 함께 둡니다. 메뉴를 눌러 주소가 바뀌면 저절로 닫혀요.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === path;
+  const { lang } = useLang();
+  const t = HEADER_TEXT[lang];
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="shrink-0 text-xl font-extrabold tracking-tight text-leaf">
-          {BRAND.name}
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 md:gap-6">
+        <Link href="/" className="min-w-0 text-base leading-tight font-extrabold tracking-tight text-leaf md:shrink-0 md:text-xl">
+          {t.name}
         </Link>
 
-        <nav aria-label="주 메뉴" className="hidden flex-1 items-center gap-6 md:flex">
+        <nav aria-label={t.mainMenu} className="hidden flex-1 items-center gap-6 md:flex">
           {SITE_MENUS.map((m) => {
             const active = isActiveMenu(m, path);
             return (
@@ -35,17 +39,22 @@ export function Header() {
                   active ? "border-leaf text-leaf" : "border-transparent text-ink hover:text-leaf"
                 }`}
               >
-                {m.label}
+                {m.label[lang]}
               </Link>
             );
           })}
         </nav>
 
+        {/* 좁은 화면에서는 메뉴가 숨어 있어 언어 고르기가 오른쪽 끝(☰ 앞)으로 갑니다 */}
+        <div className="ml-auto md:ml-0">
+          <LangPicker label={t.language} />
+        </div>
+
         <Link
           href="/coast"
-          className="ml-auto hidden rounded-card bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark md:ml-0 md:inline-block"
+          className="hidden shrink-0 rounded-card bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark md:inline-block"
         >
-          해안 지도 보기
+          {t.mapButton}
         </Link>
 
         <button
@@ -53,15 +62,15 @@ export function Header() {
           onClick={() => setOpenAt(open ? null : path)}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
-          className="ml-auto rounded-card p-2 text-ink hover:bg-mist md:hidden"
+          aria-label={open ? t.closeMenu : t.openMenu}
+          className="rounded-card p-2 text-ink hover:bg-mist md:hidden"
         >
           {open ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
         </button>
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-line bg-surface md:hidden">
+        <nav id="mobile-menu" aria-label={t.mainMenu} className="border-t border-line bg-surface md:hidden">
           <ul className="mx-auto max-w-6xl px-4 py-2">
             {SITE_MENUS.map((m) => {
               const active = isActiveMenu(m, path);
@@ -72,7 +81,7 @@ export function Header() {
                     aria-current={active ? "page" : undefined}
                     className={`block border-b border-line py-3 text-base font-semibold last:border-0 ${active ? "text-leaf" : "text-ink"}`}
                   >
-                    {m.label}
+                    {m.label[lang]}
                   </Link>
                 </li>
               );

@@ -21,7 +21,7 @@ export function Footer() {
             {SITE_MENUS.map((m) => (
               <li key={m.href}>
                 <Link href={m.href} className="text-muted hover:text-ink">
-                  {m.label}
+                  {m.label.ko}
                 </Link>
               </li>
             ))}

@@ -1,4 +1,7 @@
 // 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
+// 여러 언어로 보이는 문구는 { ko, en, zh, ja } 표(…_TEXT)로 두고, 화면은 useLang() 의 lang 으로 고릅니다.
+// 한국어만 있는 옛 이름(BRAND 등)은 서버에서 만드는 제목(metadata)처럼 언어를 모르는 곳에서 씁니다.
+import type { Lang } from "./i18n";
 export const BRAND = {
   name: "제주바당풍덩",
   tagline: "가기 전에 미리 풍덩, 제주 해안 미리 보기",
@@ -50,4 +53,15 @@ export const ADMIN = {
   aiTitle: "AI 에게 시키기",
   aiNote: "글로 시키면 AI(Gemini)가 바꿀 내용을 제안해요. 바로 바뀌지 않고, 아래에서 확인하고 고른 것만 반영돼요. 사진 · 출처는 AI 가 바꾸지 못해요.",
   aiPlaceholder: "예: 서쪽 해변들 한 줄 소개를 20자 안쪽으로 다듬어 줘 / 김녕 성세기해변 줍깅 표시를 켜 줘",
+};
+
+// 머리글 문구 (components/Header.tsx). 서비스 이름은 다른 언어에서 소리대로 적어 알아보게 합니다.
+export const HEADER_TEXT: Record<
+  Lang,
+  { name: string; mainMenu: string; mapButton: string; openMenu: string; closeMenu: string; language: string }
+> = {
+  ko: { name: BRAND.name, mainMenu: "주 메뉴", mapButton: "해안 지도 보기", openMenu: "메뉴 열기", closeMenu: "메뉴 닫기", language: "언어" },
+  en: { name: "Jeju Badang Pungdeong", mainMenu: "Main menu", mapButton: "Open coast map", openMenu: "Open menu", closeMenu: "Close menu", language: "Language" },
+  zh: { name: "济州海边扑通", mainMenu: "主菜单", mapButton: "查看海岸地图", openMenu: "打开菜单", closeMenu: "关闭菜单", language: "语言" },
+  ja: { name: "済州バダン・プンドン", mainMenu: "メインメニュー", mapButton: "海岸マップを見る", openMenu: "メニューを開く", closeMenu: "メニューを閉じる", language: "言語" },
 };

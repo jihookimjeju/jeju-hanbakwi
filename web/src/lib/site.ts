@@ -1,19 +1,30 @@
 // 웹사이트 뼈대에 쓰는 내용: 메뉴(머리글 · 바닥글이 함께 씀)와 첫 화면의 소개 글 · 숫자.
 // 화면 파일에 흩어 두면 머리글과 바닥글 메뉴가 어긋나기 쉬워서 한 곳에 모았습니다.
 import type { CoastSpot } from "./coast-data";
+import type { Lang } from "./i18n";
 
 export interface SiteMenu {
   href: string;
-  label: string;
+  /** 메뉴 이름 — 언어마다 */
+  label: Record<Lang, string>;
   /** 이 주소들에서도 이 메뉴를 '지금 보는 곳'으로 표시 (하위 화면) */
   also: string[];
 }
 
 export const SITE_MENUS: SiteMenu[] = [
-  { href: "/coast", label: "해안 지도", also: [] },
-  { href: "/coast/3d", label: "바당마당", also: [] },
-  { href: "/coast/story", label: "바다 이야기", also: ["/coast/festivals", "/coast/village"] },
-  { href: "/coast/guide", label: "바다 지키기", also: ["/coast/cleanup"] },
+  { href: "/coast", label: { ko: "해안 지도", en: "Coast Map", zh: "海岸地图", ja: "海岸マップ" }, also: [] },
+  // 바당마당: 제주어 '바당(바다)' + '마당' — 이름이라 소리대로 적고 뜻을 붙입니다.
+  { href: "/coast/3d", label: { ko: "바당마당", en: "Badang Madang 3D", zh: "海边广场 3D", ja: "バダンマダン 3D" }, also: [] },
+  {
+    href: "/coast/story",
+    label: { ko: "바다 이야기", en: "Sea Stories", zh: "大海故事", ja: "海のおはなし" },
+    also: ["/coast/festivals", "/coast/village"],
+  },
+  {
+    href: "/coast/guide",
+    label: { ko: "바다 지키기", en: "Protect the Sea", zh: "守护大海", ja: "海を守ろう" },
+    also: ["/coast/cleanup"],
+  },
 ];
 
 /** 지금 주소가 이 메뉴의 화면인지 */
