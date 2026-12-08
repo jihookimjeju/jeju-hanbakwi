@@ -5,6 +5,8 @@ import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/chat.dart';
+import 'package:jeju_hanbakwi/consent.dart';
+import 'package:jeju_hanbakwi/privacy.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 
 /// 테스트에서 쓰는 해안 장소 JSON (docs/api.md 의 CoastSpot 모양).
@@ -81,6 +83,32 @@ class FakeApi extends ApiClient {
     return chatReply;
   }
 
+  // 개인정보 동의: 기본은 '이미 동의함'(기존 화면 시험이 동의 창에 막히지 않게)
+  bool consentAgreed = true;
+  ChatError? consentError; // 있으면 getConsent 가 이 오류를 냅니다
+  int consentPosts = 0;
+  int consentDeletes = 0;
+
+  @override
+  Future<ConsentStatus> getConsent(String token) async {
+    final e = consentError;
+    if (e != null) throw e;
+    return ConsentStatus(version: privacyVersion, agreed: consentAgreed);
+  }
+
+  @override
+  Future<ConsentStatus> postConsent(String token, String version) async {
+    consentPosts++;
+    consentAgreed = true;
+    return ConsentStatus(version: version, agreed: true);
+  }
+
+  @override
+  Future<void> deleteConsent(String token) async {
+    consentDeletes++;
+    consentAgreed = false;
+  }
+
   @override
   Future<int> getChatUsage(String? token, {String? anonId}) async => usageLeft;
 
@@ -111,6 +139,9 @@ class FakeAuth extends AuthService {
   @override
   Future<void> signInWithGoogle() async => signIns++;
 
+  @override
+  Future<void> signOut() async => setToken(null);
+
   /// 로그인 · 로그아웃이 일어난 것처럼
   void setToken(String? token) {
     _token = token;
@@ -119,10 +150,10 @@ class FakeAuth extends AuthService {
 }
 
 /// 앱 전체를 띄웁니다. 휴대폰 크기(좁은 화면 → 하단 탭)로 맞춥니다.
-Future<void> pumpApp(WidgetTester tester, FakeApi api, {AuthService? auth, AiKeyStore? aiKey}) async {
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {AuthService? auth, AiKeyStore? aiKey, ConsentPending? consentPending}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(JejuApp(api: api, webUrl: 'http://web.test', auth: auth, aiKey: aiKey));
+  await tester.pumpWidget(JejuApp(api: api, webUrl: 'http://web.test', auth: auth, aiKey: aiKey, consentPending: consentPending));
   await tester.pumpAndSettle();
 }

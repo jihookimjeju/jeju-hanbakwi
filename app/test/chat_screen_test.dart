@@ -37,8 +37,11 @@ void main() {
     expect(api.lastToken, isNull);
     expect(api.lastAnonId, isNotNull);
 
+    // 로그인은 곧 가입이라 동의 창이 먼저 뜨고, 동의해야 구글로 보냅니다
     await tester.tap(find.text('구글로 로그인'));
-    expect(auth.signIns, 1);
+    await tester.pumpAndSettle();
+    expect(auth.signIns, 0);
+    expect(find.text('개인정보 수집 · 이용 동의'), findsOneWidget);
   });
 
   testWidgets('로그아웃 · 무료 소진: 로그인 · 내 키 안내 (설정이 없으면 단추 대신 안내)', (tester) async {
@@ -67,7 +70,9 @@ void main() {
     await tester.tap(find.text('보내기'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('구글로 로그인하고 3번 더'));
-    expect(auth.signIns, 1);
+    await tester.pumpAndSettle();
+    expect(auth.signIns, 0);
+    expect(find.text('개인정보 수집 · 이용 동의'), findsOneWidget);
   });
 
   testWidgets('로그인: 추천 질문을 누르면 답이 말풍선으로, 장소 칩은 해안 지도로 이어진다', (tester) async {

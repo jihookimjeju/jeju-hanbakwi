@@ -48,7 +48,7 @@ class ChatReply {
 }
 
 /// 서버가 막은 까닭. 화면은 code 를 보고 로그인 버튼 · 키 입력 칸을 엽니다.
-enum ChatErrorCode { loginRequired, freeUsedUp, badKey, tooMany, server }
+enum ChatErrorCode { loginRequired, consentRequired, freeUsedUp, badKey, tooMany, server }
 
 class ChatError implements Exception {
   final ChatErrorCode code;
@@ -65,6 +65,9 @@ ChatError chatErrorFrom(int status, Object? body) {
   final detail = body is Map ? body['detail'] : null;
   final message = detail is String ? detail : (detail is Map && detail['message'] is String ? detail['message'] as String : null);
   final code = detail is Map ? detail['code'] : null;
+  if (code == 'consent_required') {
+    return ChatError(ChatErrorCode.consentRequired, message ?? '개인정보 수집 · 이용에 동의하면 쓸 수 있어요.');
+  }
   if (status == 401) return const ChatError(ChatErrorCode.loginRequired, '로그인이 필요해요. 다시 로그인해 주세요.');
   if (status == 402 || code == 'free_used_up') {
     return ChatError(ChatErrorCode.freeUsedUp, message ?? '무료 횟수를 다 썼어요. 내 Gemini 키를 넣어 주세요.');

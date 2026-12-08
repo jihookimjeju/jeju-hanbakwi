@@ -92,15 +92,17 @@ class BotBubble extends StatelessWidget {
 
 /// 오류 상자: 까닭 + 다시 로그인(로그인 오류) 또는 다시 보내기
 class ChatErrorBox extends StatelessWidget {
-  const ChatErrorBox({super.key, required this.message, required this.code, this.onRetry, this.onLogin});
+  const ChatErrorBox({super.key, required this.message, required this.code, this.onRetry, this.onLogin, this.onConsent});
   final String message;
   final ChatErrorCode? code;
   final VoidCallback? onRetry; // null 이면 다시 보낼 질문이 없는 것
   final VoidCallback? onLogin; // null 이면 로그인 설정이 없는 것
+  final VoidCallback? onConsent; // 동의가 필요하다는 오류일 때 동의 창을 엽니다
 
   @override
   Widget build(BuildContext context) {
     final loginRequired = code == ChatErrorCode.loginRequired;
+    final consentRequired = code == ChatErrorCode.consentRequired;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -114,7 +116,9 @@ class ChatErrorBox extends StatelessWidget {
           Text('답을 받지 못했어요: $message'),
           if (loginRequired && onLogin != null)
             TextButton(onPressed: onLogin, child: const Text('다시 로그인'))
-          else if (!loginRequired && onRetry != null)
+          else if (consentRequired && onConsent != null)
+            TextButton(onPressed: onConsent, child: const Text('동의하기'))
+          else if (!loginRequired && !consentRequired && onRetry != null)
             TextButton(onPressed: onRetry, child: const Text('다시 보내기')),
         ],
       ),

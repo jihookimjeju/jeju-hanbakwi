@@ -6,6 +6,7 @@ import 'app.dart';
 import 'auth/ai_key_store.dart';
 import 'auth/anon_id_store.dart';
 import 'auth/auth_service.dart';
+import 'consent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,10 @@ Future<void> main() async {
   final anonId = AnonIdStore(SecureKeyVault('jeju_hanbakwi_anon_id'));
   await anonId.load();
 
-  runApp(JejuApp(api: ApiClient(), auth: auth, aiKey: aiKey, anonId: anonId));
+  // 로그인 전 동의 창에서 동의한 버전(구글에 다녀오는 동안만 적어 둠)
+  final consentPending = ConsentPending(SecureKeyVault('jeju_hanbakwi_consent_pending'));
+
+  runApp(JejuApp(api: ApiClient(), auth: auth, aiKey: aiKey, anonId: anonId, consentPending: consentPending));
 }
 
 Future<void> _loadFonts() async {

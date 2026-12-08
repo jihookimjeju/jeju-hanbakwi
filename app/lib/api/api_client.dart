@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../chat.dart';
 import '../config.dart';
+import '../consent.dart';
 import '../models/coast_place.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
@@ -81,6 +82,20 @@ class ApiClient {
     return body['valid'] == true;
   }
 
+  /// GET /consent → 지금 방침 버전에 동의했는지
+  Future<ConsentStatus> getConsent(String token) async =>
+      ConsentStatus.fromJson(await _chatCall('GET', '/consent', token: token) as Map<String, dynamic>);
+
+  /// POST /consent → 동의를 기록 (필수 항목 둘 모두 체크한 뒤에만 부릅니다)
+  Future<ConsentStatus> postConsent(String token, String version) async => ConsentStatus.fromJson(
+        await _chatCall('POST', '/consent', token: token, json: {'version': version, 'privacy': true, 'age14': true}) as Map<String, dynamic>,
+      );
+
+  /// DELETE /consent → 동의 철회: 동의 기록과 내 풍덩이 사용 기록을 지움
+  Future<void> deleteConsent(String token) async {
+    await _chatCall('DELETE', '/consent', token: token);
+  }
+
   // ---- 내부 ----
 
   /// 풍덩이 주소를 부릅니다. 토큰이 있으면 Authorization, 없으면 익명 id 를 보냅니다.
@@ -102,9 +117,11 @@ class ApiClient {
     };
     final http.Response res;
     try {
-      final request = method == 'GET'
-          ? _client.get(uri, headers: headers)
-          : _client.post(uri, headers: headers, body: json == null ? null : utf8.encode(jsonEncode(json)));
+      final request = switch (method) {
+        'GET' => _client.get(uri, headers: headers),
+        'DELETE' => _client.delete(uri, headers: headers),
+        _ => _client.post(uri, headers: headers, body: json == null ? null : utf8.encode(jsonEncode(json))),
+      };
       res = await request.timeout(wait);
     } on TimeoutException {
       throw const ChatError(ChatErrorCode.server, '서버 응답이 너무 늦어요');

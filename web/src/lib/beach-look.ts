@@ -20,6 +20,7 @@ export type Feature =
   | "도두봉" // 도두 뒤 작은 오름
   | "곶 · 하얀 등대" // 섭지코지: 바다로 뻗은 언덕 위 등대
   | "용천수 노천탕" // 곽지: 돌담 두른 용천수
+  | "용천수 물칸" // 삼양 · 조천: 칸을 나눈 옛 용천수 물통
   | "산방산" // 화순금모래: 해변 뒤로 솟은 큰 산
   | "몽돌 해안" // 알작지: 둥근 자갈이 깔린 물가
   | "해변 숲" // 하모: 모래밭 뒤 초록 나무
@@ -78,7 +79,7 @@ export const BEACH_LOOKS: Record<string, BeachLook> = {
   gwakji: { deep: "#1997b0", shallow: "#9be6dc", sand: "#f2e8d2", features: ["용천수 노천탕"], note: "해변의 돌담 용천수 노천탕" },
   iho: { deep: "#1c8db0", shallow: "#8adbd8", sand: "#8a8070", features: ["말 등대", "테우"], note: "빨간 · 하얀 말 등대 · 회색빛 모래" },
   dodu: { deep: "#1b7ea6", shallow: "#5ab4c8", sand: "#5a5a5e", features: ["방파제 · 빨간 등대", "고깃배", "무지개 해안도로", "도두봉"], note: "포구 · 무지개 해안도로 · 도두봉" },
-  samyang: { deep: "#1a86aa", shallow: "#6cc8cc", sand: "#3a3634", features: ["현무암 해안"], note: "검은 모래 해변" },
+  samyang: { deep: "#1a86aa", shallow: "#6cc8cc", sand: "#3a3634", features: ["현무암 해안", "용천수 물칸"], note: "검은 모래 해변 · 돌담 용천수 물칸" },
   seopjikoji: { deep: "#1a7fa8", shallow: "#62c2c8", sand: "#6b6256", features: ["곶 · 하얀 등대", "현무암 해안", "성산일출봉"], note: "바다로 뻗은 언덕과 하얀 등대" },
   geumneung: { deep: "#18a8a2", shallow: "#9af2dc", sand: "#fbf5e6", features: ["비양도", "파라솔"], note: "얕고 잔잔한 물빛 · 앞바다 비양도" },
   // ↓ 2026-12-08 더한 해변 9곳 — 각 장소 사진(public/coast)을 보고 정함. 사진에 안 보이는 것은 넣지 않았어요.
@@ -95,7 +96,7 @@ export const BEACH_LOOKS: Record<string, BeachLook> = {
   seongsanpo: { deep: "#2a87a8", shallow: "#6fb0c8", sand: "#8a8a8a", variant: 0, features: ["고깃배", "여객선", "성산일출봉"], note: "고깃배가 빽빽이 선 항구 · 큰 배" },
   jongdal: { deep: "#1a96b0", shallow: "#7fdcc8", sand: "#6a6a66", variant: 1, features: ["방파제", "고깃배", "지미봉"], note: "맑은 물 · 방파제 사이 작은 항구" },
   "gimnyeong-port": { deep: "#2a86b8", shallow: "#78b5d8", sand: "#5c5a58", variant: 2, features: ["방파제"], note: "잔잔한 물에 하늘이 비치는 마을 포구" },
-  jocheon: { deep: "#3a8ab0", shallow: "#8abcd0", sand: "#6e6a52", variant: 3, features: ["연북정"], note: "돌담과 풀밭 옆 정자 · 옛 포구" },
+  jocheon: { deep: "#3a8ab0", shallow: "#8abcd0", sand: "#6e6a52", variant: 3, features: ["연북정", "용천수 물칸"], note: "돌담과 풀밭 옆 정자 · 옛 포구 · 돌담 용천수 물칸" },
   hwabuk: { deep: "#2a82b0", shallow: "#7ab4d4", sand: "#8e8a84", variant: 4, features: ["방파제 · 빨간 등대"], note: "넓은 방파제 끝의 빨간 등대" },
   "aewol-port": { deep: "#1d5fa0", shallow: "#4f8fc4", sand: "#5a5a5e", variant: 5, features: ["방파제", "고깃배"], note: "짙푸른 물 · 작은 배가 선 항구" },
   "hallim-port": { deep: "#3a7aa0", shallow: "#8aa8c0", sand: "#5a5a5e", variant: 6, features: ["방파제 · 빨간 등대", "비양도"], note: "해 질 녘 방파제 끝의 빨간 등대" },
@@ -137,6 +138,7 @@ export const FEATURE_INFO: Record<Feature, FeatureInfo> = {
   "무지개 해안도로": { name: "무지개 해안도로", emoji: "🌈", what: "도두 바닷가 도로의 방호벽을 무지개색으로 칠해 놓은 곳이에요. 바다와 함께 사진을 찍는 명소예요.", tip: "차가 다니는 길이에요. 사진은 인도에서 안전하게 찍어요." },
   "곶 · 하얀 등대": { name: "섭지코지와 등대", emoji: "🗼", what: "바다 쪽으로 길게 뻗은 땅(곶)이에요. 언덕 위 하얀 등대에 오르면 바다 건너 성산일출봉이 보여요.", tip: "바닷가 바위 끝은 바람이 세요. 산책로를 따라 걸어요." },
   "용천수 노천탕": { name: "곽지 용천수 노천탕", emoji: "💧", what: "한라산에 내린 빗물이 땅속을 흘러 바닷가에서 솟아나는 물(용천수)을 돌담으로 둘러 만든 노천탕이에요. 여름에도 물이 차가워요.", tip: "여는 기간 · 이용 방법은 현장 안내를 따라요." },
+  "용천수 물칸": { name: "용천수 물칸", emoji: "💧", what: "옛 사람들은 용천수 물통을 식수 · 채소 씻는 곳 · 남녀 목욕 공간으로 칸을 나눠 썼어요. 돌담으로 두른 물통에서 차가운 물이 솟아요. (3D 는 모양을 단순하게 옮긴 것이고, 칸의 모양과 수는 곳마다 달라요.)", tip: "물통 안에 들어가거나 물을 더럽히지 않아요. 마셔도 되는지 · 이용 방법은 현장 안내를 따라요." },
   산방산: { name: "산방산", emoji: "⛰️", what: "종을 엎어 놓은 모양의 큰 산이에요. 화순 · 사계 바닷가 어디서든 눈에 띄는 제주 남서쪽의 상징이에요.", tip: "해변에서 바라보기만 해요. 오르는 길 · 시간은 공식 안내로 확인해요." },
   "몽돌 해안": { name: "몽돌 해안", emoji: "🪨", what: "파도에 오래 닳아 둥글어진 돌(몽돌)이 깔린 물가예요. 파도가 밀려갈 때 돌 구르는 소리가 나요.", tip: "몽돌은 해변의 일부라 가져가지 않아요. 젖은 돌은 미끄러워요." },
   "해변 숲": { name: "해변 숲", emoji: "🌲", what: "모래밭 뒤로 초록 나무가 줄지어 서 있어요. 바닷바람과 모래를 막아 주는 숲으로 쓰이는 곳이 많아요.", tip: "숲과 풀은 모래를 붙잡아 줘요. 들어가 밟지 않아요." },

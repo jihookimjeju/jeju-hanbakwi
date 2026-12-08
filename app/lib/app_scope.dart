@@ -5,6 +5,7 @@ import 'auth/ai_key_store.dart';
 import 'auth/auth_service.dart';
 import 'controllers/chat_controller.dart';
 import 'controllers/coast_controller.dart';
+import 'controllers/consent_controller.dart';
 
 /// 하단 탭 순서. 웹의 위쪽 메뉴(Header.tsx)와 같습니다.
 enum AppTab { home, coastMap, sea, story, keep }
@@ -40,6 +41,7 @@ class AppScope extends InheritedWidget {
     required this.auth,
     required this.aiKey,
     required this.chat,
+    required this.consent,
     required this.webUrl,
     required super.child,
   });
@@ -50,6 +52,7 @@ class AppScope extends InheritedWidget {
   final AuthService auth; // 구글 로그인 상태 (풍덩이가 씀)
   final AiKeyStore aiKey; // 내 Gemini 키 (기기 보안 저장소)
   final ChatController chat; // 풍덩이 챗봇 상태
+  final ConsentController consent; // 개인정보 수집 · 이용 동의 절차
   final String webUrl; // 사진 · 3D 를 받아 올 웹 주소
 
   static AppScope of(BuildContext context) {

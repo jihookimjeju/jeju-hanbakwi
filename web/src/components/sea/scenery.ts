@@ -155,15 +155,78 @@ function tewoo() {
   return g;
 }
 
+
+/**
+ * 용천수가 솟는 모습: 바닥에서 올라오는 물방울 셋 + 퍼져 나가는 물결 고리 둘.
+ * 물 위에 얹어 쓰고, 돌려받은 tick(t) 을 장면의 매 프레임에 불러 줍니다. (r = 고리가 퍼지는 최대 반지름)
+ */
+function springBubbling(r: number) {
+  const g = new THREE.Group();
+  const ringMats = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.5, depthWrite: false }));
+  const rings = ringMats.map((m) => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 28), m);
+    ring.rotation.x = -Math.PI / 2;
+    g.add(ring);
+    return ring;
+  });
+  const dropMat = mat("#e0f2fe", { flatShading: false, emissive: "#7dd3fc", emissiveIntensity: 0.25 });
+  const drops = [0, 1, 2].map((i) => {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), dropMat);
+    d.position.x = (i - 1) * 0.18;
+    g.add(d);
+    return d;
+  });
+  const tick = (t: number) => {
+    rings.forEach((ring, i) => {
+      const phase = (t * 0.45 + i * 0.5) % 1; // 0 → 1 로 퍼지며 옅어짐
+      ring.scale.setScalar(0.25 + phase * (r - 0.25));
+      ringMats[i].opacity = (1 - phase) * 0.55;
+    });
+    drops.forEach((d, i) => {
+      d.position.y = 0.06 + Math.abs(Math.sin(t * 2.6 + i * 1.9)) * 0.3;
+    });
+  };
+  tick(0);
+  return { group: g, tick };
+}
+
+/** 돌담으로 두르고 칸을 나눈 옛 용천수 물통(식수 · 채소 · 목욕). 칸은 셋, 왼쪽 칸에서 물이 솟아요. */
+function springBasin() {
+  const g = new THREE.Group();
+  const stone = mat("#44403c", { roughness: 1 });
+  const W = 6.4;
+  const D = 3.2;
+  const wall = (w: number, d: number, x: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, d), stone);
+    m.position.set(x, 0.35, z);
+    g.add(m);
+  };
+  wall(W + 0.6, 0.3, 0, -D / 2); // 뒤 · 앞 돌담
+  wall(W + 0.6, 0.3, 0, D / 2);
+  for (const x of [-W / 2, -W / 6, W / 6, W / 2]) wall(0.3, D, x, 0); // 양 끝 + 칸막이 둘
+  const tints = ["#bae6fd", "#7dd3fc", "#7dd3fc"]; // 맨 왼쪽(솟는 칸)이 가장 맑게
+  tints.forEach((c, i) => {
+    const water = new THREE.Mesh(new THREE.BoxGeometry(W / 3 - 0.3, 0.1, D - 0.3), mat(c, { flatShading: false, emissive: "#38bdf8", emissiveIntensity: 0.15 }));
+    water.position.set(-W / 3 + i * (W / 3), 0.3, 0);
+    g.add(water);
+  });
+  const bubbling = springBubbling(0.9);
+  bubbling.group.position.set(-W / 3, 0.36, 0);
+  g.add(bubbling.group);
+  return { group: g, tick: bubbling.tick };
+}
+
 export interface Scenery {
   group: THREE.Group;
   floaters: THREE.Object3D[]; // 물결 따라 오르내릴 것(배 · 테우)
+  tickers: ((t: number) => void)[]; // 매 프레임 움직일 것(솟는 용천수). t = 흐른 시간(초)
 }
 
 /** features 목록대로 풍경을 만듭니다. 해변을 바꾸면 통째로 새로 만듭니다. */
 export function makeScenery(features: Feature[], variant = 0): Scenery {
   const group = new THREE.Group();
   const floaters: THREE.Object3D[] = [];
+  const tickers: ((t: number) => void)[] = [];
   const rand = seeded(7 + variant * 13);
   // 같은 풍경 부품이라도 포구마다 구도가 달라 보이게: 좌우 뒤집기 · 방파제 길이 · 배 수와 색을 구도 번호(variant)로 바꿉니다
   const sx = variant % 2 === 1 ? -1 : 1;
@@ -476,10 +539,21 @@ export function makeScenery(features: Feature[], variant = 0): Scenery {
           stone.position.set(Math.cos(a) * 2.3, 0.35, Math.sin(a) * 2.3);
           pool.add(stone);
         }
+        const bubbling = springBubbling(1.7);
+        bubbling.group.position.y = 0.36;
+        pool.add(bubbling.group);
+        tickers.push(bubbling.tick);
         add(pool, -11, 0, 9);
+        break;
+      }
+      case "용천수 물칸": {
+        // 삼양 · 조천: 칸을 나눈 돌담 물통 (오른쪽 모래밭 — 왼쪽은 현무암 · 연북정 · 새활용 공방 자리와 겹쳐서)
+        const basin = springBasin();
+        tickers.push(basin.tick);
+        add(basin.group, 15.5, 0, 9);
         break;
       }
     }
   }
-  return { group, floaters };
+  return { group, floaters, tickers };
 }

@@ -1,3 +1,5 @@
+﻿import { useLanguage } from "@/i18n/LanguageProvider";
+import { localizePlace, translateKind, formatCoastSectionTitle, formatSpotCount } from "@/i18n/spotI18n";
 "use client";
 
 // 해안 지도: 왼쪽은 섬 한 바퀴 순서의 장소 목록, 오른쪽은 지도 (Wanderlog 의 '목록 + 지도' 배치를 참고)
@@ -46,7 +48,9 @@ function CoastMapView() {
     if (initialSpot) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [initialSpot]);
 
-  const { places, status, reason, retry } = useCoastPlaces();
+  const { places: rawPlaces, status, reason, retry } = useCoastPlaces();
+  const { lang } = useLang();
+  const places = rawPlaces.map((p) => localizePlace(p, lang));
 
   const list = filterSpots(places, tab, area);
   const groups = groupByArea(list);
@@ -54,11 +58,11 @@ function CoastMapView() {
 
   return (
     <div className="space-y-6">
-      <PageHero title="해안 지도" lead={`${COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.`}>
+      <PageHero title={lang === "en" ? "Coast Map" : lang === "ja" ? "海岸マップ" : lang === "zh" ? "海岸地图" : "해안 지도"} lead={`${COAST.tagline}. 마음에 드는 곳을 골라 3D 로 먼저 걸어 보세요.`}>
         {/* 종류는 제목 띠 아래 밑줄 탭으로 (웹사이트의 분류 탭처럼) */}
         <div className="no-scrollbar -mx-4 -mb-5 flex gap-5 overflow-x-auto px-4" role="group" aria-label="종류">
           {TABS.map((t) => (
-            <button key={t} type="button" className={heroTab(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
+            <button key={translateTab(t, lang)} type="button" className={heroTab(t === tab)} onClick={() => setTab(t)} aria-pressed={t === tab}>
               {t === "해수욕장" ? "지정 해수욕장" : t === "플로깅" ? "줍깅(플로깅)" : t === "돌고래" ? "돌고래 보이는 곳" : t}
             </button>
           ))}
@@ -69,12 +73,12 @@ function CoastMapView() {
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4" role="group" aria-label="지역">
           <span className="shrink-0 text-sm font-semibold text-muted">지역</span>
           {(["전체", ...AREA_ORDER] as const).map((a) => (
-            <button key={a} type="button" className={chip(a === area)} onClick={() => setArea(a)} aria-pressed={a === area}>
-              {a}
+            <button key={translateArea(a, lang)} type="button" className={chip(a === area)} onClick={() => setArea(a)} aria-pressed={a === area}>
+              {translateArea(a, lang)}
             </button>
           ))}
         </div>
-        <span className="text-sm text-muted">{list.length}곳</span>
+        <span className="text-sm text-muted">{formatSpotCount(list.length, lang)}</span>
       </div>
       <DataSourceNote status={status} reason={reason} onRetry={retry} />
 
@@ -162,15 +166,15 @@ function CoastMapView() {
           )}
           {status !== "loading" && groups.length === 0 && (
             <p className="rounded-card border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
-              이 조건에 맞는 장소가 없어요. 다른 지역이나 종류를 골라 보세요.
+              {locale === "en" ? "No spots match this filter. Try another area or category." : locale === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : locale === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "{lang === "en" ? "No spots match this filter. Try another area or category." : lang === "ja" ? "条件に合う場所がありません。別のエリアやカテゴリーをお試しください。" : lang === "zh" ? "没有符合条件的地点，请尝试其他区域或类别。" : "이 조건에 맞는 장소가 없어요. 다른 지역이나 종류를 골라 보세요."}"}
             </p>
           )}
           {groups.map((g, i) => (
             <section key={g.area} className="space-y-2">
               <h2 className="flex items-center gap-2 font-bold">
                 <span className="grid size-6 place-items-center rounded-full bg-secondary text-xs text-white">{i + 1}</span>
-                {g.area} 해안
-                <span className="text-sm font-normal text-muted">{g.spots.length}곳</span>
+                {formatCoastSectionTitle(g.area, locale)}
+                <span className="text-sm font-normal text-muted">{formatSpotCount(g.spots.length, locale)}</span>
               </h2>
               <ul className="space-y-2">
                 {g.spots.map((s) => (
@@ -188,7 +192,7 @@ function CoastMapView() {
                         <span className="block font-semibold">{s.name}</span>
                         <span className="block text-sm text-muted">{s.oneLine}</span>
                         <span className="mt-1 flex flex-wrap gap-1 text-xs">
-                          <span className="rounded-pill bg-mist px-2 py-0.5">{s.kind}</span>
+                          <span className="rounded-pill bg-mist px-2 py-0.5">{translateKind(s.kind, locale)}</span>
                           {s.designated && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">지정 해수욕장</span>}
                           {s.plogging && <span className="rounded-pill bg-leaf/10 px-2 py-0.5 text-leaf">줍깅</span>}
                           {s.dolphin && <span className="rounded-pill bg-secondary/10 px-2 py-0.5 text-secondary">🐬 돌고래</span>}
@@ -207,3 +211,5 @@ function CoastMapView() {
     </div>
   );
 }
+
+

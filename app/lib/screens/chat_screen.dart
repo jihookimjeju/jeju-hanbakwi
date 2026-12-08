@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/chat_bubbles.dart';
 import '../widgets/chat_key_panel.dart';
 import '../widgets/state_views.dart';
+import 'privacy_screen.dart';
 
 /// 풍덩이 창을 엽니다. 화면 전체를 덮는 창이라 키보드가 올라와도 입력 칸이 가려지지 않습니다.
 Future<void> openChat(BuildContext context) =>
@@ -62,10 +63,30 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _login() async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await AppScope.of(context).auth.signInWithGoogle();
+      // 구글 로그인이 곧 회원 가입이라, 동의 창을 먼저 띄웁니다(동의하면 컨트롤러가 구글로 보냄)
+      await AppScope.of(context).consent.requestLogin();
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('로그인 창을 열지 못했어요. 잠시 뒤 다시 해 주세요.')));
     }
+  }
+
+  /// 동의 철회: 확인을 받고 서버의 동의 · 사용 기록을 지운 뒤 로그아웃
+  Future<void> _withdraw() async {
+    final consent = AppScope.of(context).consent;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: const Text(Chat.withdrawAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('철회하기')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final problem = await consent.withdraw();
+    messenger.showSnackBar(SnackBar(content: Text(problem ?? '동의를 철회하고 로그아웃했어요.')));
   }
 
   /// 답에 나온 장소를 누르면: 창을 닫고 해안 지도에서 그 장소를 엽니다.
@@ -139,6 +160,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           code: chat.errorCode,
                           onRetry: chat.canRetry ? chat.retry : null,
                           onLogin: auth.configured ? _login : null,
+                          onConsent: scope.consent.requireConsent,
                         )),
                       if (chat.keyPanelVisible && chat.keyByError) _gap(_keyPanel()),
                       if (chat.usedUpAnon && chat.canRetry && scope.aiKey.hasKey)
@@ -147,9 +169,29 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 _inputBar(loading: chat.loading),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: Text(Chat.note, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(Chat.note, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Wrap(
+                        children: [
+                          TextButton(
+                            style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                            onPressed: () => openPrivacy(context),
+                            child: const Text(Chat.privacyLink, style: TextStyle(fontSize: 11)),
+                          ),
+                          if (loggedIn)
+                            TextButton(
+                              style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                              onPressed: _withdraw,
+                              child: const Text(Chat.withdraw, style: TextStyle(fontSize: 11)),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

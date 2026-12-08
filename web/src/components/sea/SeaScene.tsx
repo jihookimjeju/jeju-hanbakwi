@@ -752,6 +752,8 @@ export function SeaScene(props: Props) {
       // 테왁은 해녀가 잠수해도 물 위에 둥실 떠 있어요
       haenyeoTewak.position.y = wave(9.6, -13.6) + 0.15;
       haenyeoTewak.rotation.z = Math.sin(t * 1.6) * 0.15;
+      // 풍경 속 움직임(솟는 용천수 …)
+      scenery.tickers.forEach((tick) => tick(t));
       // 풍경의 배 · 테우도 물결 따라 출렁
       scenery.floaters.forEach((f, i) => {
         f.position.y = wave(f.position.x, f.position.z) + 0.1;
