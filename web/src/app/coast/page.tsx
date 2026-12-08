@@ -51,7 +51,7 @@ function CoastMapView() {
     if (initialSpot) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [initialSpot]);
   const { places: rawPlaces, status, reason, retry } = useCoastPlaces();
-  const { lang } = useLang();
+  const { lang } = useLanguage();
   const places = rawPlaces.map((p) => localizePlace(p, lang));
   const list = filterSpots(places, tab, area);
   const groups = groupByArea(list);
@@ -207,6 +207,7 @@ function CoastMapView() {
     </div>
   );
 }
+
 
 
 
